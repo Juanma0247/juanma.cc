@@ -141,6 +141,60 @@ html[data-theme="dark"] .built-hero__logo.is-mono { filter: none; }
 
 .built-note { font-family: var(--font-mono); font-size: .72rem; color: var(--color-muted); }
 
+.built-hero__buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.built-visit--solid {
+  background: var(--color-primary);
+  color: var(--color-bg);
+}
+
+/* ── Install (apps with a download) ─────────────────────────── */
+
+.built-install {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--primary-05);
+  border: var(--border-width) solid color-mix(in oklab, var(--color-primary) 25%, transparent);
+}
+
+.built-install__qr {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  flex-shrink: 0;
+}
+.built-install__qr img {
+  width: 10rem;
+  height: 10rem;
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+.built-install__qr figcaption { font-family: var(--font-mono); font-size: .72rem; color: var(--color-muted); }
+
+.built-install__body { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; min-width: 0; }
+
+.built-install__steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.built-install__meta { font-family: var(--font-mono); font-size: .75rem; opacity: .8; }
+
+@media (max-width: 40rem) {
+  .built-install { flex-direction: column; align-items: stretch; }
+  .built-install__qr { display: none; }
+}
+
 /* ── Sections ───────────────────────────────────────────────── */
 
 .built-section { margin-top: 2.25rem; }

@@ -70,6 +70,11 @@ Cómo funciona:
 - **Reglas**: `database.rules.json` (RTDB, nodo `notes` solo para los dos correos con email verificado) y `storage.rules` (`notes/**`, solo imágenes de menos de 15 MB, mismos correos). Se despliegan con `firebase deploy --only database,storage` (no van por App Hosting).
 - **Prueba de sincronización**: `npm run test:notes` (emulador de RTDB; requiere el JDK 21 de `C:\Users\Juan Manuel\.jdks\jdk-21.0.13+9` en `JAVA_HOME` y `PATH`). Simula varios dispositivos: concurrencia, offline, app cerrada sin red, compactación y latencia.
 
+## Proyectos realizados con app descargable (`src/data/built.ts`)
+
+- `BuiltProject` acepta `urlLabel` (texto del botón del enlace, por defecto "Ir al sitio") y `download` (`AppDownload`: `href`, `version`, `size`, `qr` opcional, `note` y `steps`). Con `download`, la página `/projects/built/<slug>` muestra "Descargar para Android" en la cabecera y la sección "Instalar en Android" con QR y pasos.
+- **Diagnóstico de cultivos** (`diagnostico-cultivos`): proyecto final de PDI (código en `D:\Sistema\Carpetas\Programacion\Movil\diagnostico-de-enfermedades-en-cultivos`). El APK se descarga de los Releases de GitHub (`releases/latest/download/diagnostico-cultivos.apk`), así que una versión nueva solo requiere un Release nuevo con el mismo nombre de archivo; actualizar `version` y `size` aquí. QR en `public/img/built/diagnostico-cultivos-qr.svg` (apunta a esa URL fija).
+
 ## Política de commit y push
 
 Hacer `git commit` y `git push` (a la rama principal) en estos momentos:

@@ -16,6 +16,16 @@ export interface Highlight {
 
 export type BuiltSize = 'sm' | 'wide' | 'tall' | 'feature'
 
+/** Installable app: download button, QR for desktop visitors and install steps. */
+export interface AppDownload {
+  href: string
+  version: string
+  size: string
+  qr?: string
+  note: LangText
+  steps: LangText[]
+}
+
 export interface BuiltProject {
   slug: string
   name: string
@@ -24,7 +34,9 @@ export interface BuiltProject {
   mono?: boolean
   hero?: string
   url?: string
+  urlLabel?: LangText
   urlNote?: LangText
+  download?: AppDownload
   size: BuiltSize
   tags: string[]
   role: LangText
@@ -37,6 +49,79 @@ export interface BuiltProject {
 }
 
 export const built: BuiltProject[] = [
+  {
+    slug: 'diagnostico-cultivos',
+    name: 'Diagnóstico de cultivos',
+    logo: '/img/built/diagnostico-cultivos.svg',
+    hero: '/img/built/shots/diagnostico-cultivos.png',
+    url: 'https://github.com/Juanma0247/diagnostico-de-enfermedades-en-cultivos',
+    urlLabel: { en: 'View repository', es: 'Ver repositorio' },
+    download: {
+      href: 'https://github.com/Juanma0247/diagnostico-de-enfermedades-en-cultivos/releases/latest/download/diagnostico-cultivos.apk',
+      version: '0.1.0-beta',
+      size: '41 MB',
+      qr: '/img/built/diagnostico-cultivos-qr.svg',
+      note: {
+        en: 'Android 8.0 or later. Beta with the baseline model (macro F1 0.914 on the test set); it will be updated with the final model.',
+        es: 'Android 8.0 o superior. Beta con el modelo base (F1-macro 0,914 en prueba); se actualizará con el modelo final.',
+      },
+      steps: [
+        { en: 'Download the APK on your phone (or scan the QR code from your computer).', es: 'Descarga el APK en tu celular (o escanea el código QR desde el computador).' },
+        { en: 'Open it from the notification or from your Downloads folder.', es: 'Ábrelo desde la notificación o desde la carpeta Descargas.' },
+        { en: 'If Android asks, allow "Install unknown apps" for your browser or file manager.', es: 'Si Android lo pide, permite "Instalar apps desconocidas" para tu navegador o gestor de archivos.' },
+        { en: 'Install, open it and take a photo of a single leaf, or pick one from your gallery.', es: 'Instala, ábrela y toma la foto de una sola hoja, o elige una de tu galería.' },
+      ],
+    },
+    size: 'wide',
+    tags: ['Android', 'PyTorch', 'ExecuTorch', 'Computer Vision'],
+    role: { en: 'Team of 4 · Android app and docs', es: 'Equipo de 4 · App Android y documentación' },
+    year: '2026',
+    what: {
+      en: 'A system that identifies, from a photo of a single leaf, the crop and the disease affecting it (or that it is healthy): 38 classes across 14 crops from the PlantVillage dataset. A lightweight convolutional network (MobileNetV3) trained with transfer learning is exported with ExecuTorch and runs directly on the phone, offline, showing the causal agent and a management recommendation. Final project for Digital Image Processing at Universidad Nacional de Colombia, Manizales.',
+      es: 'Un sistema que identifica, a partir de la foto de una hoja, el cultivo y la enfermedad que la afecta (o si está sana): 38 clases de 14 cultivos del dataset PlantVillage. Una red convolucional ligera (MobileNetV3) entrenada con transferencia de aprendizaje se exporta con ExecuTorch y corre directamente en el celular, sin internet, mostrando el agente causal y una recomendación de manejo. Proyecto final de Procesamiento Digital de Imágenes en la Universidad Nacional de Colombia, sede Manizales.',
+    },
+    participation: {
+      en: 'A four-person team, each with a role: data, modeling, export and cloud, and mobile and documentation. I built the Android app (Kotlin, Jetpack Compose and ExecuTorch), its design and custom icon set, the repository structure, the documentation and the notebook that presents the whole project end to end.',
+      es: 'Un equipo de cuatro personas, cada una con un rol: datos, modelado, exportación y nube, y móvil y documentación. Yo construí la app Android (Kotlin, Jetpack Compose y ExecuTorch), su diseño y su set de íconos propio, la estructura del repositorio, la documentación y el notebook que presenta el proyecto de principio a fin.',
+    },
+    challenge: {
+      en: 'The hard part was making a model trained in Python behave exactly the same on a server and on an offline phone. We fixed a shared contract: the same data splits, the same class order and the same preprocessing, with the normalization baked into the model itself. Exported with ExecuTorch and the XNNPACK backend, the model gave the same predictions as PyTorch with 2.7× lower latency and 33% less memory. We also measured what usually stays hidden: how much the model relies on the lab background, and how much it drops on real field photos.',
+      es: 'Lo difícil fue lograr que un modelo entrenado en Python se comporte exactamente igual en un servidor y en un celular sin conexión. Fijamos un contrato compartido: las mismas particiones, el mismo orden de clases y el mismo preprocesamiento, con la normalización metida dentro del propio modelo. Exportado con ExecuTorch y el backend XNNPACK, el modelo dio las mismas predicciones que en PyTorch con 2,7 veces menos latencia y 33 % menos memoria. También medimos lo que suele quedar oculto: cuánto depende el modelo del fondo de laboratorio y cuánto cae con fotos reales de campo.',
+    },
+    stack: [
+      { name: 'Kotlin + Jetpack Compose', note: { en: 'Native Android app with a custom agronomic design.', es: 'App Android nativa con diseño agronómico propio.' } },
+      { name: 'ExecuTorch + XNNPACK', note: { en: 'On-device inference from a single .pte file, FP32 and INT8.', es: 'Inferencia en el dispositivo desde un único archivo .pte, FP32 e INT8.' } },
+      { name: 'PyTorch + torchvision', note: { en: 'MobileNetV3-Large with two-phase transfer learning.', es: 'MobileNetV3-Large con transferencia de aprendizaje en dos fases.' } },
+      { name: 'Gradio + Hugging Face', note: { en: 'Web demo (Space) and public test dataset.', es: 'Demo web (Space) y conjunto de prueba público.' } },
+      { name: 'Google Colab', note: { en: 'GPU training from shared notebooks.', es: 'Entrenamiento en GPU desde notebooks compartidos.' } },
+    ],
+    highlights: [
+      {
+        img: '/img/built/shots/diagnostico-cultivos-resultado.png',
+        title: { en: 'A diagnosis you can act on', es: 'Un diagnóstico con el que se puede actuar' },
+        desc: {
+          en: 'Confidence gauge, healthy or diseased badge, causal agent, what to do in the field and the other likely diseases. When confidence is low, the app says so and asks for a better photo.',
+          es: 'Medidor de confianza, distintivo de hoja sana o enferma, agente causal, qué hacer en el cultivo y las otras enfermedades probables. Cuando la confianza es baja, la app lo dice y pide una mejor foto.',
+        },
+      },
+      {
+        img: '/img/built/shots/diagnostico-cultivos-benchmark.png',
+        title: { en: 'Measured, not assumed', es: 'Medido, no supuesto' },
+        desc: {
+          en: 'PyTorch vs ExecuTorch on the same machine: file size, peak memory and latency over 200 runs. FP32 keeps every prediction identical; INT8 shrinks the file almost 4× at a cost in accuracy.',
+          es: 'PyTorch frente a ExecuTorch en la misma máquina: tamaño del archivo, memoria pico y latencia en 200 inferencias. FP32 mantiene idénticas todas las predicciones; INT8 reduce el archivo casi 4 veces a costa de precisión.',
+        },
+      },
+      {
+        img: '/img/built/shots/diagnostico-cultivos-aumento.png',
+        title: { en: 'Built for the field, trained in the lab', es: 'Pensado para el campo, entrenado en el laboratorio' },
+        desc: {
+          en: 'Crops, flips, rotations, color and blur augmentations push the model away from the clean lab conditions of PlantVillage, toward photos taken by hand outdoors.',
+          es: 'Recortes, volteos, rotaciones, cambios de color y desenfoque alejan al modelo de las condiciones limpias de laboratorio de PlantVillage, hacia fotos tomadas a mano en exteriores.',
+        },
+      },
+    ],
+  },
   {
     slug: 'icfes',
     name: 'Icfes para disciplinados',

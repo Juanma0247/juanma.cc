@@ -38,12 +38,22 @@ const { project } = Astro.props
         </div>
       </div>
 
-      {project.url && (
+      {(project.url || project.download) && (
         <div class="built-hero__cta">
-          <a class="built-visit" href={project.url} target="_blank" rel="noopener">
-            <i data-feather="external-link"></i>
-            <span data-lang="en">Go to site</span><span data-lang="es">Ir al sitio</span>
-          </a>
+          <div class="built-hero__buttons">
+            {project.download && (
+              <a class="built-visit built-visit--solid" href={project.download.href} download>
+                <i data-feather="download"></i>
+                <span data-lang="en">Download for Android</span><span data-lang="es">Descargar para Android</span>
+              </a>
+            )}
+            {project.url && (
+              <a class="built-visit" href={project.url} target="_blank" rel="noopener">
+                <i data-feather="external-link"></i>
+                <Bi t={project.urlLabel ?? { en: 'Go to site', es: 'Ir al sitio' }} />
+              </a>
+            )}
+          </div>
           {project.urlNote && <Bi class="built-note" t={project.urlNote} />}
         </div>
       )}
@@ -59,6 +69,31 @@ const { project } = Astro.props
       <h2><span data-lang="en">What it is</span><span data-lang="es">Qué es</span></h2>
       <Bi class="built-prose" as="p" t={project.what} />
     </section>
+
+    {project.download && (
+      <section class="built-section">
+        <h2><span data-lang="en">Install on Android</span><span data-lang="es">Instalar en Android</span></h2>
+        <div class="built-install">
+          {project.download.qr && (
+            <figure class="built-install__qr">
+              <img src={project.download.qr} alt="QR" width="196" height="196" />
+              <figcaption><span data-lang="en">Scan with your phone</span><span data-lang="es">Escanéalo con tu celular</span></figcaption>
+            </figure>
+          )}
+          <div class="built-install__body">
+            <ol class="built-install__steps">
+              {project.download.steps.map(step => <li><Bi t={step} /></li>)}
+            </ol>
+            <a class="built-visit built-visit--solid" href={project.download.href} download>
+              <i data-feather="download"></i>
+              <span data-lang="en">Download APK</span><span data-lang="es">Descargar APK</span>
+              <span class="built-install__meta">v{project.download.version} · {project.download.size}</span>
+            </a>
+            <Bi class="built-note" t={project.download.note} />
+          </div>
+        </div>
+      </section>
+    )}
 
     <section class="built-section">
       <h2><span data-lang="en">My part</span><span data-lang="es">Mi participación</span></h2>
