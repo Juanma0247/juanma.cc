@@ -4,6 +4,7 @@
 # | Function                   | Description                                                  |
 # +----------------------------+--------------------------------------------------------------+
 # | initJM()                   | Initialize fonts, color theme, and matplotlib/seaborn style  |
+# | cmapPeriodicoJM(name,rev)  | Register the cyclic blue colormap 'jmprdc' for phases/angles |
 # | LX(txt)                    | Display LaTeX string inline in Jupyter                       |
 # | MD(txt)                    | Display Markdown string inline in Jupyter                    |
 # | _(text, result)            | Display LaTeX text and number LaTeX result                   |
@@ -98,6 +99,16 @@ def _silence():
             sys.stderr = old_stderr
 
 
+def cmapPeriodicoJM(nombre="jmprdc", invertir=False):
+    """Register and return a cyclic blue colormap for periodic data (phases, angles). Its ends match, and each half has its own hue (sky blue going, violet returning), so theta and 2*pi - theta get different colors."""
+    colors = ["#e8f0fb", "#63b3ed", "#3366cc", "#1a3a6b", "#4b3f8f", "#8f8fc4", "#e8f0fb"]
+    if invertir:
+        colors = colors[::-1]
+    cmap = LinearSegmentedColormap.from_list(nombre, colors, N=512)
+    plt.colormaps.register(cmap, name=nombre, force=True)
+    return cmap
+
+
 def initJM():
     """Download and register the custom serif font, then apply a unified blue color theme to matplotlib and seaborn."""
     with _silence():
@@ -109,6 +120,7 @@ def initJM():
             "MyBlues", ["#e8f0fb", "#6b9fd4", "#3366cc", "#1a3a6b"]
         )
         plt.colormaps.register(cmap_blues, name="MyBlues", force=True)
+        cmapPeriodicoJM()
         BLUES = ["#3366cc", "#6b9fd4", "#1a3a6b", "#a0aec0", "#63b3ed", "#2b6cb0"]
         plt.rcParams.update({
             "font.family":      "serif",
