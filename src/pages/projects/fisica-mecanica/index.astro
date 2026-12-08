@@ -18,6 +18,10 @@ const ICONS: Record<string, string> = {
   circular: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 12 18 7"/><circle cx="18" cy="6.7" r="1.6"/>',
   newton: '<rect x="8" y="9" width="8" height="7" rx="1"/><path d="M16 12.5h6"/><path d="m20 10.5 2 2-2 2"/><path d="M12 16v5"/><path d="M12 9V3"/>',
   friction: '<path d="M2 20 22 9"/><rect x="9" y="9" width="6" height="5" rx="1" transform="rotate(-29 12 11.5)"/><path d="M5 16l-1 2M8 14.5 7 16.5M11 13l-1 2" opacity=".6"/>',
+  momentum: '<path d="M3 19h18"/><rect x="4" y="12" width="7" height="6" rx="1"/><path d="M12 15h8"/><path d="m18 13 2 2-2 2"/><path d="M6 9h3" opacity=".6"/>',
+  collisions: '<circle cx="8" cy="12" r="4"/><circle cx="16.5" cy="12" r="3"/><path d="M2 12h2" opacity=".6"/><path d="M20.5 12h2"/><path d="m21 10.5 1.5 1.5-1.5 1.5"/>',
+  centerOfMass: '<circle cx="5" cy="17" r="2.5"/><circle cx="18" cy="15" r="1.6"/><circle cx="11" cy="5" r="2"/><circle cx="11" cy="12.5" r="2.6"/><path d="M8.4 12.5h5.2M11 9.9v5.2"/>',
+  rotation: '<circle cx="12" cy="12" r="7"/><path d="M12 12 17 7M12 12 7 17M12 12 7 7M12 12l5 5" opacity=".6"/><path d="M4 6.5A10 10 0 0 1 9 2.6"/><path d="m8.6 1.4.6 1.4-1.5.4"/>',
 }
 ---
 
@@ -36,7 +40,7 @@ const ICONS: Record<string, string> = {
     <div class="mxHubArt"><canvas id="mxHubCanvas"></canvas></div>
   </section>
 
-  {['kinematics', 'dynamics'].map(g => (
+  {['kinematics', 'dynamics', 'momentum', 'rotation'].map(g => (
     <section class="mxHubGroup">
       <h2 class="mxH2" data-i18n={`pd.mechanics.hub.${g}`}>{(d as any)[g]}</h2>
       <p class="mxSectionLead" data-i18n={`pd.mechanics.hub.${g}Lead`}>{(d as any)[`${g}Lead`]}</p>

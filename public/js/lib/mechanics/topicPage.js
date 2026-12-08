@@ -276,6 +276,9 @@ export class TopicPage {
     const box = document.getElementById('mxPlots')
     if (!box) return
     const specs = this.motion ? this.topic.plots(this.motion, this) : []
+    // A static setup (a centre of mass, a torque) has a scene but no graphs.
+    const wrap = box.closest('.mxLabPlots')
+    if (wrap) wrap.hidden = Boolean(this.motion) && !specs.length
     const ids = specs.map(s => s.id).join('|')
     if (ids !== this.plotIds) {
       this.plotIds = ids

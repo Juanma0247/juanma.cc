@@ -11,6 +11,10 @@ import { projectile } from './projectile'
 import { circular } from './circular'
 import { newton } from './newton'
 import { friction } from './friction'
+import { momentum } from './momentum'
+import { collisions } from './collisions'
+import { centerOfMass } from './centerOfMass'
+import { rotation } from './rotation'
 
 export const mechanicsDict = {
   common,
@@ -24,4 +28,8 @@ export const mechanicsDict = {
   circular,
   newton,
   friction,
+  momentum,
+  collisions,
+  centerOfMass,
+  rotation,
 }

@@ -6,7 +6,7 @@ export interface MechanicsTopic {
   slug: string
   key: string
   title: string
-  group: 'kinematics' | 'dynamics'
+  group: 'kinematics' | 'dynamics' | 'momentum' | 'rotation'
 }
 
 export const MECHANICS_BASE = '/projects/fisica-mecanica'
@@ -21,4 +21,8 @@ export const MECHANICS_TOPICS: MechanicsTopic[] = [
   { slug: 'movimiento-circular', key: 'circular', title: 'Circular motion', group: 'kinematics' },
   { slug: 'leyes-de-newton', key: 'newton', title: "Newton's laws", group: 'dynamics' },
   { slug: 'friccion', key: 'friction', title: 'Friction', group: 'dynamics' },
+  { slug: 'cantidad-de-movimiento', key: 'momentum', title: 'Linear momentum and impulse', group: 'momentum' },
+  { slug: 'colisiones', key: 'collisions', title: 'Collisions', group: 'momentum' },
+  { slug: 'centro-de-masa', key: 'centerOfMass', title: 'Centre of mass', group: 'momentum' },
+  { slug: 'rotacion-cuerpo-rigido', key: 'rotation', title: 'Rotation of a rigid body', group: 'rotation' },
 ]

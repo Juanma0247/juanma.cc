@@ -138,6 +138,33 @@ export const UNITS = {
     { id: 'kgf', tex: '\\text{kgf}', f: 9.8 },
     { id: 'lb', tex: '\\text{lb}', f: 4.448 },
   ],
+  momentum: [
+    { id: 'kg·m/s', tex: '\\text{kg}\\cdot\\text{m/s}', f: 1 },
+    { id: 'N·s', tex: '\\text{N}\\cdot\\text{s}', f: 1 },
+    { id: 'g·cm/s', tex: '\\text{g}\\cdot\\text{cm/s}', f: 1e-5 },
+  ],
+  energy: [
+    { id: 'J', tex: '\\text{J}', f: 1 },
+    { id: 'kJ', tex: '\\text{kJ}', f: 1000 },
+  ],
+  power: [
+    { id: 'W', tex: '\\text{W}', f: 1 },
+    { id: 'hp', tex: '\\text{hp}', f: 745.7 },
+  ],
+  inertia: [
+    { id: 'kg·m²', tex: '\\text{kg}\\cdot\\text{m}^2', f: 1 },
+    { id: 'g·cm²', tex: '\\text{g}\\cdot\\text{cm}^2', f: 1e-7 },
+  ],
+  torque: [{ id: 'N·m', tex: '\\text{N}\\cdot\\text{m}', f: 1 }],
+  linearDensity: [
+    { id: 'kg/m', tex: '\\text{kg/m}', f: 1 },
+    { id: 'g/cm', tex: '\\text{g/cm}', f: 0.1 },
+  ],
+  densityGradient: [{ id: 'kg/m²', tex: '\\text{kg/m}^2', f: 1 }],
+  density: [
+    { id: 'kg/m³', tex: '\\text{kg/m}^3', f: 1 },
+    { id: 'g/cm³', tex: '\\text{g/cm}^3', f: 1000 },
+  ],
   count: [{ id: 'rev', tex: '\\text{vueltas}', f: 1 }],
   none: [{ id: '', tex: '', f: 1 }],
 }

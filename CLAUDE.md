@@ -41,7 +41,9 @@ Cómo funciona:
 
 - Hub + una página por tema (`src/pages/projects/fisica-mecanica/*.astro`); la lista de temas vive en `src/data/mechanics.ts` (alimenta navegación, hub y `destinations.ts`).
 - Cada tema usa `TopicPage.astro` (secciones estándar) y un módulo `public/js/lib/mechanics/topics/<key>.js`. El motor común está en `public/js/lib/mechanics/`: `algebra.js` (ecuaciones en mini-lenguaje `eq('id', 'v = v0 + a*t')`, elige la ecuación, despeja, cuadráticas con ramas, sistemas lineales), `steps.js` (solución paso a paso), `topicPage.js` (controlador), `dynamics.js` + `dynScenes.js` + `fbd.js` (Newton/fricción con D.C.L.).
-- Para añadir un problema basta agregar el preset en el módulo del tema y su `title/text/source` en el diccionario del tema (ambos idiomas).
+- Los temas de cantidad de movimiento, colisiones, centro de masa y rotación (grupos `momentum` y `rotation` del hub) se construyen con `setups.js`: `makeSetupTopic({ key, setups })` convierte un catálogo de sistemas físicos (variables, ecuaciones, condiciones que fijan valores o agregan ecuaciones, presets, animación y dibujo) en un tema; el usuario elige el sistema en el selector «Sistema físico». `bodies.js` tiene los dibujos compartidos (discos, cajas rotadas, ruedas, marca del CM, barras). Las ecuaciones combinadas del curso (dividir y entre x, sustituir ω = v/R, la cuadrática del choque oblicuo) se marcan `fallback: true` para que `algebra.js` las use solo si las directas no bastan.
+- Unidades de `core.js` añadidas para estos temas: cantidad de movimiento, energía, potencia, momento de inercia, torque y densidades. El solver usa umbrales absolutos (≈1e-14), así que evitar presets con magnitudes diminutas (masas atómicas en kg).
+- Para añadir un problema basta agregar el preset en el módulo del tema y su `title/text/source` en el diccionario del tema (ambos idiomas). En los temas de `setups.js` el diccionario tiene además `setups.<id>.title/desc`, `groups`, `conditions` y `notes` (la explicación de cada ecuación).
 
 ## WiFi UNAL (`/tools/autowifiunal`)
 

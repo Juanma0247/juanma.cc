@@ -1,11 +1,15 @@
 // Hub of Física Mecánica (pd.mechanics.hub).
 
 const en = {
-  lead: String.raw`An interactive laboratory for the first part of a university mechanics course: from the position of a particle on a line to Newton’s laws with friction. Each topic combines the theory (after Resnick), simulations you can play and scrub, and a solver that takes the data of <b>any</b> statement, in the style of Serway’s problems, picks the right equation of the invariant, isolates the unknown and shows every step, with the notation of the course notes.`,
+  lead: String.raw`An interactive laboratory for the first part of a university mechanics course: from the position of a particle on a line to Newton’s laws, momentum, collisions and the rotation of a rigid body. Each topic combines the theory (after Resnick), simulations you can play and scrub, and a solver that takes the data of <b>any</b> statement, in the style of Serway’s problems, picks the right equation of the invariant, isolates the unknown and shows every step, with the notation of the course notes.`,
   kinematics: 'Kinematics: describing motion',
   kinematicsLead: 'How things move: position, velocity and acceleration in a line, in the plane and on a circle.',
   dynamics: 'Dynamics: the causes of motion',
   dynamicsLead: 'Why things move: forces, free-body diagrams, Newton’s laws and friction.',
+  momentum: 'Momentum: systems of particles',
+  momentumLead: 'What is conserved when bodies push on each other: impulse, collisions and the centre of mass.',
+  rotation: 'Rotation: the rigid body',
+  rotationLead: 'Bodies that turn: moment of inertia, torque, energy of rotation and rolling.',
   tags: {
     oneDim: ['x(t)', 'dx/dt', 'limit'],
     uniform: ['a = 0', 'encounters', 'average'],
@@ -16,6 +20,10 @@ const en = {
     circular: ['MCU', 'MCUA', 'a_c'],
     newton: ['ΣF = ma', 'D.C.L.', 'pulleys'],
     friction: ['μs, μk', 'does it move?', 'curves'],
+    momentum: ['p = mv', 'impulse', 'recoil'],
+    collisions: ['elastic', 'inelastic', '2D'],
+    centerOfMass: ['Σmx/M', '∫x dm', 'explosion'],
+    rotation: ['I', 'Στ = Iα', 'rolling'],
   },
   howTitle: 'How the laboratory works',
   how: [
@@ -26,16 +34,20 @@ const en = {
     { title: 'Free-body diagrams', text: 'In dynamics every body is drawn with its forces, components and acceleration, and the results are checked body by body with ΣF = m a.' },
   ],
   sourcesTitle: 'Sources',
-  sources: String.raw`Theory after R. Resnick, D. Halliday and K. S. Krane, <em>Física</em>, vol. 1 (chapters 2, 4, 5 and 6). Problems and questions after R. A. Serway and J. W. Jewett, <em>Física para ciencias e ingeniería</em>, vol. 1 (chapters 2 to 6), and the course notes and workshops on motion in one dimension, motion in the plane and Newton’s laws, whose notation (the invariant, the variants, the D.C.L.) the whole project follows.`,
+  sources: String.raw`Theory after R. Resnick, D. Halliday and K. S. Krane, <em>Física</em>, vol. 1 (chapters 2, 4, 5 and 6). Problems and questions after R. A. Serway and J. W. Jewett, <em>Física para ciencias e ingeniería</em>, vol. 1 (chapters 2 to 6, 9 and 10), and the course notes and workshops on motion in one dimension, motion in the plane, Newton’s laws, linear momentum and the rotation of a rigid body, whose notation (the invariant, the variants, the D.C.L.) the whole project follows.`,
   start: 'Start with motion in one dimension',
 }
 
 const es: typeof en = {
-  lead: String.raw`Un laboratorio interactivo para la primera parte de un curso universitario de mecánica: desde la posición de una partícula en una recta hasta las leyes de Newton con fricción. Cada tema combina la teoría (según Resnick), simulaciones que puedes reproducir y recorrer, y un solver que toma los datos de <b>cualquier</b> enunciado, al estilo de los problemas de Serway, elige la ecuación adecuada de la invariante, despeja la incógnita y muestra cada paso, con la notación del material de clase.`,
+  lead: String.raw`Un laboratorio interactivo para la primera parte de un curso universitario de mecánica: desde la posición de una partícula en una recta hasta las leyes de Newton, la cantidad de movimiento, las colisiones y la rotación del cuerpo rígido. Cada tema combina la teoría (según Resnick), simulaciones que puedes reproducir y recorrer, y un solver que toma los datos de <b>cualquier</b> enunciado, al estilo de los problemas de Serway, elige la ecuación adecuada de la invariante, despeja la incógnita y muestra cada paso, con la notación del material de clase.`,
   kinematics: 'Cinemática: describir el movimiento',
   kinematicsLead: 'Cómo se mueven las cosas: posición, velocidad y aceleración en una recta, en el plano y en una circunferencia.',
   dynamics: 'Dinámica: las causas del movimiento',
   dynamicsLead: 'Por qué se mueven las cosas: fuerzas, diagramas de cuerpo libre, leyes de Newton y fricción.',
+  momentum: 'Cantidad de movimiento: sistemas de partículas',
+  momentumLead: 'Lo que se conserva cuando los cuerpos se empujan entre sí: impulso, colisiones y centro de masa.',
+  rotation: 'Rotación: el cuerpo rígido',
+  rotationLead: 'Cuerpos que giran: momento de inercia, torque, energía de rotación y rodadura.',
   tags: {
     oneDim: ['x(t)', 'dx/dt', 'límite'],
     uniform: ['a = 0', 'encuentros', 'promedios'],
@@ -46,6 +58,10 @@ const es: typeof en = {
     circular: ['MCU', 'MCUA', 'a_c'],
     newton: ['ΣF = ma', 'D.C.L.', 'poleas'],
     friction: ['μs, μk', '¿se mueve?', 'curvas'],
+    momentum: ['p = mv', 'impulso', 'retroceso'],
+    collisions: ['elástico', 'inelástico', '2D'],
+    centerOfMass: ['Σmx/M', '∫x dm', 'explosión'],
+    rotation: ['I', 'Στ = Iα', 'rodadura'],
   },
   howTitle: 'Cómo funciona el laboratorio',
   how: [
@@ -56,7 +72,7 @@ const es: typeof en = {
     { title: 'Diagramas de cuerpo libre', text: 'En dinámica cada cuerpo se dibuja con sus fuerzas, componentes y aceleración, y los resultados se verifican cuerpo por cuerpo con ΣF = m a.' },
   ],
   sourcesTitle: 'Fuentes',
-  sources: String.raw`Teoría según R. Resnick, D. Halliday y K. S. Krane, <em>Física</em>, vol. 1 (capítulos 2, 4, 5 y 6). Problemas y preguntas según R. A. Serway y J. W. Jewett, <em>Física para ciencias e ingeniería</em>, vol. 1 (capítulos 2 a 6), y el material y los talleres de clase de movimiento en una dimensión, movimiento en el plano y leyes de Newton, cuya notación (la invariante, las variantes, el D.C.L.) sigue todo el proyecto.`,
+  sources: String.raw`Teoría según R. Resnick, D. Halliday y K. S. Krane, <em>Física</em>, vol. 1 (capítulos 2, 4, 5 y 6). Problemas y preguntas según R. A. Serway y J. W. Jewett, <em>Física para ciencias e ingeniería</em>, vol. 1 (capítulos 2 a 6, 9 y 10), y el material y los talleres de clase de movimiento en una dimensión, movimiento en el plano, leyes de Newton, cantidad de movimiento y rotación del cuerpo rígido, cuya notación (la invariante, las variantes, el D.C.L.) sigue todo el proyecto.`,
   start: 'Empieza por el movimiento en una dimensión',
 }
 

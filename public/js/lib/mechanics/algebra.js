@@ -603,7 +603,9 @@ function advance(br, system, relevant) {
       const iso = isolate(e, u, vars, br.values, br.known)
       if (iso.method === 'degenerate') continue
       const derivedUsed = vs.filter(v => v !== u && br.derived.has(v)).length
-      const score = (METHOD_RANK[iso.method] ?? 5) + 0.1 * derivedUsed + 0.001 * idx
+      // A fallback equation (a combination of others, written to avoid a
+      // non-linear system) is only used when no equation of the model applies.
+      const score = (METHOD_RANK[iso.method] ?? 5) + 0.1 * derivedUsed + 0.001 * idx + (e.fallback ? 100 : 0)
       if (!best || score < best.score) best = { score, e, u, iso }
     }
 
