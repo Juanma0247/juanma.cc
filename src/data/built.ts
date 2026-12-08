@@ -58,12 +58,12 @@ export const built: BuiltProject[] = [
     urlLabel: { en: 'View repository', es: 'Ver repositorio' },
     download: {
       href: 'https://github.com/Juanma0247/diagnostico-de-enfermedades-en-cultivos/releases/latest/download/diagnostico-cultivos.apk',
-      version: '0.1.0-beta',
-      size: '41 MB',
+      version: '0.2.0-beta',
+      size: '31 MB',
       qr: '/img/built/diagnostico-cultivos-qr.svg',
       note: {
-        en: 'Android 8.0 or later. Beta with the baseline model (macro F1 0.914 on the test set); it will be updated with the final model.',
-        es: 'Android 8.0 o superior. Beta con el modelo base (F1-macro 0,914 en prueba); se actualizará con el modelo final.',
+        en: 'Android 8.0 or later. Beta with the final model (MobileNetV3-Large, INT8, 4.3 MB): macro F1 0.992 on 8,148 test images.',
+        es: 'Android 8.0 o superior. Beta con el modelo final (MobileNetV3-Large, INT8, 4,3 MB): F1-macro de 0,992 en 8.148 imágenes de prueba.',
       },
       steps: [
         { en: 'Download the APK on your phone (or scan the QR code from your computer).', es: 'Descarga el APK en tu celular (o escanea el código QR desde el computador).' },
@@ -85,15 +85,15 @@ export const built: BuiltProject[] = [
       es: 'Un equipo de cuatro personas, cada una con un rol: datos, modelado, exportación y nube, y móvil y documentación. Yo construí la app Android (Kotlin, Jetpack Compose y ExecuTorch), su diseño y su set de íconos propio, la estructura del repositorio, la documentación y el notebook que presenta el proyecto de principio a fin.',
     },
     challenge: {
-      en: 'The hard part was making a model trained in Python behave exactly the same on a server and on an offline phone. We fixed a shared contract: the same data splits, the same class order and the same preprocessing, with the normalization baked into the model itself. Exported with ExecuTorch and the XNNPACK backend, the model gave the same predictions as PyTorch with 2.7× lower latency and 33% less memory. We also measured what usually stays hidden: how much the model relies on the lab background, and how much it drops on real field photos.',
-      es: 'Lo difícil fue lograr que un modelo entrenado en Python se comporte exactamente igual en un servidor y en un celular sin conexión. Fijamos un contrato compartido: las mismas particiones, el mismo orden de clases y el mismo preprocesamiento, con la normalización metida dentro del propio modelo. Exportado con ExecuTorch y el backend XNNPACK, el modelo dio las mismas predicciones que en PyTorch con 2,7 veces menos latencia y 33 % menos memoria. También medimos lo que suele quedar oculto: cuánto depende el modelo del fondo de laboratorio y cuánto cae con fotos reales de campo.',
+      en: 'The hard part was making a model trained in Python behave exactly the same on a server and on an offline phone. We fixed a shared contract: the same data splits, the same class order and the same preprocessing, with the normalization baked into the model itself. Exported with ExecuTorch and the XNNPACK backend, the final model gave the same predictions as PyTorch with half the latency and 40% less memory, and its INT8 version, the one inside the app, is 3.8× smaller and 2.7× faster while losing only 0.4 points of macro F1 (0.996 to 0.992). We also measured what usually stays hidden: how much the model relies on the lab background, and how much it drops on real field photos.',
+      es: 'Lo difícil fue lograr que un modelo entrenado en Python se comporte exactamente igual en un servidor y en un celular sin conexión. Fijamos un contrato compartido: las mismas particiones, el mismo orden de clases y el mismo preprocesamiento, con la normalización metida dentro del propio modelo. Exportado con ExecuTorch y el backend XNNPACK, el modelo final dio las mismas predicciones que en PyTorch con la mitad de la latencia y 40 % menos memoria, y su versión INT8, la que va en la app, es 3,8 veces más pequeña y 2,7 veces más rápida perdiendo solo 0,4 puntos de F1-macro (de 0,996 a 0,992). También medimos lo que suele quedar oculto: cuánto depende el modelo del fondo de laboratorio y cuánto cae con fotos reales de campo.',
     },
     stack: [
       { name: 'Kotlin + Jetpack Compose', note: { en: 'Native Android app with a custom agronomic design.', es: 'App Android nativa con diseño agronómico propio.' } },
       { name: 'ExecuTorch + XNNPACK', note: { en: 'On-device inference from a single .pte file, FP32 and INT8.', es: 'Inferencia en el dispositivo desde un único archivo .pte, FP32 e INT8.' } },
       { name: 'PyTorch + torchvision', note: { en: 'MobileNetV3-Large with two-phase transfer learning.', es: 'MobileNetV3-Large con transferencia de aprendizaje en dos fases.' } },
-      { name: 'Gradio + Hugging Face', note: { en: 'Web demo (Space) and public test dataset.', es: 'Demo web (Space) y conjunto de prueba público.' } },
-      { name: 'Google Colab', note: { en: 'GPU training from shared notebooks.', es: 'Entrenamiento en GPU desde notebooks compartidos.' } },
+      { name: 'Google Colab', note: { en: 'GPU training and a live demo notebook that tests the model on random test images.', es: 'Entrenamiento en GPU y un notebook de demostración que prueba el modelo con imágenes de prueba al azar.' } },
+      { name: 'Hugging Face Datasets', note: { en: 'Public test set with 8,148 images.', es: 'Conjunto de prueba público con 8.148 imágenes.' } },
     ],
     highlights: [
       {
@@ -108,8 +108,8 @@ export const built: BuiltProject[] = [
         img: '/img/built/shots/diagnostico-cultivos-benchmark.png',
         title: { en: 'Measured, not assumed', es: 'Medido, no supuesto' },
         desc: {
-          en: 'PyTorch vs ExecuTorch on the same machine: file size, peak memory and latency over 200 runs. FP32 keeps every prediction identical; INT8 shrinks the file almost 4× at a cost in accuracy.',
-          es: 'PyTorch frente a ExecuTorch en la misma máquina: tamaño del archivo, memoria pico y latencia en 200 inferencias. FP32 mantiene idénticas todas las predicciones; INT8 reduce el archivo casi 4 veces a costa de precisión.',
+          en: 'PyTorch vs ExecuTorch on the same machine: file size, peak memory and latency over 200 runs. FP32 keeps every prediction identical; INT8, calibrated with 512 images balanced across the 38 classes, shrinks the file almost 4× and keeps 99.5% of the predictions.',
+          es: 'PyTorch frente a ExecuTorch en la misma máquina: tamaño del archivo, memoria pico y latencia en 200 inferencias. FP32 mantiene idénticas todas las predicciones; INT8, calibrado con 512 imágenes balanceadas entre las 38 clases, reduce el archivo casi 4 veces y conserva el 99,5 % de las predicciones.',
         },
       },
       {
