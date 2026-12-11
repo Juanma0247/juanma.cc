@@ -113,9 +113,11 @@ def initJM():
     """Download and register the custom serif font, then apply a unified blue color theme to matplotlib and seaborn."""
     with _silence():
         url = "http://juamdg.web.app/font/matplotlib.otf"
-        open("f.otf", "wb").write(requests.get(url).content)
-        fm.fontManager.addfont("f.otf")
-        fn = fm.FontProperties(fname="f.otf").get_name()
+        # Absolute path so the font is still found after the notebook changes directory.
+        font_path = os.path.abspath("f.otf")
+        open(font_path, "wb").write(requests.get(url).content)
+        fm.fontManager.addfont(font_path)
+        fn = fm.FontProperties(fname=font_path).get_name()
         cmap_blues = LinearSegmentedColormap.from_list(
             "MyBlues", ["#e8f0fb", "#6b9fd4", "#3366cc", "#1a3a6b"]
         )
