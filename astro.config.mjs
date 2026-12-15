@@ -1,8 +1,15 @@
 import { defineConfig } from 'astro/config'
 import node from '@astrojs/node'
+import sitemap from '@astrojs/sitemap'
 
 export default defineConfig({
+  site: 'https://juanma.cc',
   output: 'hybrid',
+  integrations: [
+    sitemap({
+      filter: (page) => !/\/(design-test|space)(\/|$)/.test(page),
+    }),
+  ],
   adapter: node({
     mode: 'standalone'
   }),

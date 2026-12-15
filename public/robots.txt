@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /space
+Disallow: /design-test
+
+Sitemap: https://juanma.cc/sitemap-index.xml

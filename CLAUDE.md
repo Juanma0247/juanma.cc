@@ -77,6 +77,11 @@ Cómo funciona:
 - `BuiltProject` acepta `urlLabel` (texto del botón del enlace, por defecto "Ir al sitio") y `download` (`AppDownload`: `href`, `version`, `size`, `qr` opcional, `note` y `steps`). Con `download`, la página `/projects/built/<slug>` muestra "Descargar para Android" en la cabecera y la sección "Instalar en Android" con QR y pasos.
 - **Diagnóstico de cultivos** (`diagnostico-cultivos`): proyecto final de PDI (código en `D:\Sistema\Carpetas\Programacion\Movil\diagnostico-de-enfermedades-en-cultivos`). El APK se descarga de los Releases de GitHub (`releases/latest/download/diagnostico-cultivos.apk`), así que una versión nueva solo requiere un Release nuevo con el mismo nombre de archivo; actualizar `version` y `size` aquí. QR en `public/img/built/diagnostico-cultivos-qr.svg` (apunta a esa URL fija).
 
+## SEO (búsqueda por nombre)
+
+- Objetivo: aparecer al buscar "Juan Manuel Díaz Gómez" y variantes. La portada usa como `<title>` el nombre completo y publica JSON-LD `Person` + `WebSite` (con `alternateName` y `sameAs` a GitHub, LinkedIn, ORCID y Facebook) desde `src/layouts/MainLayout.astro`. Si cambian los perfiles, actualizar `sameAs` ahí y en `contact.astro`.
+- Sitemap con `@astrojs/sitemap` (fijado en 3.2.1, compatible con Astro 4; versiones nuevas fallan en el build). Excluye `/space` y `/design-test`. `public/robots.txt` apunta a `sitemap-index.xml`.
+
 ## Política de commit y push
 
 Hacer `git commit` y `git push` (a la rama principal) en estos momentos:

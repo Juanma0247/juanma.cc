@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^8.3.0",
+    "@astrojs/sitemap": "3.2.1",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-markdown": "^6.5.2",

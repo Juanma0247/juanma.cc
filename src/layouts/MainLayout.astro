@@ -18,7 +18,7 @@ export interface Props {
 
 const SITE_URL = 'https://juanma.cc'
 const DEFAULT_DESCRIPTION =
-  'Portafolio de Juan Manuel Díaz, científico en computación y desarrollador full stack. Proyectos, herramientas interactivas y experimentos de código, matemáticas, hobbies y diseño en constante evolución.'
+  'Portafolio de Juan Manuel Díaz Gómez (Juanma), científico en computación y desarrollador full stack. Proyectos, herramientas interactivas y experimentos de código, matemáticas, hobbies y diseño en constante evolución.'
 
 const {
   title,
@@ -31,13 +31,48 @@ const {
 } = Astro.props
 
 const resolvedNavTitle = navTitle || title || 'Juanma'
-const pageTitle = title || 'Juanma'
-const ogTitle = title ? `${title} · Juanma` : 'Juan Manuel Díaz — Proyectos & Herramientas'
-const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href
 // Social crawlers need an absolute URL: use the Cloudinary URL when configured,
 // otherwise fall back to the absolute local path.
 const ogResolved = cld('/img/og-image.png')
 const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogResolved}`
+const FULL_NAME = 'Juan Manuel Díaz Gómez'
+const pageTitle = title || `${FULL_NAME} · Juanma`
+const ogTitle = title ? `${title} · Juanma` : `${FULL_NAME} · Proyectos y herramientas`
+const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href
+const isHome = Astro.url.pathname === '/'
+const personLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${SITE_URL}/#person`,
+      name: FULL_NAME,
+      alternateName: ['Juan Manuel Diaz Gomez', 'Juan Manuel Díaz', 'Juan Manuel Diaz', 'Juan Díaz', 'Juan Diaz', 'Juanma', 'Juanma247'],
+      givenName: 'Juan Manuel',
+      familyName: 'Díaz Gómez',
+      url: `${SITE_URL}/`,
+      image: ogImage,
+      jobTitle: 'Computer Scientist · Full-Stack Developer',
+      alumniOf: { '@type': 'EducationalOrganization', name: 'SENA' },
+      affiliation: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional de Colombia, Sede Manizales' },
+      address: { '@type': 'PostalAddress', addressLocality: 'Manizales', addressRegion: 'Caldas', addressCountry: 'CO' },
+      sameAs: [
+        'https://github.com/Juanma0247',
+        'https://www.linkedin.com/in/juanma247/',
+        'https://orcid.org/0009-0005-0892-0631',
+        'https://www.facebook.com/juanmanuel.diazgomez.1217/',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: 'juanma.cc',
+      alternateName: FULL_NAME,
+      author: { '@id': `${SITE_URL}/#person` },
+    },
+  ],
+}
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -142,7 +177,7 @@ const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogRes
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Juan Manuel Díaz — Desarrollador Web" />
+    <meta property="og:image:alt" content="Juan Manuel Díaz Gómez, desarrollador web" />
     <meta property="og:locale" content="es_ES" />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -150,6 +185,8 @@ const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogRes
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#008888" />
+    <meta name="author" content="Juan Manuel Díaz Gómez" />
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
