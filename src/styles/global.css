@@ -1,11 +1,3 @@
-/* Positioning/sizing lives inline on the <svg> in MainLayout, not here: if this
-   stylesheet ever fails to load, the wave paths (drawn in JS with raw pixel
-   coordinates) would otherwise auto-size the SVG to their own bounding box
-   and blow out the whole page layout. */
-.background {
-  opacity: 10%;
-}
-
 /* Code snippets (reset.css forces --font-ui on every element, including
    these) always render in the monospace face, sitewide. The `*` descendant
    selectors are needed too: reset.css's own `code, pre { font-family }`

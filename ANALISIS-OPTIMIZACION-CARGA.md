@@ -130,7 +130,9 @@ El CSS compartido (31 KB) incluye estilos de la página de ajustes y de controle
 - Mover los estilos de ajustes (`.settings`, `.kiosk`, `.cp`, `.seg`, etc.) a las páginas que los usan.
 - `build.inlineStylesheets: 'auto'` (o `'always'` para las páginas principales) en `astro.config.mjs`: el CSS pequeño va dentro del HTML y se elimina una petición que bloquea el render.
 
-### P9. Fondo animado continuo (medio, CPU en gama baja)
+### P9. Fondo animado continuo (medio, CPU en gama baja) · **retirado el 15 dic 2026**
+
+El fondo de olas se eliminó por completo (además de aligerar la CPU, al aplicarle un fundido se perdió su opacidad del 10 % y tapaba el contraste del texto).
 
 `Background.js` recalcula 10 trazados SVG de ancho completo en **cada cuadro** con `requestAnimationFrame`, sin pausa. En teléfonos de gama baja compite con la carga, gasta batería y hace la interfaz menos fluida.
 - Arrancarlo después del `load` (o en `requestIdleCallback`), no durante la carga.

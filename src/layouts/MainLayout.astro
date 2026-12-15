@@ -268,8 +268,6 @@ const personLd = {
     <slot name="head" />
   </head>
   <body>
-    <svg id="ocean" class="background" aria-hidden="true" style="position:fixed;inset:0;z-index:-10;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;"></svg>
-
     <Navbar
       navTitle={resolvedNavTitle}
       section={section}
@@ -282,7 +280,6 @@ const personLd = {
     </main>
 
     <script>
-      import Background from '../lib/core/Background.js'
       import * as S from '../lib/core/settings.js'
 
       const w = window as any
@@ -320,13 +317,12 @@ const personLd = {
       w.whenActive(refresh)
 
       // ── Secondary work, after the page has fully loaded ──────────────────────
-      // The animated background, the real-time web settings (Firestore) and the
-      // owner's sign-in (Firebase Auth) are not needed to read the page, so they
-      // never compete with it for bandwidth or CPU.
+      // The real-time web settings (Firestore) and the owner's sign-in (Firebase
+      // Auth) are not needed to read the page, so they never compete with it for
+      // bandwidth or CPU.
       w.afterLoad(() => {
         // Offline cache and instant repeat visits (public/sw.js); production only.
         if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
-        Background.main()
         S.listenWeb((web: any) => { lastWeb = web; refresh(); prepareLockTexts() })
         initAuth()
       })
