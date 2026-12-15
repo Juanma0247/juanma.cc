@@ -5,6 +5,9 @@ Sitio personal / portafolio de Juan Manuel Díaz. Astro (`output: 'hybrid'`) con
 ## Despliegue
 
 - **Firebase App Hosting** ya está conectado y escucha los `push` al repositorio: cada push a la rama principal se despliega automáticamente a `juanma.cc`. No hay que ejecutar comandos de deploy manuales.
+- **Servidor propio**: el adaptador de Astro va en modo `middleware` y `npm start` ejecuta `server.mjs`, que sirve `dist/client` con los `.br`/`.gz` que genera `scripts/precompress.mjs` (parte de `npm run build`), `ETag` y caché del navegador; lo demás (redirects de `astro.config.mjs`, 404) pasa al manejador de Astro con compresión al vuelo.
+- **Caché** (`cacheControl` en `server.mjs`): `/_astro/*` e `/i18n/*` inmutables un año (llevan hash o `?v=`); HTML 1 min fresco y luego se sirve desde caché mientras se revalida (7 días); `/js/` y `/scripts/` 10 min + 7 días; `/font/` 30 días; el resto de `public/` 7 días + 30. Un archivo de `public/` que cambie a menudo debería pasar a `src/` para tener hash.
+- Probar en local como en producción: `npm run preview` (compila y arranca `server.mjs`).
 
 ## Páginas y destinos (landing / restringir a una página)
 
@@ -14,18 +17,21 @@ Sitio personal / portafolio de Juan Manuel Díaz. Astro (`output: 'hybrid'`) con
 
 ## Internacionalización (i18n) — soporte obligatorio de traducción
 
-El sitio es **bilingüe (español e inglés)**. El idioma se resuelve con prioridad **web > usuario > sistema** y se aplica en el cliente.
+El sitio es **bilingüe (español e inglés)**. El idioma se resuelve con prioridad **web > usuario > español** (el español es el idioma por defecto; ya no se usa el idioma del sistema).
+
+- **El HTML sale en español**: `src/middleware.ts` (`lib/i18n/prerender.ts`) reescribe al compilar cada página con los `data-i18n` y `es.ts`, así que en español no se descarga ningún diccionario.
+- **Diccionarios fuera del HTML**: `/i18n/es.js` y `/i18n/en.js` (`src/pages/i18n/[lang].js.ts`), enlazados con `?v=<hash>` y cacheados para siempre. En inglés el de inglés se carga en `<head>` (bloqueante, para cambiar el texto antes de pintar). En español solo se carga (diferido) si la página traduce texto en JavaScript: prop `i18nRuntime` de `MainLayout` (por defecto `true`; las 4 páginas principales usan `false`). `window.__i18nEnsure(lang)` lo carga bajo demanda y `applyLang` lo usa al cambiar de idioma.
 
 **Cada vez que se añada o modifique un texto visible para el usuario, hay que darle soporte de traducción en ambos idiomas.** No dejar cadenas "quemadas" en un solo idioma.
 
 Cómo funciona:
 
 - **Diccionarios:** `src/data/i18n/en.ts` (define la interfaz `I18n`) y `src/data/i18n/es.ts`. Toda clave nueva debe existir en **los dos** archivos. El contenido dinámico de los proyectos/juegos/herramientas vive bajo el espacio `pd` (project dynamic).
-- **HTML estático (`.astro`):** marcar el elemento con `data-i18n="ruta.a.la.clave"` (o `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-aria-label`). El texto por defecto en el HTML debe ser el **inglés** (idioma base del render). `applyLang` en `src/layouts/MainLayout.astro` lo intercambia; si el valor contiene `<`, usa `innerHTML`.
+- **HTML estático (`.astro`):** marcar el elemento con `data-i18n="ruta.a.la.clave"` (o `data-i18n-placeholder`, `data-i18n-title`, `data-i18n-aria-label`). En el código fuente el texto por defecto sigue siendo el **inglés**; el middleware lo pasa a español al compilar y `applyLang` (`MainLayout.astro`) lo intercambia en el cliente. Si el valor contiene `<`, se inserta como HTML.
 - **Contenido generado por JS** (`public/js/lib/*.js`): usar el puente global `window.i18nGet('clave', 'fallback en inglés')`. Definir un helper local `const t = (k, f) => window.i18nGet ? window.i18nGet('pd.<proyecto>.' + k, f) : f`. Para re-traducir al vuelo, escuchar `window.addEventListener('langchanged', …)` y volver a renderizar la parte afectada.
 - **Tarjetas del mosaico y navbar:** los títulos usan `cardTitles.<slug>` y las etiquetas/tags usan `tags.<clave>` (la clave se genera con `tagKey()` de `src/data/i18n/keys.ts`). Al añadir un proyecto/juego/herramienta nuevo, agregar su título en `cardTitles` y sus tags en `tags` (en ambos idiomas).
 - **LaTeX:** no traducir la notación matemática. Para prosa/etiquetas que contienen `\(…\)`, `applyLang` dispara un re-render global de KaTeX en `langchanged`, así que sí se pueden traducir (guardar el LaTeX completo en el diccionario, con `\\` escapado en el `.ts`).
-- **Diccionarios por página (`i18nExtra`):** `en.ts`/`es.ts` se inyectan en todas las páginas, así que el contenido bilingüe muy extenso de un solo proyecto no va ahí. `MainLayout` acepta la prop `i18nExtra={{ ns, en, es }}` y lo fusiona bajo `pd.<ns>` solo en esa página; `data-i18n` e `i18nGet` funcionan igual. Lo usa Física Mecánica (`src/data/i18n/mechanics/*.ts`, cada archivo exporta `{ en, es }` con `es: typeof en`, y `MechanicsLayout` envía `common` + el tema actual).
+- **Diccionarios por página (`i18nExtra`):** `en.ts`/`es.ts` son los diccionarios de todo el sitio, así que el contenido bilingüe muy extenso de un solo proyecto no va ahí. `MainLayout` acepta la prop `i18nExtra={{ ns, en, es }}`, lo incrusta en esa página (`<script type="application/json" id="i18n-extra">`) y lo resuelve bajo `pd.<ns>`; `data-i18n` e `i18nGet` funcionan igual. Lo usa Física Mecánica (`src/data/i18n/mechanics/*.ts`, cada archivo exporta `{ en, es }` con `es: typeof en`, y `MechanicsLayout` envía `common` + el tema actual).
 - **Excepciones que se dejan sin traducir a propósito:** nombres propios y términos técnicos (React, Firebase, Turing Machine…), identificadores de código, y el prompt para IA de `TMPrompt.js` (se mantiene en inglés por convención).
 
 ## Layout de páginas de Proyectos/Tools/Games — margen lateral y `is:global`
@@ -109,7 +115,7 @@ Reglas:
 
 - **No** hacer commit por cada micro-edición intermedia; agrupar los cambios relacionados en un solo commit coherente.
 - El mensaje de commit debe **describir claramente el cambio** realizado (qué y por qué), en español.
-- Como cada push dispara un despliegue automático a producción, antes de hacer push verificar que el proyecto **compila** (`npx astro build`) y que el cambio quedó funcionando.
+- Como cada push dispara un despliegue automático a producción, antes de hacer push verificar que el proyecto **compila** (`npm run build`) y que el cambio quedó funcionando.
 - Terminar los mensajes de commit con:
   ```
   Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>

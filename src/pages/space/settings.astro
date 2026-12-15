@@ -290,9 +290,7 @@ import MainLayout from '../../layouts/MainLayout.astro'
   import * as S from '../../lib/core/settings.js'
 
   function getMsg(key: string): string {
-    const lang = localStorage.getItem('site-lang') || S.detectSystemLang()
-    const t = (window as any).__i18n?.[lang] ?? (window as any).__i18n?.en
-    return key.split('.').reduce((o: any, k: string) => o?.[k], t) ?? key
+    return (window as any).i18nGet(key, key)
   }
 
   const stateSignedout    = document.getElementById('page-state-signedout')    as HTMLElement
@@ -547,3 +545,7 @@ import MainLayout from '../../layouts/MainLayout.astro'
     S.listenWeb((web: any) => renderWeb(web))
   })()
 </script>
+
+<style is:global>
+  @import '../../styles/sections/settings.css';
+</style>

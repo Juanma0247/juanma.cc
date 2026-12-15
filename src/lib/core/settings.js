@@ -54,10 +54,8 @@ function safeParse(str) {
   try { return JSON.parse(str) } catch { return null }
 }
 
-export function detectSystemLang() {
-  const l = (navigator.language || 'en').toLowerCase()
-  return l.startsWith('es') ? 'es' : 'en'
-}
+// The site's default language when neither the web nor the user chose one.
+export const DEFAULT_LANG = 'es'
 
 export function readWeb() {
   return safeParse(localStorage.getItem(LS.web))
@@ -98,7 +96,7 @@ export function resolve(web, user, now = Date.now()) {
     custom = (b && b.theme === 'customizable' && b.customColors) ? b.customColors : user.custom
   }
   const font = (b && b.font != null) ? b.font : (user.font || '')
-  const lang = (b && b.lang != null) ? b.lang : (user.lang || detectSystemLang())
+  const lang = (b && b.lang != null) ? b.lang : (user.lang || DEFAULT_LANG)
   return { theme, custom, font, lang }
 }
 

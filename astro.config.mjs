@@ -10,8 +10,9 @@ export default defineConfig({
       filter: (page) => !/\/(design-test|space)(\/|$)/.test(page),
     }),
   ],
+  // server.mjs wraps the handler to serve precompressed, cacheable static files.
   adapter: node({
-    mode: 'standalone'
+    mode: 'middleware'
   }),
   redirects: {
     '/tools': '/projects#tools',

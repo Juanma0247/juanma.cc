@@ -12,7 +12,7 @@ const INSTALL = "exec(__import__('requests').get('https://juamdg.web.app/jm.py')
 const copyIcon = inlineSvg('/img/copy.svg')
 ---
 
-<MainLayout title="Scripts" navTitle="Scripts" titleKey="nav.scripts">
+<MainLayout title="Scripts" navTitle="Scripts" titleKey="nav.scripts" i18nRuntime={false}>
   <p class="code-description" data-i18n="scripts.intro1">If you want, you can access my small Python repository with:</p>
   <button class="code-actions" data-copy={REPO_URL} data-i18n="scripts.copy">Copy</button>
   <a class="code-link" href={REPO_URL} target="_blank" rel="noopener">{REPO_URL}</a>

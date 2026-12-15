@@ -205,7 +205,9 @@ Además de los puntos 1 a 6 se aplicaron los ajustes por página: H1 a H5, P2 y 
 5. Fuentes a WOFF2 con `font-display: swap` y precarga de la principal (P6).
 6. `prefetch`/Speculation Rules entre las 4 páginas principales (P11).
 
-### Fase 2: infraestructura
+### Fase 2: infraestructura · **aplicada el 14 dic 2026**
+
+Compresión Brotli/gzip precalculada y caché del navegador con `server.mjs`; español por defecto con el HTML ya traducido al compilar y diccionarios fuera del HTML (se descargan solo para inglés o para páginas que traducen en JavaScript); estilos de ajustes fuera del CSS global. Resultado en la portada: de 210 KB a 7 KB transferidos de HTML. `forms.css` se dejó global (lo usan botones de varias páginas y comprimido pesa pocos KB), y el CSS no se insertó en línea para que el navegador lo reutilice entre páginas.
 7. Compresión Brotli/gzip y encabezados de caché correctos: servidor propio en modo `middleware` o estático en Firebase Hosting (P2, P7).
 8. Diccionarios de traducción: solo lo necesario por página, o texto bilingüe renderizado en el servidor (P3).
 9. CSS global depurado e insertado en línea (P8).

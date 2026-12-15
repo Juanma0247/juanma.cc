@@ -1,6 +1,11 @@
 runConfig:
   runtime: nodejs20
 
+# server.mjs serves the precompressed, cacheable build (see CLAUDE.md, Despliegue).
+scripts:
+  buildCommand: npm run build
+  runCommand: node server.mjs
+
 env:
   - variable: HOST
     value: "0.0.0.0"

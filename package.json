@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "start": "node dist/server/entry.mjs",
+    "build": "astro build && node scripts/precompress.mjs",
+    "preview": "npm run build && node server.mjs",
+    "start": "node server.mjs",
     "cloudinary:upload": "node scripts/upload-cloudinary.mjs",
     "test:notes": "firebase emulators:exec --only database --project demo-notes \"node scripts/notes-sync-test.mjs\""
   },
@@ -24,12 +24,14 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/markdown": "^1.8.1",
     "astro": "^4.16.0",
+    "compression": "^1.8.2",
     "feather-icons": "^4.29.2",
     "firebase": "^12.14.0",
     "firebase-admin": "^12.0.0",
     "katex": "^0.19.1",
     "lib0": "^0.2.119",
     "markdown-it": "^15.0.3",
+    "parse5": "^7.3.0",
     "y-codemirror.next": "^0.3.6",
     "y-indexeddb": "^9.0.12",
     "yjs": "^13.6.33"

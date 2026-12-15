@@ -458,9 +458,7 @@ import MainLayout from '../layouts/MainLayout.astro'
   const hexMuted     = document.getElementById('cp-muted-hex')   as HTMLElement
 
   function getMsg(key: string): string {
-    const lang = localStorage.getItem('site-lang') || 'en'
-    const t = (window as any).__i18n?.[lang] ?? (window as any).__i18n?.en
-    return key.split('.').reduce((o: any, k: string) => o?.[k], t) ?? key
+    return (window as any).i18nGet(key, key)
   }
 
   function syncThemeButtons(name: string) {
@@ -589,7 +587,7 @@ import MainLayout from '../layouts/MainLayout.astro'
     })
   }
 
-  syncLangButtons(localStorage.getItem(LANG_KEY) || S.detectSystemLang())
+  syncLangButtons(localStorage.getItem(LANG_KEY) || S.DEFAULT_LANG)
 
   document.querySelectorAll<HTMLButtonElement>('.settings-lang__btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -610,7 +608,7 @@ import MainLayout from '../layouts/MainLayout.astro'
     if (theme === 'customizable') loadPickerValues()
     fontSelect.value = localStorage.getItem('site-font') || ''
     syncSelectFont()
-    syncLangButtons(localStorage.getItem(LANG_KEY) || S.detectSystemLang())
+    syncLangButtons(localStorage.getItem(LANG_KEY) || S.DEFAULT_LANG)
   }
 
   // ── Web broadcast banner + countdown ──────────────────────────────────────────
@@ -707,3 +705,7 @@ import MainLayout from '../layouts/MainLayout.astro'
     })
   })()
 </script>
+
+<style is:global>
+  @import '../styles/sections/settings.css';
+</style>

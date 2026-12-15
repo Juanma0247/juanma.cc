@@ -1,5 +1,6 @@
 ---
 import Navbar from '../components/Navbar.astro'
+import { createHash } from 'node:crypto'
 import { en } from '../data/i18n/en'
 import { es } from '../data/i18n/es'
 import { cld } from '../lib/core/cld'
@@ -18,6 +19,10 @@ export interface Props {
   i18nExtra?: { ns: string; en: Record<string, unknown>; es: Record<string, unknown> }
   // Loads KaTeX (and its auto-render) only on pages that show formulas.
   math?: boolean
+  // Pages whose scripts translate text at runtime (i18nGet) need the site
+  // dictionary even in Spanish. Static pages set it to false and, in Spanish,
+  // download no dictionary at all (the HTML is already rendered in Spanish).
+  i18nRuntime?: boolean
 }
 
 const SITE_URL = 'https://juanma.cc'
@@ -33,7 +38,14 @@ const {
   titleHref = '',
   i18nExtra,
   math = false,
+  i18nRuntime = true,
 } = Astro.props
+
+// Dictionaries are served as /i18n/<lang>.js; the content hash in the URL lets
+// the browser cache them permanently and still pick up every change.
+const version = (d: unknown) => createHash('sha1').update(JSON.stringify(d)).digest('hex').slice(0, 10)
+const i18nUrls = { en: `/i18n/en.js?v=${version(en)}`, es: `/i18n/es.js?v=${version(es)}` }
+const extraJson = i18nExtra ? JSON.stringify(i18nExtra).replace(/</g, '\\u003c') : null
 
 const resolvedNavTitle = navTitle || title || 'Juanma'
 // Social crawlers need an absolute URL: use the Cloudinary URL when configured,
@@ -80,7 +92,7 @@ const personLd = {
 }
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -108,6 +120,26 @@ const personLd = {
           else window.addEventListener('load', go, { once: true })
         }
       })()
+    </script>
+    <script is:inline define:vars={{ i18nUrls, i18nRuntime }}>
+      // Language, before paint: web broadcast > the user's choice > Spanish.
+      // The HTML already comes in Spanish; another language loads its dictionary
+      // now (blocking, cached forever) so the page is swapped before it shows.
+      var parse = function (s) { try { return JSON.parse(s) } catch (e) { return null } }
+      var web = parse(localStorage.getItem('site-web'))
+      var b = (web && web.broadcast && web.broadcast.appliedAt &&
+        Date.now() - web.broadcast.appliedAt < 4 * 60 * 60 * 1000 &&
+        String(web.broadcast.appliedAt) !== localStorage.getItem('site-web-optout')) ? web.broadcast : null
+      var lang = (b && b.lang) || localStorage.getItem('site-lang') || 'es'
+      if (!i18nUrls[lang]) lang = 'es'
+      window.__lang = lang
+      window.__domLang = 'es'
+      window.__i18n = {}
+      window.__i18nUrls = i18nUrls
+      window.__i18nAdd = function (l, dict) { window.__i18n[l] = dict }
+      document.documentElement.lang = lang
+      if (lang !== 'es') document.write('<script src="' + i18nUrls[lang] + '"><\/script>')
+      else if (i18nRuntime) document.write('<script defer src="' + i18nUrls.es + '"><\/script>')
     </script>
     <script is:inline>
       whenActive(function () {
@@ -260,13 +292,10 @@ const personLd = {
 
       // ── Kiosk lock from the local cache (no network) ─────────────────────────
       function lockMessages() {
-        const lang = localStorage.getItem('site-lang') || S.detectSystemLang()
-        const t = w.__i18n?.[lang] ?? w.__i18n?.en
-        const k = t?.kiosk ?? {}
         return {
-          text:      k.restricted ?? 'Restricted by site settings.',
-          remaining: k.remaining ?? 'Time remaining',
-          ok:        k.gotIt ?? 'OK',
+          text:      w.i18nGet('kiosk.restricted', 'Restricted by site settings.'),
+          remaining: w.i18nGet('kiosk.remaining', 'Time remaining'),
+          ok:        w.i18nGet('kiosk.gotIt', 'OK'),
         }
       }
 
@@ -275,6 +304,13 @@ const personLd = {
         if (S.applyKiosk(lastWeb, lockMessages())) return
         S.reapply()
       }
+
+      // The lock popup needs its texts: fetch the dictionary only while locked.
+      function prepareLockTexts() {
+        if (!S.lockActive(lastWeb) || w.__i18n[w.__lang]) return
+        w.__i18nEnsure(w.__lang).then(refresh)
+      }
+      w.whenActive(prepareLockTexts)
       w.whenActive(refresh)
 
       // ── Secondary work, after the page has fully loaded ──────────────────────
@@ -283,7 +319,7 @@ const personLd = {
       // never compete with it for bandwidth or CPU.
       w.afterLoad(() => {
         Background.main()
-        S.listenWeb((web: any) => { lastWeb = web; refresh() })
+        S.listenWeb((web: any) => { lastWeb = web; refresh(); prepareLockTexts() })
         initAuth()
       })
 
@@ -319,81 +355,94 @@ const personLd = {
       }
     </script>
 
-    <script is:inline define:vars={{ i18nEn: en, i18nEs: es, i18nExtra: i18nExtra ?? null }}>
+    {extraJson && <script type="application/json" id="i18n-extra" set:html={extraJson} />}
+    <script is:inline>
       ;(function () {
-        const TRANSLATIONS = { en: i18nEn, es: i18nEs }
-        if (i18nExtra) {
-          TRANSLATIONS.en.pd[i18nExtra.ns] = i18nExtra.en
-          TRANSLATIONS.es.pd[i18nExtra.ns] = i18nExtra.es
+        var LANG_KEY = 'site-lang'
+        var extraEl = document.getElementById('i18n-extra')
+        var extra = extraEl ? JSON.parse(extraEl.textContent) : null
+        var pending = {}
+
+        var get = function (obj, path) {
+          return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k] }, obj)
         }
-        const LANG_KEY = 'site-lang'
 
-        const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj)
+        // Page-scoped keys (pd.<ns>.*) come with the page; the rest from the site dictionary.
+        var lookup = function (lang, key) {
+          if (extra && key.indexOf('pd.' + extra.ns + '.') === 0) return get(extra[lang], key.slice(extra.ns.length + 4))
+          return get(window.__i18n[lang], key)
+        }
 
-        const applyLang = (lang, persist = true) => {
-          const t = TRANSLATIONS[lang] ?? TRANSLATIONS.en
+        // Loads a dictionary once; resolves when it is available.
+        var ensure = function (lang) {
+          if (window.__i18n[lang]) return Promise.resolve()
+          if (!pending[lang]) {
+            pending[lang] = new Promise(function (resolve) {
+              var s = document.createElement('script')
+              s.src = window.__i18nUrls[lang]
+              s.onload = s.onerror = function () { resolve() }
+              document.head.appendChild(s)
+            })
+          }
+          return pending[lang]
+        }
+        window.__i18nEnsure = ensure
 
-          document.querySelectorAll('[data-i18n]').forEach(el => {
-            const val = get(t, el.getAttribute('data-i18n'))
+        var swap = function (lang) {
+          var t = function (k) { return lookup(lang, k) }
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var val = t(el.getAttribute('data-i18n'))
             if (val == null) return
             if (el.tagName === 'TITLE') { document.title = val; return }
-            if (val.includes('<')) el.innerHTML = val
+            if (val.indexOf('<') !== -1) el.innerHTML = val
             else el.textContent = val
           })
-
-          document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-            const val = get(t, el.getAttribute('data-i18n-placeholder'))
+          document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+            var val = t(el.getAttribute('data-i18n-placeholder'))
             if (val != null) el.placeholder = val
           })
-
-          document.querySelectorAll('[data-i18n-title]').forEach(el => {
-            const val = get(t, el.getAttribute('data-i18n-title'))
+          document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+            var val = t(el.getAttribute('data-i18n-title'))
             if (val != null) el.title = val
           })
-
-          document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
-            const val = get(t, el.getAttribute('data-i18n-aria-label'))
+          document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+            var val = t(el.getAttribute('data-i18n-aria-label'))
             if (val != null) el.setAttribute('aria-label', val)
           })
-
-          if (persist) localStorage.setItem(LANG_KEY, lang)
-          document.documentElement.lang = lang
-          window.__lang = lang
+          window.__domLang = lang
           window.dispatchEvent(new CustomEvent('langchanged', { detail: lang }))
         }
 
-        window.__i18n = TRANSLATIONS
-        window.applyLang = applyLang
-
-        // Static content that embeds LaTeX (data-i18n prose/labels) is swapped as
-        // raw text on a language change; re-run KaTeX so it renders again.
-        window.addEventListener('langchanged', function () {
-          if (window.renderMathInElement) window.renderMathInElement(document.body, { ignoredClasses: ['no-katex'] })
-        })
+        // Shows the page in `lang`, loading its dictionary if needed. persist =
+        // false applies a resolved value without overwriting the user's choice.
+        window.applyLang = function (lang, persist) {
+          if (persist !== false) localStorage.setItem(LANG_KEY, lang)
+          window.__lang = lang
+          document.documentElement.lang = lang
+          if (lang === window.__domLang) return
+          ensure(lang).then(function () {
+            if (window.__lang === lang && window.__domLang !== lang) swap(lang)
+          })
+        }
 
         // Bridge for runtime-generated content (project/game/tool JS). Resolves a
         // dotted key against the current language, falling back to a supplied
         // default (usually the English source string) so nothing ever breaks.
-        window.i18nGet = (key, fallback) => {
-          const l = window.__lang || 'en'
-          const val = get(TRANSLATIONS[l] ?? TRANSLATIONS.en, key)
+        window.i18nGet = function (key, fallback) {
+          var val = lookup(window.__lang || 'es', key)
           return val == null ? (fallback != null ? fallback : key) : val
         }
 
-        // Effective language: web (3) > user (2) > system (1). Do not persist,
-        // so a resolved value never overwrites the user's own choice.
-        function parse(s) { try { return JSON.parse(s) } catch (e) { return null } }
-        var web = parse(localStorage.getItem('site-web'))
-        var b = null
-        if (web && web.broadcast && web.broadcast.appliedAt &&
-            Date.now() - web.broadcast.appliedAt < 4 * 60 * 60 * 1000 &&
-            String(web.broadcast.appliedAt) !== localStorage.getItem('site-web-optout')) {
-          b = web.broadcast
-        }
-        var userLang = localStorage.getItem(LANG_KEY)
-        var sys = (navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'
-        var lang = (b && b.lang != null) ? b.lang : (userLang || sys)
-        applyLang(lang, false)
+        // Static content that embeds LaTeX is swapped as raw text on a language
+        // change; re-run KaTeX so it renders again.
+        window.addEventListener('langchanged', function () {
+          if (window.renderMathInElement) window.renderMathInElement(document.body, { ignoredClasses: ['no-katex'] })
+        })
+
+        // A non-default language had its dictionary loaded in <head>: swap now,
+        // before the first paint.
+        if (window.__lang !== window.__domLang && window.__i18n[window.__lang]) swap(window.__lang)
+        else if (window.__lang !== window.__domLang) window.applyLang(window.__lang, false)
       })()
     </script>
   </body>

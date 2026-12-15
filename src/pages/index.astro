@@ -29,7 +29,7 @@ const reel = portraits.map(p => {
 const first = reel[0]
 ---
 
-<MainLayout title="" navTitle="juanma.cc" titleHref="/space">
+<MainLayout title="" navTitle="juanma.cc" titleHref="/space" i18nRuntime={false}>
   <link slot="head" rel="preload" as="image" href={first.src} imagesrcset={first.srcset} imagesizes={SIZES} fetchpriority="high" />
   <div class="home">
 
