@@ -1,7 +1,6 @@
-import { initializeApp, getApps } from 'firebase/app'
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore'
-
-// ── Firebase ──────────────────────────────────────────────────────────────────
+// ── Firebase (loaded on first use) ────────────────────────────────────────────
+// The SDK is imported dynamically so pages that only read the local caches
+// (every page on first paint) never download Firestore.
 
 const firebaseConfig = {
   apiKey:            import.meta.env.PUBLIC_FIREBASE_API_KEY,
@@ -12,11 +11,17 @@ const firebaseConfig = {
   appId:             import.meta.env.PUBLIC_FIREBASE_APP_ID,
 }
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
-const db = getFirestore(app)
-
-const webDocRef = doc(db, 'settings', 'web')
-const userDocRef = uid => doc(db, 'users', uid)
+let fsPromise = null
+function firestore() {
+  if (!fsPromise) {
+    fsPromise = Promise.all([import('firebase/app'), import('firebase/firestore')]).then(([fa, fs]) => {
+      const app = fa.getApps().length ? fa.getApps()[0] : fa.initializeApp(firebaseConfig)
+      const db = fs.getFirestore(app)
+      return { fs, webDocRef: fs.doc(db, 'settings', 'web'), userDocRef: uid => fs.doc(db, 'users', uid) }
+    })
+  }
+  return fsPromise
+}
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -156,41 +161,54 @@ export function reapply(now = Date.now()) {
 
 // ── Web doc (global / real-time) ────────────────────────────────────────────────
 
+async function writeWeb(fields) {
+  const { fs, webDocRef } = await firestore()
+  await fs.setDoc(webDocRef, fields, { merge: true })
+}
+
 export async function getWeb() {
-  const snap = await getDoc(webDocRef)
+  const { fs, webDocRef } = await firestore()
+  const snap = await fs.getDoc(webDocRef)
   const data = snap.exists() ? snap.data() : null
   if (data) localStorage.setItem(LS.web, JSON.stringify(data))
   return data
 }
 
+// Returns an unsubscribe function usable before the SDK has even loaded.
 export function listenWeb(callback) {
-  return onSnapshot(webDocRef, snap => {
-    const data = snap.exists() ? snap.data() : null
-    if (data) localStorage.setItem(LS.web, JSON.stringify(data))
-    else localStorage.removeItem(LS.web)
-    if (data && data.defaultLanding) localStorage.setItem(LS.landing, data.defaultLanding)
-    callback(data)
+  let stop = null
+  let cancelled = false
+  firestore().then(({ fs, webDocRef }) => {
+    if (cancelled) return
+    stop = fs.onSnapshot(webDocRef, snap => {
+      const data = snap.exists() ? snap.data() : null
+      if (data) localStorage.setItem(LS.web, JSON.stringify(data))
+      else localStorage.removeItem(LS.web)
+      if (data && data.defaultLanding) localStorage.setItem(LS.landing, data.defaultLanding)
+      callback(data)
+    })
   })
+  return () => { cancelled = true; stop?.() }
 }
 
 export async function saveBroadcast(fields) {
-  await setDoc(webDocRef, { broadcast: { ...fields, appliedAt: Date.now() } }, { merge: true })
+  await writeWeb({ broadcast: { ...fields, appliedAt: Date.now() } })
 }
 
 export async function clearBroadcast() {
-  await setDoc(webDocRef, { broadcast: null }, { merge: true })
+  await writeWeb({ broadcast: null })
 }
 
 export async function saveLock(path) {
-  await setDoc(webDocRef, { lock: { path, appliedAt: Date.now() } }, { merge: true })
+  await writeWeb({ lock: { path, appliedAt: Date.now() } })
 }
 
 export async function clearLock() {
-  await setDoc(webDocRef, { lock: null }, { merge: true })
+  await writeWeb({ lock: null })
 }
 
 export async function saveLanding(defaultLanding) {
-  await setDoc(webDocRef, { defaultLanding }, { merge: true })
+  await writeWeb({ defaultLanding })
   localStorage.setItem(LS.landing, defaultLanding)
 }
 
@@ -205,12 +223,14 @@ export function optOutOfBroadcast() {
 // ── User doc (per-account, survives history clears) ─────────────────────────────
 
 export async function getUserSettings(uid) {
-  const snap = await getDoc(userDocRef(uid))
+  const { fs, userDocRef } = await firestore()
+  const snap = await fs.getDoc(userDocRef(uid))
   return snap.exists() ? snap.data() : null
 }
 
 export async function saveUserSettings(uid, fields) {
-  await setDoc(userDocRef(uid), { ...fields, updatedAt: Date.now() }, { merge: true })
+  const { fs, userDocRef } = await firestore()
+  await fs.setDoc(userDocRef(uid), { ...fields, updatedAt: Date.now() }, { merge: true })
 }
 
 // ── Kiosk / lock (web-forced redirect) ──────────────────────────────────────────

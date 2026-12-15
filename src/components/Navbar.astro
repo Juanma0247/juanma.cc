@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro'
 import { SECTIONS } from '../data/nav'
 import type { NavSection } from '../data/nav'
 
@@ -43,7 +44,7 @@ const titleLinkHref = titleHref || '/'
 
   {showBackBtn && (
     <a class="topbar__back-btn" href={titleHref} aria-label="Go back" data-i18n-aria-label="a11y.goBack">
-      <i data-feather="arrow-left"></i>
+      <Icon name="arrow-left" />
     </a>
   )}
 
@@ -77,7 +78,7 @@ const titleLinkHref = titleHref || '/'
         class={`topbar__navitem${s === activeSection ? ' topbar__navitem--active' : ''}`}
         aria-current={s === activeSection ? 'page' : undefined}
       >
-        <i data-feather={s.featherIcon}></i>
+        <Icon name={s.featherIcon} />
         <span data-i18n={`nav.${s.id}`}>{s.label}</span>
       </a>
     ))}

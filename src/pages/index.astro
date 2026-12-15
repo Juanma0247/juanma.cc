@@ -1,6 +1,7 @@
 ---
+import Icon from '../components/Icon.astro'
 import MainLayout from '../layouts/MainLayout.astro'
-import { cld } from '../lib/core/cld'
+import { cld, cldSrcset } from '../lib/core/cld'
 
 const portraits = [
   'juanma_campo.jpg',
@@ -15,9 +16,21 @@ const portraits = [
   'juanma_ruiz_somg.jpg',
   'juanma_sobre_arbol.jpg',
 ]
+
+// The reel shows a 3:4 crop at 16rem (18rem on phones): previews are cropped
+// and resized by Cloudinary, the untouched originals load only in the lightbox.
+const PREVIEW = 'f_auto,q_auto,c_fill,ar_3:4,g_auto'
+const WIDTHS = [288, 432, 576]
+const SIZES = '(max-width: 48rem) min(18rem, calc(100vw - 2.5rem)), 16rem'
+const reel = portraits.map(p => {
+  const path = `/img/juanma/${p}`
+  return { src: cld(path, `${PREVIEW},w_432`), srcset: cldSrcset(path, WIDTHS, PREVIEW), full: cld(path) }
+})
+const first = reel[0]
 ---
 
 <MainLayout title="" navTitle="juanma.cc" titleHref="/space">
+  <link slot="head" rel="preload" as="image" href={first.src} imagesrcset={first.srcset} imagesizes={SIZES} fetchpriority="high" />
   <div class="home">
 
     <section class="hero">
@@ -27,15 +40,15 @@ const portraits = [
         <p class="hero-bio" data-i18n="home.bio">Hi, I'm <strong>Juanma</strong>. I come from <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=1.4777072123416435,-77.01902130581522" data-map="https://maps.google.com/maps?q=1.4777072123416435,-77.01902130581522&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Las Mesas, Nariño</span><span class="geo-pop"></span></a> and now live in <a class="geo" target="_blank" rel="noopener" href="https://maps.app.goo.gl/YkSYszNc6iNqPaTS6" data-map="https://maps.google.com/maps?q=5.068173,-75.517339&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Manizales, Caldas</span><span class="geo-pop"></span></a>, where I study. I'm a <a class="geo geo--plain" target="_blank" rel="noopener" href="https://betowa.sena.edu.co/oferta/analisis-y-desarrollo-de-software?search=Analisis+y+dise%C3%B1o+de&programId=136456&modality=V&level=6"><span class="geo-name">SENA</span></a> graduate in Information Systems Analysis and Design, and I'm now studying <a class="geo geo--plain" target="_blank" rel="noopener" href="https://fcen.unal.edu.co/index.php?id=509">Computer Science</a> at <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Universidad+Nacional+de+Colombia+Sede+Manizales+-+Campus+La+Nubia/@5.0290382,-75.4724777,281m/data=!3m1!1e3!4m6!3m5!1s0x8e4765af7f225e41:0x668b66fb520b8cd3!8m2!3d5.0290643!4d-75.4728384!16s%2Fg%2F1tfgf8vx?entry=ttu" data-map="https://maps.google.com/maps?q=5.0290643,-75.4728384&z=16&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">UNAL Manizales</span><span class="geo-pop"></span></a>. I've spent six years in software development, and lately I've been broadening my knowledge with computer science — I love staying on the cutting edge. My way of working applies the scientific method to software engineering: really understand the problem, acquire the right knowledge and tools, design correct, reproducible and lasting solutions, then ship them, improving with constant feedback. Here you'll find a personal repository that gathers and sums up part of my work.</p>
         <div class="quick-access">
           <a href="/projects" class="quick-card">
-            <i data-feather="folder"></i>
+            <Icon name="folder" />
             <span data-i18n="home.quickProjects">Projects</span>
           </a>
           <a href="/scripts" class="quick-card">
-            <i data-feather="code"></i>
+            <Icon name="code" />
             <span data-i18n="home.quickCodes">Codes</span>
           </a>
           <a href="/contact" class="quick-card">
-            <i data-feather="message-circle"></i>
+            <Icon name="message-circle" />
             <span data-i18n="nav.contact">Contact</span>
           </a>
           <a href="/accessibility" class="quick-card">
@@ -49,8 +62,10 @@ const portraits = [
           </a>
         </div>
       </div>
-      <div class="hero-portrait-reel">
-        {portraits.map(p => <img src={cld(`/img/juanma/${p}`)} alt="Juan Manuel" />)}
+      <div class="hero-portrait-reel skel">
+        {reel.map((r, i) => i === 0
+          ? <img class="fade-in active" src={r.src} srcset={r.srcset} sizes={SIZES} data-full={r.full} width="432" height="576" alt="Juan Manuel" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded');this.dataset.ready='1';this.parentElement.classList.add('is-ready')" />
+          : <img class="fade-in" data-src={r.src} data-srcset={r.srcset} sizes={SIZES} data-full={r.full} width="432" height="576" alt="Juan Manuel" decoding="async" />)}
       </div>
     </section>
 
@@ -88,11 +103,12 @@ const portraits = [
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image gallery" data-i18n-aria-label="a11y.imageGallery">
     <div class="lightbox__stage">
-      <img class="lightbox__img" id="lb-img" src="" alt="Juan Manuel" />
+      <img class="lightbox__img" id="lb-img" alt="Juan Manuel" />
+      <div class="lightbox__loading" aria-hidden="true"><div class="spinner"></div></div>
     </div>
-    <button class="lightbox__close" id="lb-close" aria-label="Close" data-i18n-aria-label="a11y.close"><i data-feather="x"></i></button>
-    <button class="lightbox__nav lightbox__nav--prev" id="lb-prev" aria-label="Previous" data-i18n-aria-label="a11y.previous"><i data-feather="chevron-left"></i></button>
-    <button class="lightbox__nav lightbox__nav--next" id="lb-next" aria-label="Next" data-i18n-aria-label="a11y.next"><i data-feather="chevron-right"></i></button>
+    <button class="lightbox__close" id="lb-close" aria-label="Close" data-i18n-aria-label="a11y.close"><Icon name="x" /></button>
+    <button class="lightbox__nav lightbox__nav--prev" id="lb-prev" aria-label="Previous" data-i18n-aria-label="a11y.previous"><Icon name="chevron-left" /></button>
+    <button class="lightbox__nav lightbox__nav--next" id="lb-next" aria-label="Next" data-i18n-aria-label="a11y.next"><Icon name="chevron-right" /></button>
     <div class="lightbox__counter" id="lb-counter"></div>
   </div>
 </MainLayout>
@@ -116,7 +132,10 @@ const portraits = [
 
   function next() {
     const prev = current;
-    current = (current + 1) % imgs.length;
+    let candidate = (current + 1) % imgs.length;
+    while (candidate !== prev && imgs[candidate].dataset.ready !== '1') candidate = (candidate + 1) % imgs.length;
+    if (candidate === prev) { scheduleNext(); return; }
+    current = candidate;
 
     imgs[prev].classList.remove('active');
 
@@ -126,8 +145,20 @@ const portraits = [
     }, CLOSE_MS + BLINK_MS);
   }
 
-  imgs[0].classList.add('active');
   scheduleNext();
+
+  // The rest of the reel downloads one by one once the page has fully loaded,
+  // so the photos never compete with the page itself.
+  function loadRest(i: number) {
+    const img = imgs[i];
+    if (!img) return;
+    const done = () => { img.dataset.ready = '1'; img.classList.add('is-loaded'); loadRest(i + 1); };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', () => loadRest(i + 1), { once: true });
+    img.srcset = img.dataset.srcset ?? '';
+    img.src = img.dataset.src ?? '';
+  }
+  (window as any).afterLoad(() => loadRest(1));
 
   // ── Lightbox (fullscreen image slider with zoom) ─────────────────────────────
   const lb        = document.getElementById('lightbox') as HTMLElement;
@@ -136,7 +167,20 @@ const portraits = [
   document.body.appendChild(lb);
   const lbImg     = document.getElementById('lb-img') as HTMLImageElement;
   const lbCounter = document.getElementById('lb-counter') as HTMLElement;
-  const srcs      = imgs.map(img => img.getAttribute('src') ?? '');
+  const fulls     = imgs.map(img => img.dataset.full ?? '');
+  const srcs      = fulls;
+  const fullReady = new Set<string>();
+
+  function preloadFull(i: number) {
+    const url = fulls[(i + fulls.length) % fulls.length];
+    if (!url || fullReady.has(url)) return Promise.resolve(url);
+    return new Promise<string>(resolve => {
+      const im = new Image();
+      im.onload = () => { fullReady.add(url); resolve(url); };
+      im.onerror = () => resolve(url);
+      im.src = url;
+    });
+  }
   let lbIndex = 0;
 
   // ── Zoom / pan state ──
@@ -193,9 +237,26 @@ const portraits = [
   window.addEventListener('resize', updateLbLayout);
 
   function renderLb() {
-    lbImg.src = srcs[lbIndex];
-    lbCounter.textContent = `${lbIndex + 1} / ${srcs.length}`;
+    const index = lbIndex;
+    const full = fulls[index];
+    lbCounter.textContent = `${index + 1} / ${fulls.length}`;
+    if (fullReady.has(full)) {
+      lb.classList.remove('is-loading');
+      lbImg.src = full;
+    } else {
+      lb.classList.add('is-loading');
+      const preview = imgs[index];
+      if (preview.dataset.ready === '1') lbImg.src = preview.currentSrc || preview.src;
+      else lbImg.removeAttribute('src');
+      preloadFull(index).then(url => {
+        if (lbIndex !== index) return;
+        lbImg.src = url;
+        lb.classList.remove('is-loading');
+      });
+    }
     if (lbImg.complete) updateLbLayout();
+    preloadFull(index + 1);
+    preloadFull(index - 1);
   }
 
   function openLb(i: number) {
@@ -360,9 +421,13 @@ const portraits = [
 
   // The bio (with the .geo chips) is re-rendered by i18n on language change,
   // which wipes the preloaded iframes — re-run the preload after each change.
-  const heroBio = document.querySelector('.hero-bio');
-  if (heroBio) new MutationObserver(() => preloadGeoMaps()).observe(heroBio, { childList: true, subtree: true });
-
-  if (document.readyState === 'complete') preloadGeoMaps();
-  else window.addEventListener('load', () => preloadGeoMaps(), { once: true });
+  // Touch screens never show the hover popover (a tap opens Maps), so they skip
+  // the iframes entirely.
+  if (window.matchMedia('(hover: hover)').matches) {
+    const heroBio = document.querySelector('.hero-bio');
+    (window as any).afterLoad(() => {
+      preloadGeoMaps();
+      if (heroBio) new MutationObserver(() => preloadGeoMaps()).observe(heroBio, { childList: true, subtree: true });
+    });
+  }
 </script>

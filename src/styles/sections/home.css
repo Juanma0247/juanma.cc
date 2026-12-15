@@ -61,7 +61,8 @@
   transform: scale(1.06);
   transition:
     clip-path 0.38s cubic-bezier(0.7, 0, 0.3, 1),
-    transform 2.8s ease-out;
+    transform 2.8s ease-out,
+    opacity 0.45s ease;
 }
 
 .hero-portrait-reel img.active {
@@ -302,6 +303,7 @@
 }
 
 .lightbox__stage {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -322,7 +324,28 @@
   -webkit-user-drag: none;
   touch-action: none;
   cursor: zoom-in;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, filter 0.3s ease;
+}
+
+/* While the original downloads, the cropped preview (already cached) stays
+   visible underneath a spinner. */
+.lightbox__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.lightbox.is-loading .lightbox__loading {
+  opacity: 1;
+}
+
+.lightbox.is-loading .lightbox__img {
+  filter: blur(6px) brightness(0.8);
 }
 
 .lightbox__img.is-zoomed {

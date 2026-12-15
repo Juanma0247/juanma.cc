@@ -1,34 +1,41 @@
 @font-face {
   font-family: JetBrainsMono;
-  src: url('/font/jetBrainsMono.ttf');
+  src: url('../assets/fonts/jetBrainsMono.woff2') format('woff2');
   font-weight: bold;
+  font-display: swap;
 }
 @font-face {
   font-family: ProductSans;
-  src: url('/font/productSans.ttf');
+  src: url('../assets/fonts/productSans.woff2') format('woff2');
   font-weight: normal;
+  font-display: swap;
 }
 @font-face {
   font-family: ProductSansBold;
-  src: url('/font/productSans_bold.ttf');
+  src: url('../assets/fonts/productSans_bold.woff2') format('woff2');
   font-weight: bold;
+  font-display: swap;
 }
 @font-face {
   font-family: ProductSansLight;
-  src: url('/font/productSans_light.ttf');
-  font-weight: light;
+  src: url('../assets/fonts/productSans_light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
 }
 @font-face {
   font-family: IndieFlower;
-  src: url('/font/indieFlower.ttf');
+  src: url('../assets/fonts/indieFlower.woff2') format('woff2');
+  font-display: swap;
 }
 @font-face {
   font-family: CascadiaCode;
-  src: url('/font/cascadiaCode.ttf');
+  src: url('../assets/fonts/cascadiaCode.woff2') format('woff2');
+  font-display: swap;
 }
 @font-face {
   font-family: ComputerModern;
-  src: url('/font/cmunrm.ttf');
+  src: url('../assets/fonts/cmunrm.woff2') format('woff2');
+  font-display: swap;
 }
 
 :root {

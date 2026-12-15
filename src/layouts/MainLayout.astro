@@ -3,6 +3,8 @@ import Navbar from '../components/Navbar.astro'
 import { en } from '../data/i18n/en'
 import { es } from '../data/i18n/es'
 import { cld } from '../lib/core/cld'
+import fontRegular from '../assets/fonts/productSans.woff2?url'
+import fontBold from '../assets/fonts/productSans_bold.woff2?url'
 
 export interface Props {
   title?: string
@@ -14,6 +16,8 @@ export interface Props {
   // Page-scoped dictionaries merged under pd.<ns> only on the pages that pass
   // them, so large bilingual content does not ship with every page of the site.
   i18nExtra?: { ns: string; en: Record<string, unknown>; es: Record<string, unknown> }
+  // Loads KaTeX (and its auto-render) only on pages that show formulas.
+  math?: boolean
 }
 
 const SITE_URL = 'https://juanma.cc'
@@ -28,6 +32,7 @@ const {
   description = DEFAULT_DESCRIPTION,
   titleHref = '',
   i18nExtra,
+  math = false,
 } = Astro.props
 
 const resolvedNavTitle = navTitle || title || 'Juanma'
@@ -82,10 +87,30 @@ const personLd = {
     <title data-i18n={titleKey || undefined}>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <link rel="apple-touch-icon" href="/img/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href={fontRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontBold} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       ;(function () {
+        // Runs fn once the page is shown (not while speculatively prerendered).
+        window.whenActive = function (fn) {
+          if (document.prerendering) document.addEventListener('prerenderingchange', fn, { once: true })
+          else fn()
+        }
+        // Secondary work (animations, real-time sync, external embeds, off-screen
+        // images) waits until the page has fully loaded and the main thread is idle.
+        window.afterLoad = function (fn) {
+          var idle = function () {
+            if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 2500 })
+            else setTimeout(fn, 200)
+          }
+          var go = function () { window.whenActive(idle) }
+          if (document.readyState === 'complete') go()
+          else window.addEventListener('load', go, { once: true })
+        }
+      })()
+    </script>
+    <script is:inline>
+      whenActive(function () {
         // Kiosk redirect before paint (web lock, 1h TTL). Authorized accounts exempt.
         try {
           var web = JSON.parse(localStorage.getItem('site-web') || 'null')
@@ -96,10 +121,10 @@ const personLd = {
             window.location.replace(web.lock.path)
           }
         } catch (e) {}
-      })()
+      })
     </script>
     <script is:inline>
-      ;(function () {
+      whenActive(function () {
         var path = window.location.pathname
         if (path !== '/') localStorage.setItem('site-last-page', path)
 
@@ -117,7 +142,7 @@ const personLd = {
             return
           }
         }
-      })()
+      })
     </script>
     <script is:inline>
       ;(function () {
@@ -188,26 +213,24 @@ const personLd = {
     <meta name="author" content="Juan Manuel Díaz Gómez" />
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
+    {math && (
+      <>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-wcIxkf4k558AjM3Yz3BBFQUbk/zgIYC2R0QpeeYb+TwlBVMrlgLqwRjRtGZiK7ww" crossorigin="anonymous" />
+        <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous"></script>
+        <script is:inline defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body, { ignoredClasses: ['no-katex'] })"></script>
+      </>
+    )}
 
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoBPJpTUs74ddyc4bFZSM1TVlQDA60VBbJS0oA934VSz82sBx1X7kSx2ATBDIyd" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body, { ignoredClasses: ['no-katex'] })"></script>
-    <script defer src="https://unpkg.com/feather-icons"></script>
+    <script is:inline type="speculationrules">
+      {"prerender":[{"where":{"href_matches":["/","/projects","/scripts","/contact"]},"eagerness":"moderate"}],
+       "prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/space","/space/*"]}}]},"eagerness":"moderate"}]}
+    </script>
 
+    <noscript><style>img.fade-in { opacity: 1; } .skel::after { display: none; }</style></noscript>
     <slot name="head" />
   </head>
   <body>
-    <div id="page-loader" aria-hidden="true" data-label={resolvedNavTitle}>
-      <div class="loader__inner">
-        <span class="loader__name" data-i18n={titleKey || undefined}>{resolvedNavTitle}</span>
-        <div class="loader__dots">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-    </div>
-
-    <svg id="ocean" class="background" style="position:fixed;inset:0;z-index:-10;width:100%;height:100%;pointer-events:none;"></svg>
+    <svg id="ocean" class="background" aria-hidden="true" style="position:fixed;inset:0;z-index:-10;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;"></svg>
 
     <Navbar
       navTitle={resolvedNavTitle}
@@ -220,19 +243,11 @@ const personLd = {
       <slot />
     </main>
 
-    <script is:inline define:vars={{ loaderI18nKey: titleKey }}>
-      window.__loaderI18nKey = loaderI18nKey || null
-    </script>
-
     <script>
       import Background from '../lib/core/Background.js'
       import * as S from '../lib/core/settings.js'
 
-      Background.main()
-      // @ts-ignore
-      if (typeof feather !== 'undefined') feather.replace()
-      // @ts-ignore
-      else window.addEventListener('load', () => feather?.replace())
+      const w = window as any
 
       document.addEventListener('click', e => {
         const btn = (e.target as Element).closest<HTMLElement>('.spin [data-step]')
@@ -243,59 +258,10 @@ const personLd = {
         input.dispatchEvent(new Event('input', { bubbles: true }))
       })
 
-      // Reusable loader API for projects, games, tools, etc.
-      ;(window as any).PageLoader = {
-        show(label?: string) {
-          let el = document.getElementById('page-loader') as HTMLElement | null
-          const resolveLabel = () => {
-            if (label) return label
-            const key = (window as any).__loaderI18nKey as string | null
-            if (key) {
-              const lang = localStorage.getItem('site-lang') ?? 'en'
-              const get = (o: any, p: string) => p.split('.').reduce((a: any, k: string) => a?.[k], o)
-              const val = get((window as any).__i18n?.[lang], key)
-              if (val) return val as string
-            }
-            return el?.dataset.label ?? 'Juanma'
-          }
-          const name = resolveLabel()
-          if (!el) {
-            el = document.createElement('div')
-            el.id = 'page-loader'
-            el.setAttribute('aria-hidden', 'true')
-            el.innerHTML = `<div class="loader__inner"><span class="loader__name">${name}</span><div class="loader__dots"><span></span><span></span><span></span></div></div>`
-            document.body.prepend(el)
-          } else {
-            const nameEl = el.querySelector<HTMLElement>('.loader__name')
-            if (nameEl) nameEl.textContent = name
-            el.classList.remove('loader--hidden')
-          }
-        },
-        hide() {
-          const el = document.getElementById('page-loader') as HTMLElement | null
-          if (!el || el.classList.contains('loader--hidden')) return
-          el.classList.add('loader--hidden')
-          el.addEventListener('transitionend', () => el.remove(), { once: true })
-        },
-      }
-
-      // Effective settings were already applied synchronously before paint, so the
-      // loader can be revealed quickly; the web listener refines in real time.
-      function hideLoader() {
-        ;(window as any).PageLoader?.hide()
-      }
-
-      const MIN_MS = 350
-      const start  = Date.now()
-      const quickHide = () => setTimeout(hideLoader, Math.max(0, MIN_MS - (Date.now() - start)))
-      if (document.readyState === 'complete') quickHide()
-      else window.addEventListener('load', quickHide, { once: true })
-      setTimeout(hideLoader, 6000)
-
-      // ── Real-time web settings + kiosk lock ─────────────────────────────────
+      // ── Kiosk lock from the local cache (no network) ─────────────────────────
       function lockMessages() {
         const lang = localStorage.getItem('site-lang') || S.detectSystemLang()
-        const t = (window as any).__i18n?.[lang] ?? (window as any).__i18n?.en
+        const t = w.__i18n?.[lang] ?? w.__i18n?.en
         const k = t?.kiosk ?? {}
         return {
           text:      k.restricted ?? 'Restricted by site settings.',
@@ -309,13 +275,18 @@ const personLd = {
         if (S.applyKiosk(lastWeb, lockMessages())) return
         S.reapply()
       }
-      refresh()
-      S.listenWeb((web: any) => { lastWeb = web; refresh() })
+      w.whenActive(refresh)
 
-      // ── Auth: admin flag, per-account settings, last-page sync ───────────────
-      // Only relevant to the site owner signing in — deferred past `load` and
-      // onto an idle slice so anonymous visitors don't pay for the Firebase
-      // Auth bundle during the initial page load.
+      // ── Secondary work, after the page has fully loaded ──────────────────────
+      // The animated background, the real-time web settings (Firestore) and the
+      // owner's sign-in (Firebase Auth) are not needed to read the page, so they
+      // never compete with it for bandwidth or CPU.
+      w.afterLoad(() => {
+        Background.main()
+        S.listenWeb((web: any) => { lastWeb = web; refresh() })
+        initAuth()
+      })
+
       function initAuth() {
         ;(async () => {
           try {
@@ -346,15 +317,6 @@ const personLd = {
           }
         })()
       }
-
-      function scheduleAuth() {
-        const w = window as any
-        if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(initAuth, { timeout: 2000 })
-        else setTimeout(initAuth, 200)
-      }
-
-      if (document.readyState === 'complete') scheduleAuth()
-      else window.addEventListener('load', scheduleAuth, { once: true })
     </script>
 
     <script is:inline define:vars={{ i18nEn: en, i18nEs: es, i18nExtra: i18nExtra ?? null }}>
@@ -463,65 +425,5 @@ const personLd = {
 
   .page-shell--wide {
     max-width: none;
-  }
-
-  /* ── Page Loader ─────────────────────────────────────────────────────────── */
-
-  #page-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--color-bg);
-    transition: opacity 0.45s ease, visibility 0.45s ease;
-  }
-
-  #page-loader.loader--hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .loader__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-  }
-
-  .loader__name {
-    font-family: var(--font-bold);
-    font-size: 2.5rem;
-    color: var(--color-primary);
-    opacity: 0;
-    animation: loader-appear 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  .loader__dots {
-    display: flex;
-    gap: 0.6rem;
-  }
-
-  .loader__dots span {
-    width: 0.35rem;
-    height: 0.35rem;
-    border-radius: 50%;
-    background: var(--color-primary);
-    animation: loader-pulse 1.4s ease infinite;
-  }
-
-  .loader__dots span:nth-child(2) { animation-delay: 0.2s; }
-  .loader__dots span:nth-child(3) { animation-delay: 0.4s; }
-
-  @keyframes loader-appear {
-    from { opacity: 0; transform: translateY(0.6rem); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes loader-pulse {
-    0%, 60%, 100% { opacity: 0.2; transform: scale(0.85); }
-    30%            { opacity: 1;   transform: scale(1.3);  }
   }
 </style>

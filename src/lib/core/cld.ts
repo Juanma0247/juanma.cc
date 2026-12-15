@@ -11,9 +11,15 @@ const FOLDER = 'mypage'
 const TRANSFORM = 'f_auto,q_auto'
 const RASTER = /\.(png|jpe?g|gif|webp|avif|ico)$/i
 
-export function cld(path: string): string {
+// `transform` replaces the default delivery transform (e.g. a crop or width).
+export function cld(path: string, transform: string = TRANSFORM): string {
   if (!CLOUD || !path.startsWith('/img/') || !RASTER.test(path)) return path
 
   const noExt = path.replace(/^\/img\//, '').replace(/\.[^./]+$/, '')
-  return `https://res.cloudinary.com/${CLOUD}/image/upload/${TRANSFORM}/${FOLDER}/${noExt}`
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/${transform}/${FOLDER}/${noExt}`
+}
+
+// Responsive srcset for a Cloudinary image: one URL per width, same transform otherwise.
+export function cldSrcset(path: string, widths: number[], transform: string): string {
+  return widths.map(w => `${cld(path, `${transform},w_${w}`)} ${w}w`).join(', ')
 }

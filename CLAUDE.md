@@ -77,6 +77,22 @@ Cómo funciona:
 - `BuiltProject` acepta `urlLabel` (texto del botón del enlace, por defecto "Ir al sitio") y `download` (`AppDownload`: `href`, `version`, `size`, `qr` opcional, `note` y `steps`). Con `download`, la página `/projects/built/<slug>` muestra "Descargar para Android" en la cabecera y la sección "Instalar en Android" con QR y pasos.
 - **Diagnóstico de cultivos** (`diagnostico-cultivos`): proyecto final de PDI (código en `D:\Sistema\Carpetas\Programacion\Movil\diagnostico-de-enfermedades-en-cultivos`). El APK se descarga de los Releases de GitHub (`releases/latest/download/diagnostico-cultivos.apk`), así que una versión nueva solo requiere un Release nuevo con el mismo nombre de archivo; actualizar `version` y `size` aquí. QR en `public/img/built/diagnostico-cultivos-qr.svg` (apunta a esa URL fija).
 
+## Rendimiento de carga (ver `ANALISIS-OPTIMIZACION-CARGA.md`)
+
+Meta: que `/`, `/projects`, `/scripts` y `/contact` se vean completas en el primer pintado, también en gama baja y redes lentas.
+
+- **Sin pantalla de carga**: `MainLayout` ya no tiene `#page-loader` ni `PageLoader`. No volver a tapar la página hasta `load`; para contenido que tarda, usar las animaciones de carga.
+- **Animaciones de carga** (en `styles/global.css`): `.skel` (brillo de esqueleto; añadir `.is-ready` al terminar), `img.fade-in` (aparece con `onload="this.classList.add('is-loaded')"`) y `.spinner`.
+- **Trabajo secundario al final**: `window.afterLoad(fn)` ejecuta `fn` cuando la página terminó de cargar y el hilo está libre; `window.whenActive(fn)` espera a que una página prerenderizada se muestre de verdad. Fondo animado, Firestore (ajustes en vivo), Firebase Auth, mapas de Google e imágenes fuera de pantalla van con `afterLoad`.
+- **Firestore perezoso**: `lib/core/settings.js` importa el SDK con `import()` en el primer uso; las funciones de lectura de `localStorage` no descargan Firebase. No volver a importar `firebase/*` de forma estática en código que cargue `MainLayout`.
+- **Íconos**: `<Icon name="x" />` (`components/Icon.astro`) genera el SVG de Feather al compilar. No usar `<i data-feather>` ni la librería en el cliente.
+- **KaTeX** solo se carga con la prop `math` de `MainLayout` (la pasan `ProjectLayout`, `ToolLayout`, `GameLayout` y `MechanicsLayout`). El CSS de highlight.js solo lo carga Fanctal (por `slot="head"`).
+- **Fuentes**: WOFF2 en `src/assets/fonts/` (con hash y `font-display: swap`); `MainLayout` precarga ProductSans normal y negrita. Los `.ttf` de `public/font/` se conservan porque la app Android y `juanma.py` los piden por URL.
+- **Imágenes de Cloudinary**: `cld(path, transform)` y `cldSrcset(path, widths, transform)` en `lib/core/cld.ts`. Las vistas previas van recortadas y al tamaño mostrado; el original solo se pide al ampliar (visor de la portada).
+- **SVG pequeños**: `inlineSvg('/img/x.svg')` (`lib/core/inlineSvg.ts`) los incrusta como data URI al compilar (contacto, `/scripts`).
+- **`/scripts`**: los códigos viven en `src/data/scripts.ts` y se resaltan al compilar con `<Code>` de Astro (Shiki, tema `github-dark`); cada uno es un `<details>`. Para añadir uno, agregarlo ahí (y su título en `pd.scripts` si se traduce).
+- **Navegación instantánea**: reglas de especulación en `MainLayout` (prerender de las 4 páginas principales y prefetch del resto al pasar el cursor o tocar; excluye `/space`).
+
 ## SEO (búsqueda por nombre)
 
 - Objetivo: aparecer al buscar "Juan Manuel Díaz Gómez" y variantes. La portada usa como `<title>` el nombre completo y publica JSON-LD `Person` + `WebSite` (con `alternateName` y `sameAs` a GitHub, LinkedIn, ORCID y Facebook) desde `src/layouts/MainLayout.astro`. Si cambian los perfiles, actualizar `sameAs` ahí y en `contact.astro`.

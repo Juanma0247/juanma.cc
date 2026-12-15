@@ -195,7 +195,9 @@ Para que pasar de `/` a `/projects`, `/scripts` o `/contact` se sienta instantá
 
 ## 5. Plan propuesto por fases
 
-### Fase 1: ganancias grandes con poco riesgo (lo que más se nota)
+### Fase 1: ganancias grandes con poco riesgo (lo que más se nota) · **aplicada el 14 dic 2026**
+
+Además de los puntos 1 a 6 se aplicaron los ajustes por página: H1 a H5, P2 y P4 de `/projects`, S1 a S4 de `/scripts` (con Shiki, adelantado de la fase 2) y C1 de `/contact`. Pendiente: optimizar `public/img/built/fcen.svg` (60 KB) con SVGO.
 1. Quitar el loader en las páginas principales (P1).
 2. Fotos de la portada redimensionadas, solo la primera con prioridad, el resto diferidas (H1 a H5).
 3. Firestore con importación dinámica después del `load` (P4).

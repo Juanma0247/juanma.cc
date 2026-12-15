@@ -1,0 +1,16 @@
+---
+// Feather icon rendered to inline SVG at build time: no client JS, no network
+// request, and the icon is present on first paint.
+import feather from 'feather-icons'
+
+interface Props {
+  name: string
+  class?: string
+}
+
+const { name, class: className } = Astro.props
+const icon = (feather.icons as Record<string, { toSvg: (a: Record<string, string>) => string }>)[name]
+if (!icon) throw new Error(`Icon.astro: unknown feather icon "${name}"`)
+const svg = icon.toSvg({ 'aria-hidden': 'true', focusable: 'false', ...(className ? { class: className } : {}) })
+---
+<Fragment set:html={svg} />

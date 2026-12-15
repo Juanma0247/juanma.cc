@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro'
 import ProjectLayout from '../../layouts/ProjectLayout.astro'
 ---
 <ProjectLayout slug="linear-systems">
@@ -89,16 +90,16 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
               <input id="p19Speed" type="range" min="0.1" max="3" step="0.05" value="1" />
             </label>
             <div class="p19ViewButtons">
-              <button id="p19ZoomIn" class="p19MiniBtn" data-i18n-title="pd.linearSystems.zoomIn" title="Zoom in"><i data-feather="zoom-in"></i></button>
-              <button id="p19ZoomOut" class="p19MiniBtn" data-i18n-title="pd.linearSystems.zoomOut" title="Zoom out"><i data-feather="zoom-out"></i></button>
-              <button id="p19ResetView" class="p19MiniBtn" data-i18n-title="pd.linearSystems.resetView" title="Reset view"><i data-feather="crosshair"></i></button>
-              <button id="p19ClearOrbits" class="p19MiniBtn" data-i18n-title="pd.linearSystems.clearOrbits" title="Clear drawn trajectories"><i data-feather="trash-2"></i></button>
+              <button id="p19ZoomIn" class="p19MiniBtn" data-i18n-title="pd.linearSystems.zoomIn" title="Zoom in"><Icon name="zoom-in" /></button>
+              <button id="p19ZoomOut" class="p19MiniBtn" data-i18n-title="pd.linearSystems.zoomOut" title="Zoom out"><Icon name="zoom-out" /></button>
+              <button id="p19ResetView" class="p19MiniBtn" data-i18n-title="pd.linearSystems.resetView" title="Reset view"><Icon name="crosshair" /></button>
+              <button id="p19ClearOrbits" class="p19MiniBtn" data-i18n-title="pd.linearSystems.clearOrbits" title="Clear drawn trajectories"><Icon name="trash-2" /></button>
             </div>
           </div>
 
           <div class="p19Block p19FsBlock">
             <button id="p19FsBtn" class="p19FsBtn">
-              <i data-feather="maximize-2"></i>
+              <Icon name="maximize-2" />
               <span data-i18n="pd.linearSystems.fullscreenBtn">Full screen</span>
             </button>
           </div>
@@ -187,7 +188,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
       <div class="p19FsHead">
         <h3 class="p19FsTitle" data-i18n="pd.linearSystems.fsTitle">Phase portrait</h3>
         <button id="p19FsExit" class="p19FsExit">
-          <i data-feather="minimize-2"></i>
+          <Icon name="minimize-2" />
           <span data-i18n="pd.linearSystems.exitView">Exit view</span>
         </button>
       </div>

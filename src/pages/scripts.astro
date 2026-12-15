@@ -1,37 +1,54 @@
 ---
+import { Code } from 'astro:components'
 import MainLayout from '../layouts/MainLayout.astro'
+import { samples } from '../data/scripts'
+import { inlineSvg } from '../lib/core/inlineSvg'
+
+// Highlighted at build time (Shiki): the page ships the colored HTML and no
+// highlighter. Minecraft commands stay plain text.
+const SHIKI_LANG = { python: 'python', lua: 'lua', minecraft: 'plaintext' } as const
+const REPO_URL = 'https://juamdg.web.app/jm.py'
+const INSTALL = "exec(__import__('requests').get('https://juamdg.web.app/jm.py').text)"
+const copyIcon = inlineSvg('/img/copy.svg')
 ---
 
 <MainLayout title="Scripts" navTitle="Scripts" titleKey="nav.scripts">
   <p class="code-description" data-i18n="scripts.intro1">If you want, you can access my small Python repository with:</p>
-  <button class="code-actions" id="ccb1" data-i18n="scripts.copy">Copy</button>
-  <a class="code-link" href="https://juamdg.web.app/jm.py" target="_blank" rel="noopener">https://juamdg.web.app/jm.py</a>
+  <button class="code-actions" data-copy={REPO_URL} data-i18n="scripts.copy">Copy</button>
+  <a class="code-link" href={REPO_URL} target="_blank" rel="noopener">{REPO_URL}</a>
   <br />
   <p class="code-description" data-i18n="scripts.intro2">To install the file directly you can use:</p>
-  <div style="display: flex;">
-    <button class="code-actions" style="margin-top: 1.5rem" id="ccb2" data-i18n="scripts.copy">Copy</button>
-    <pre class="code-extra"><code class="language-python">exec(__import__('requests').get('https://juamdg.web.app/jm.py').text)</code></pre>
+  <div class="code-install">
+    <button class="code-actions" data-copy={INSTALL} data-i18n="scripts.copy">Copy</button>
+    <div class="code-extra"><Code code={INSTALL} lang="python" theme="github-dark" /></div>
   </div>
   <p class="code-description" data-i18n="scripts.intro3">Some algorithms:</p>
-  <div class="scripts-container"></div>
+  <div class="scripts-container">
+    {samples.map(s => (
+      <details class="codigo">
+        <summary>
+          <h3 data-i18n={s.key ? `pd.scripts.${s.key}` : undefined}>{s.name}</h3>
+          <img class="icoTitle" src={inlineSvg(`/img/languages/${s.lang}.svg`)} alt="" aria-hidden="true" width="26" height="26" />
+        </summary>
+        <div class="codigo__body">
+          <Code code={s.code} lang={SHIKI_LANG[s.lang]} theme="github-dark" />
+          <button class="bCode" data-copy={s.code} aria-label="Copy" data-i18n-aria-label="scripts.copy">
+            <img src={copyIcon} alt="" width="24" height="24" />
+          </button>
+        </div>
+      </details>
+    ))}
+  </div>
+  <div class="buttonSpace"></div>
 </MainLayout>
 
 <style is:global>
   @import '../styles/sections/scripts.css';
 </style>
 
-<script type="module" is:inline>
-  import Scripts from '/js/lib/Scripts.js'
-  import hljs from 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/es/highlight.min.js'
-
-  const container = document.querySelector('.scripts-container')
-  new Scripts().main(container)
-  hljs.highlightAll()
-
-  document.getElementById('ccb1')?.addEventListener('click', () => {
-    navigator.clipboard.writeText('https://juamdg.web.app/jm.py')
-  })
-  document.getElementById('ccb2')?.addEventListener('click', () => {
-    navigator.clipboard.writeText("exec(__import__('requests').get('https://juamdg.web.app/jm.py').text)")
+<script>
+  document.addEventListener('click', e => {
+    const btn = (e.target as Element).closest<HTMLElement>('[data-copy]')
+    if (btn) navigator.clipboard?.writeText(btn.dataset.copy ?? '')
   })
 </script>

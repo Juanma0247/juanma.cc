@@ -1,4 +1,5 @@
 ---
+import Icon from '../../../components/Icon.astro'
 import MainLayout from '../../../layouts/MainLayout.astro'
 import Bi from '../../../components/Bi.astro'
 import { built } from '../../../data/built'
@@ -43,13 +44,13 @@ const { project } = Astro.props
           <div class="built-hero__buttons">
             {project.download && (
               <a class="built-visit built-visit--solid" href={project.download.href} download>
-                <i data-feather="download"></i>
+                <Icon name="download" />
                 <span data-lang="en">Download for Android</span><span data-lang="es">Descargar para Android</span>
               </a>
             )}
             {project.url && (
               <a class="built-visit" href={project.url} target="_blank" rel="noopener">
-                <i data-feather="external-link"></i>
+                <Icon name="external-link" />
                 <Bi t={project.urlLabel ?? { en: 'Go to site', es: 'Ir al sitio' }} />
               </a>
             )}
@@ -85,7 +86,7 @@ const { project } = Astro.props
               {project.download.steps.map(step => <li><Bi t={step} /></li>)}
             </ol>
             <a class="built-visit built-visit--solid" href={project.download.href} download>
-              <i data-feather="download"></i>
+              <Icon name="download" />
               <span data-lang="en">Download APK</span><span data-lang="es">Descargar APK</span>
               <span class="built-install__meta">v{project.download.version} · {project.download.size}</span>
             </a>

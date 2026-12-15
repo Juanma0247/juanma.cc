@@ -1,11 +1,3 @@
-pre {
-  margin-top: 0.625rem;
-  tab-size: 2;
-}
-
-code { border-radius: 0.625rem; width: max-content; }
-
-/* Static HTML elements */
 .code-description {
   font-size: 1.1rem;
   margin-top: 1rem;
@@ -14,24 +6,50 @@ code { border-radius: 0.625rem; width: max-content; }
 
 .code-link { cursor: pointer; margin-left: 1rem; }
 .code-actions { margin-top: 1rem; margin-left: 1.8rem; }
-.code-extra { margin-top: 1.2rem; margin-left: 1.4rem; }
 
-/* JS-created elements — keep original names */
+.code-install { display: flex; align-items: flex-start; }
+.code-install .code-actions { margin-top: 1.5rem; }
+.code-extra { margin-top: 1.2rem; margin-left: 1.4rem; min-width: 0; }
+
+pre.astro-code {
+  margin-top: 0.625rem;
+  padding: 1rem;
+  border-radius: 0.625rem;
+  tab-size: 2;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .codigo { margin-left: 0.9375rem; }
-.codes { color: var(--color-text); width: 100%; }
+.codigo + .codigo { margin-top: 0.75rem; }
+
+.codigo summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.codigo summary::-webkit-details-marker { display: none; }
+
+.codigo__body {
+  position: relative;
+  width: calc(100% - 2.5rem);
+}
 
 .bCode {
-  background-color: var(--color-bg);
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  padding: 0.5rem;
+  border: none;
   border-radius: 10rem;
-  padding: 0.625rem;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-left: calc(100% - 4rem);
-  margin-top: -3.2rem;
+  background-color: var(--color-bg);
   cursor: pointer;
 }
 
-.tCode { width: calc(100% - 40px); }
+.bCode img { width: 1.5rem; height: 1.5rem; }
 .bCode:hover { background-color: var(--color-muted); }
-.icoTitle { margin-left: .6rem; margin-top: .4rem; width: 1.6rem; }
+.icoTitle { margin-left: 0.6rem; width: 1.6rem; height: auto; }
 .buttonSpace { height: 2rem; }

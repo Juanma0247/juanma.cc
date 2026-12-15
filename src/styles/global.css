@@ -192,3 +192,64 @@ code *, pre *, kbd *, samp * {
 }
 
 .custom-controls button:hover svg { fill: var(--color-text); }
+
+/* ── Loading placeholders ──
+   .skel: shimmering block shown while its content loads; add .is-ready to stop it.
+   img.fade-in: invisible until loaded (set .is-loaded from its onload attribute). */
+.skel {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(136, 136, 136, 0.16);
+  background-color: color-mix(in srgb, var(--color-muted) 18%, transparent);
+}
+
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: skel-shimmer 1.4s ease-in-out infinite;
+}
+
+.skel.is-ready {
+  background-color: transparent;
+}
+
+.skel.is-ready::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes skel-shimmer {
+  to { transform: translateX(100%); }
+}
+
+img.fade-in {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+img.fade-in.is-loaded {
+  opacity: 1;
+}
+
+.spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spinner-turn 0.8s linear infinite;
+}
+
+@keyframes spinner-turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after { animation: none; }
+  .spinner { animation-duration: 2.4s; }
+}

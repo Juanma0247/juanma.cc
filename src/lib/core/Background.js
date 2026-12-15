@@ -1,6 +1,10 @@
 class Background {
   static main() {
     const svg = document.getElementById('ocean')
+    if (!svg) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const FRAME_MS = 1000 / 30
+    let lastFrame = 0
     let width = window.innerWidth
     let height = window.innerHeight
     let animationId = null
@@ -46,16 +50,28 @@ class Background {
       w.wave.setAttribute('d', path)
     }
 
-    const animate = () => {
+    const draw = () => {
       width = window.innerWidth
       height = window.innerHeight
       const time = Date.now() * 0.001
       waves.forEach(w => {
         updateWave(w, time)
-        w.phase += 0.005
-        w.bPhase += 0.003
+        w.phase += 0.01
+        w.bPhase += 0.006
       })
+    }
+
+    const animate = now => {
       animationId = requestAnimationFrame(animate)
+      if (now - lastFrame < FRAME_MS) return
+      lastFrame = now
+      draw()
+    }
+
+    const start = () => {
+      cancelAnimationFrame(animationId)
+      if (still || document.hidden) draw()
+      else animationId = requestAnimationFrame(animate)
     }
 
     const reset = () => {
@@ -78,11 +94,17 @@ class Background {
           )
         )
       )
-      animate()
+      start()
     }
 
     window.addEventListener('resize', reset)
-    animate()
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(animationId)
+      else start()
+    })
+    draw()
+    start()
+    svg.style.opacity = '1'
   }
 }
 

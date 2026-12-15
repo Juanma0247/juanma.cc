@@ -1,5 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro'
+import { inlineSvg } from '../lib/core/inlineSvg'
 
 interface SocialLink {
   id: string
@@ -47,7 +48,7 @@ const links: SocialLink[] = [
           rel={link.download ? undefined : 'noopener noreferrer'}
           style={`--card-color: ${link.color}`}
         >
-          <span class="social-card__icon"><img src={link.icon} alt="" aria-hidden="true" /></span>
+          <span class="social-card__icon"><img src={inlineSvg(link.icon)} alt="" aria-hidden="true" width="24" height="24" /></span>
           <span class="social-card__body">
             <span class="social-card__name" data-i18n={link.nameKey || undefined}>{link.name}</span>
             <span class="social-card__handle">{link.handle}</span>
