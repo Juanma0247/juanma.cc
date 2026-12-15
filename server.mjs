@@ -51,6 +51,7 @@ const DAY = 86400
 // visit never waits on the network. Unhashed public files get long lifetimes
 // sized to how often they change (scripts change with deploys, images rarely).
 function cacheControl(path) {
+  if (path === '/sw.js') return 'no-cache'
   if (path.startsWith('/_astro/') || path.startsWith('/i18n/')) return 'public, max-age=31536000, immutable'
   if (path.endsWith('.html')) return `public, max-age=60, s-maxage=300, stale-while-revalidate=${7 * DAY}`
   if (path.startsWith('/js/') || path.startsWith('/scripts/')) return `public, max-age=600, stale-while-revalidate=${7 * DAY}`

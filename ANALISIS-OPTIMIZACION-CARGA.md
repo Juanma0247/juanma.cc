@@ -213,7 +213,13 @@ Compresión Brotli/gzip precalculada y caché del navegador con `server.mjs`; es
 9. CSS global depurado e insertado en línea (P8).
 10. `/scripts` renderizado en el build con Shiki (S1).
 
-### Fase 3: pulido
+### Fase 3: pulido · **aplicada el 14 dic 2026**
+
+- 11 ya se había hecho en la fase 1.
+- 12: `public/sw.js`. Guarda solo las páginas visitadas (con sus archivos), para que una página guardada nunca apunte a archivos de una versión que ya no existe. Probado sin conexión: una página visitada se abre completa y una no visitada muestra un aviso bilingüe.
+- 13: se decidió **no** mover la redirección al servidor con cookies, porque obligaría a desactivar la caché de la portada en la CDN y en el Service Worker. En su lugar, la redirección se ejecuta primero en `<head>` y evita descargar diccionarios; con el HTML de 7 KB y la portada en caché el salto es casi inmediato.
+- 14: presupuesto automático en el build. Resultado: `/` 51 KB, `/projects` 50 KB, `/scripts` 51 KB, `/contact` 49 KB (antes, ~1 MB sin contar las fotos). Lighthouse no se pudo ejecutar en la sesión (bloqueado por el control automático de permisos).
+- Se evaluó dividir las fuentes por rangos Unicode, pero ProductSans ya es casi solo latina (216 glifos): ahorraría un 5 %, no se hizo.
 11. Fondo animado diferido, pausado y respetuoso de `prefers-reduced-motion` (P9).
 12. Service Worker para visitas repetidas instantáneas y modo sin conexión (P11).
 13. Redirección de landing resuelta en el servidor con cookie (P10).

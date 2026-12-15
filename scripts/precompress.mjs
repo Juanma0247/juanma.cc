@@ -39,3 +39,39 @@ for (const path of walk(ROOT)) {
   after += Math.min(br.length, data.length)
 }
 console.log(`precompress: ${files} files, ${(before / 1024).toFixed(0)} KB -> ${(after / 1024).toFixed(0)} KB (brotli)`)
+
+// ── Performance budget ──────────────────────────────────────────────────────
+// First-visit bytes (Brotli) before the page is usable: the HTML plus the CSS,
+// preloaded fonts and JS it loads up front, following static imports between
+// build chunks. Images are not counted (they load progressively).
+const BUDGET_KB = 100
+const MAIN_PAGES = { '/': 'index.html', '/projects': 'projects/index.html', '/scripts': 'scripts/index.html', '/contact': 'contact/index.html' }
+
+const brSize = file => {
+  try { return statSync(file + '.br').size } catch { return statSync(file).size }
+}
+
+function initialFiles(html) {
+  const seen = new Set()
+  const queue = [...html.matchAll(/(?:href|src)="(\/_astro\/[^"]+\.(?:css|js|woff2))"/g)].map(m => m[1])
+  while (queue.length) {
+    const url = queue.shift()
+    if (seen.has(url)) continue
+    seen.add(url)
+    if (!url.endsWith('.js')) continue
+    const code = readFileSync(join(ROOT, url), 'utf8')
+    for (const m of code.matchAll(/(?:^|[;\s])import\s*(?:[\w{},*\s]+from\s*)?["']\.\/([^"']+\.js)["']/g)) queue.push(`/_astro/${m[1]}`)
+  }
+  return [...seen]
+}
+
+let over = false
+for (const [route, file] of Object.entries(MAIN_PAGES)) {
+  const htmlPath = join(ROOT, file)
+  const files = initialFiles(readFileSync(htmlPath, 'utf8'))
+  const total = brSize(htmlPath) + files.reduce((n, url) => n + brSize(join(ROOT, url)), 0)
+  const kb = total / 1024
+  if (kb > BUDGET_KB) over = true
+  console.log(`budget ${route.padEnd(10)} ${kb.toFixed(1).padStart(6)} KB / ${BUDGET_KB} KB (${files.length} files)${kb > BUDGET_KB ? '  <-- OVER BUDGET' : ''}`)
+}
+if (over) console.warn('precompress: some main pages exceed the performance budget (see ANALISIS-OPTIMIZACION-CARGA.md)')

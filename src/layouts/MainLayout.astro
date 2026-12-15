@@ -121,6 +121,44 @@ const personLd = {
         }
       })()
     </script>
+    <script is:inline>
+      whenActive(function () {
+        // Kiosk redirect before paint (web lock, 1h TTL). Authorized accounts exempt.
+        try {
+          var web = JSON.parse(localStorage.getItem('site-web') || 'null')
+          if (!web || !web.lock || !web.lock.appliedAt || !web.lock.path) return
+          var active = (Date.now() - web.lock.appliedAt < 60 * 60 * 1000)
+            && localStorage.getItem('site-is-admin') !== '1'
+          if (active && window.location.pathname !== web.lock.path) {
+            window.__redirecting = true
+            window.location.replace(web.lock.path)
+          }
+        } catch (e) {}
+      })
+    </script>
+    <script is:inline>
+      whenActive(function () {
+        var path = window.location.pathname
+        if (path !== '/') localStorage.setItem('site-last-page', path)
+
+        if (path === '/' && !sessionStorage.getItem('landing-done')) {
+          var lastPage = localStorage.getItem('site-last-page')
+          var cached   = localStorage.getItem('site-default-landing')
+          if (lastPage && lastPage !== '/') {
+            sessionStorage.setItem('landing-done', '1')
+            window.__redirecting = true
+            window.location.replace(lastPage)
+            return
+          }
+          if (cached && cached !== '/') {
+            sessionStorage.setItem('landing-done', '1')
+            window.__redirecting = true
+            window.location.replace(cached)
+            return
+          }
+        }
+      })
+    </script>
     <script is:inline define:vars={{ i18nUrls, i18nRuntime }}>
       // Language, before paint: web broadcast > the user's choice > Spanish.
       // The HTML already comes in Spanish; another language loads its dictionary
@@ -138,43 +176,11 @@ const personLd = {
       window.__i18nUrls = i18nUrls
       window.__i18nAdd = function (l, dict) { window.__i18n[l] = dict }
       document.documentElement.lang = lang
-      if (lang !== 'es') document.write('<script src="' + i18nUrls[lang] + '"><\/script>')
-      else if (i18nRuntime) document.write('<script defer src="' + i18nUrls.es + '"><\/script>')
-    </script>
-    <script is:inline>
-      whenActive(function () {
-        // Kiosk redirect before paint (web lock, 1h TTL). Authorized accounts exempt.
-        try {
-          var web = JSON.parse(localStorage.getItem('site-web') || 'null')
-          if (!web || !web.lock || !web.lock.appliedAt || !web.lock.path) return
-          var active = (Date.now() - web.lock.appliedAt < 60 * 60 * 1000)
-            && localStorage.getItem('site-is-admin') !== '1'
-          if (active && window.location.pathname !== web.lock.path) {
-            window.location.replace(web.lock.path)
-          }
-        } catch (e) {}
-      })
-    </script>
-    <script is:inline>
-      whenActive(function () {
-        var path = window.location.pathname
-        if (path !== '/') localStorage.setItem('site-last-page', path)
-
-        if (path === '/' && !sessionStorage.getItem('landing-done')) {
-          var lastPage = localStorage.getItem('site-last-page')
-          var cached   = localStorage.getItem('site-default-landing')
-          if (lastPage && lastPage !== '/') {
-            sessionStorage.setItem('landing-done', '1')
-            window.location.replace(lastPage)
-            return
-          }
-          if (cached && cached !== '/') {
-            sessionStorage.setItem('landing-done', '1')
-            window.location.replace(cached)
-            return
-          }
-        }
-      })
+      // A redirect is already under way (kiosk or landing page): load nothing.
+      if (!window.__redirecting) {
+        if (lang !== 'es') document.write('<script src="' + i18nUrls[lang] + '"><\/script>')
+        else if (i18nRuntime) document.write('<script defer src="' + i18nUrls.es + '"><\/script>')
+      }
     </script>
     <script is:inline>
       ;(function () {
@@ -318,6 +324,8 @@ const personLd = {
       // owner's sign-in (Firebase Auth) are not needed to read the page, so they
       // never compete with it for bandwidth or CPU.
       w.afterLoad(() => {
+        // Offline cache and instant repeat visits (public/sw.js); production only.
+        if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
         Background.main()
         S.listenWeb((web: any) => { lastWeb = web; refresh(); prepareLockTexts() })
         initAuth()
