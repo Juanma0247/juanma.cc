@@ -19,12 +19,14 @@ const portraits = [
 
 // The reel shows a 3:4 crop at 16rem (18rem on phones): previews are cropped
 // and resized by Cloudinary, the untouched originals load only in the lightbox.
+// While an original loads, the lightbox shows a tiny uncropped thumbnail with
+// the same proportions (several originals are not 3:4), so nothing jumps.
 const PREVIEW = 'f_auto,q_auto,c_fill,ar_3:4,g_auto'
 const WIDTHS = [288, 432, 576]
 const SIZES = '(max-width: 48rem) min(18rem, calc(100vw - 2.5rem)), 16rem'
 const reel = portraits.map(p => {
   const path = `/img/juanma/${p}`
-  return { src: cld(path, `${PREVIEW},w_432`), srcset: cldSrcset(path, WIDTHS, PREVIEW), full: cld(path) }
+  return { src: cld(path, `${PREVIEW},w_432`), srcset: cldSrcset(path, WIDTHS, PREVIEW), full: cld(path), thumb: cld(path, 'f_auto,q_auto:low,c_limit,w_64') }
 })
 const first = reel[0]
 ---
@@ -64,8 +66,8 @@ const first = reel[0]
       </div>
       <div class="hero-portrait-reel skel">
         {reel.map((r, i) => i === 0
-          ? <img class="fade-in active" src={r.src} srcset={r.srcset} sizes={SIZES} data-full={r.full} width="432" height="576" alt="Juan Manuel" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded');this.dataset.ready='1';this.parentElement.classList.add('is-ready')" />
-          : <img class="fade-in" data-src={r.src} data-srcset={r.srcset} sizes={SIZES} data-full={r.full} width="432" height="576" alt="Juan Manuel" decoding="async" />)}
+          ? <img class="fade-in active" src={r.src} srcset={r.srcset} sizes={SIZES} data-full={r.full} data-thumb={r.thumb} width="432" height="576" alt="Juan Manuel" fetchpriority="high" decoding="async" onload="this.classList.add('is-loaded');this.dataset.ready='1';this.parentElement.classList.add('is-ready')" />
+          : <img class="fade-in" data-src={r.src} data-srcset={r.srcset} sizes={SIZES} data-full={r.full} data-thumb={r.thumb} width="432" height="576" alt="Juan Manuel" decoding="async" />)}
       </div>
     </section>
 
@@ -151,7 +153,10 @@ const first = reel[0]
   // so the photos never compete with the page itself.
   function loadRest(i: number) {
     const img = imgs[i];
-    if (!img) return;
+    if (!img) {
+      imgs.forEach(im => { if (im.dataset.thumb) new Image().src = im.dataset.thumb; });
+      return;
+    }
     const done = () => { img.dataset.ready = '1'; img.classList.add('is-loaded'); loadRest(i + 1); };
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', () => loadRest(i + 1), { once: true });
@@ -245,9 +250,7 @@ const first = reel[0]
       lbImg.src = full;
     } else {
       lb.classList.add('is-loading');
-      const preview = imgs[index];
-      if (preview.dataset.ready === '1') lbImg.src = preview.currentSrc || preview.src;
-      else lbImg.removeAttribute('src');
+      lbImg.src = imgs[index].dataset.thumb ?? '';
       preloadFull(index).then(url => {
         if (lbIndex !== index) return;
         lbImg.src = url;

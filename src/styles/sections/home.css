@@ -327,8 +327,8 @@
   transition: transform 0.15s ease, filter 0.3s ease;
 }
 
-/* While the original downloads, the cropped preview (already cached) stays
-   visible underneath a spinner. */
+/* While the original downloads, a tiny thumbnail with the same proportions
+   stays visible, blurred, underneath a spinner. */
 .lightbox__loading {
   position: absolute;
   inset: 0;
@@ -345,7 +345,7 @@
 }
 
 .lightbox.is-loading .lightbox__img {
-  filter: blur(6px) brightness(0.8);
+  filter: blur(12px) brightness(0.8);
 }
 
 .lightbox__img.is-zoomed {
