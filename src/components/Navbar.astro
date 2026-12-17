@@ -1,12 +1,12 @@
 ---
 import Icon from './Icon.astro'
+import Isotype from './Isotype.astro'
 import { SECTIONS } from '../data/nav'
 import type { NavSection } from '../data/nav'
 
 interface Props {
   navTitle?: string
   section?: string
-  icon?: string
   titleHref?: string
   titleKey?: string
 }
@@ -14,7 +14,6 @@ interface Props {
 const {
   navTitle = 'Juanma',
   section = '',
-  icon = '/img/favicon.svg',
   titleHref = '',
   titleKey = '',
 } = Astro.props
@@ -51,13 +50,13 @@ const titleLinkHref = titleHref || '/'
   <div class="topbar__identity">
     {showLogo && (
       <a class="topbar__logo-link" href="/" aria-label="Go home" data-i18n-aria-label="a11y.goHome">
-        <img class="topbar__logo" src={icon} alt="" aria-hidden="true" />
+        <Isotype class="topbar__logo" />
       </a>
     )}
     <div class="topbar__identity-text">
       <a class="topbar__title topbar__title--link" href={titleLinkHref} data-i18n={titleKey || undefined}>{navTitle}</a>
       <div class="topbar__meta">
-        {section && <img class="topbar__icon" src={icon} alt="" aria-hidden="true" />}
+        {section && <Isotype class="topbar__icon" />}
         {section && <span class="topbar__section" data-i18n={`sections.${section.toLowerCase()}`}>{section}</span>}
       </div>
     </div>

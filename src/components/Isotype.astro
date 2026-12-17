@@ -1,0 +1,13 @@
+---
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+type Props = astroHTML.JSX.SVGAttributes
+
+const { class: className, ...rest } = Astro.props
+
+const source = readFileSync(join(process.cwd(), 'public/brand/logos/isotipo-light.svg'), 'utf-8')
+const d = source.match(/<path[^>]*\sd="([^"]+)"/)?.[1]
+if (!d) throw new Error('Isotype: path not found in isotipo-light.svg')
+---
+<svg class={className} {...rest} viewBox="0 -1000 1175 1000" aria-hidden="true" focusable="false"><path fill="currentColor" d={d} /></svg>

@@ -4,8 +4,7 @@ import { createHash } from 'node:crypto'
 import { en } from '../data/i18n/en'
 import { es } from '../data/i18n/es'
 import { cld } from '../lib/core/cld'
-import fontRegular from '../assets/fonts/productSans.woff2?url'
-import fontBold from '../assets/fonts/productSans_bold.woff2?url'
+import fontUi from '../assets/fonts/plusJakartaSans.woff2?url'
 
 export interface Props {
   title?: string
@@ -50,7 +49,7 @@ const extraJson = i18nExtra ? JSON.stringify(i18nExtra).replace(/</g, '\\u003c')
 const resolvedNavTitle = navTitle || title || 'Juanma'
 // Social crawlers need an absolute URL: use the Cloudinary URL when configured,
 // otherwise fall back to the absolute local path.
-const ogResolved = cld('/img/og-image.png')
+const ogResolved = cld('/brand/social/og-1200x630.png')
 const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogResolved}`
 const FULL_NAME = 'Juan Manuel Díaz Gómez'
 const pageTitle = title || `${FULL_NAME} · Juanma`
@@ -98,9 +97,8 @@ const personLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n={titleKey || undefined}>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
-    <link rel="apple-touch-icon" href="/img/favicon.svg" />
-    <link rel="preload" href={fontRegular} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={fontBold} as="font" type="font/woff2" crossorigin />
+    <link rel="apple-touch-icon" href="/brand/favicon/apple-touch-icon.png" />
+    <link rel="preload" href={fontUi} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       ;(function () {
         // Runs fn once the page is shown (not while speculatively prerendered).

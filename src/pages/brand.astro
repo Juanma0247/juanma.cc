@@ -5,7 +5,6 @@ import T from '../components/brand/T.astro'
 import MainLayout from '../layouts/MainLayout.astro'
 import dict from '../data/i18n/brand'
 import geo from '../data/brand/construction.json'
-import fontUrl from '../assets/fonts/plusJakartaSans.woff2?url'
 
 const i18nExtra = { ns: 'brand', en: dict.en, es: dict.es }
 
@@ -138,8 +137,6 @@ const SOCIAL = [
   i18nExtra={i18nExtra}
   i18nRuntime={false}
 >
-  <link slot="head" rel="preload" as="font" type="font/woff2" href={fontUrl} crossorigin />
-  <style slot="head" set:html={`@font-face{font-family:'Plus Jakarta Sans';src:url('${fontUrl}') format('woff2');font-weight:200 800;font-display:swap}`}></style>
 
   <div class="br">
     <header class="br-hero">

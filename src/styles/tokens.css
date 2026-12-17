@@ -5,21 +5,16 @@
   font-display: swap;
 }
 @font-face {
-  font-family: ProductSans;
-  src: url('../assets/fonts/productSans.woff2') format('woff2');
-  font-weight: normal;
+  font-family: 'Plus Jakarta Sans';
+  src: url('../assets/fonts/plusJakartaSans.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
 }
+/* Same variable file pinned to 700, so --font-bold stays bold even under font-weight: normal */
 @font-face {
-  font-family: ProductSansBold;
-  src: url('../assets/fonts/productSans_bold.woff2') format('woff2');
-  font-weight: bold;
-  font-display: swap;
-}
-@font-face {
-  font-family: ProductSansLight;
-  src: url('../assets/fonts/productSans_light.woff2') format('woff2');
-  font-weight: 300;
+  font-family: 'Plus Jakarta Sans Bold';
+  src: url('../assets/fonts/plusJakartaSans.woff2') format('woff2');
+  font-weight: 700;
   font-display: swap;
 }
 @font-face {
@@ -56,8 +51,8 @@
 
   --transition:     .15s ease;
 
-  --font-ui:    ProductSans;
-  --font-bold:  ProductSansBold;
+  --font-ui:    'Plus Jakarta Sans';
+  --font-bold:  'Plus Jakarta Sans Bold';
   --font-mono:  JetBrainsMono, monospace;
   --font-label: ComputerModern;
 

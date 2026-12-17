@@ -121,7 +121,7 @@ import MainLayout from '../layouts/MainLayout.astro'
         </div>
         <p class="settings-card__desc" data-i18n="settings.font.desc">Choose a global font for the site.</p>
         <select class="settings-font__select" id="settings-font-select">
-          <option value="" data-i18n="settings.font.default" style="font-family: ProductSans;">Default</option>
+          <option value="" data-i18n="settings.font.default" style="font-family: 'Plus Jakarta Sans';">Default</option>
           <option value="inter" style="font-family: 'Inter', sans-serif;">Inter</option>
           <option value="roboto" style="font-family: 'Roboto', sans-serif;">Roboto</option>
           <option value="playfair" style="font-family: 'Playfair Display', serif;">Playfair Display</option>
@@ -564,7 +564,7 @@ import MainLayout from '../layouts/MainLayout.astro'
 
   function syncSelectFont() {
     const opt = fontSelect.options[fontSelect.selectedIndex]
-    fontSelect.style.fontFamily = opt?.style.fontFamily || 'ProductSans'
+    fontSelect.style.fontFamily = opt?.style.fontFamily || "'Plus Jakarta Sans'"
   }
   syncSelectFont()
 
