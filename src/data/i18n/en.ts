@@ -218,6 +218,7 @@ export interface I18n {
     quickProjects: string
     quickGames: string
     quickCodes: string
+    quickBrand: string
     skillsTitle: string
     skillsIntro: string
     area1Title: string
@@ -1506,6 +1507,7 @@ export const en: I18n = {
     quickProjects: 'Projects',
     quickGames: 'Games',
     quickCodes: 'Codes',
+    quickBrand: 'Brand',
     skillsTitle: 'Areas & skills',
     skillsIntro: "I'm a computer scientist and full-stack developer. Rather than a wall of logos and percentages, these are the branches I actually work in and the tools I reach for in each.",
     area1Title: 'Computer Science',

@@ -78,6 +78,14 @@ Cómo funciona:
 - **Reglas**: `database.rules.json` (RTDB, nodo `notes` solo para los dos correos con email verificado) y `storage.rules` (`notes/**`, solo imágenes de menos de 15 MB, mismos correos). Se despliegan con `firebase deploy --only database,storage` (no van por App Hosting).
 - **Prueba de sincronización**: `npm run test:notes` (emulador de RTDB; requiere el JDK 21 de `C:\Users\Juan Manuel\.jdks\jdk-21.0.13+9` en `JAVA_HOME` y `PATH`). Simula varios dispositivos: concurrencia, offline, app cerrada sin red, compactación y latencia.
 
+## Marca (`/brand`)
+
+- Página del sistema de marca 2ˣ: historia, significado (con el juego de 2ˣ en BigInt), construcción animada e interactiva del isotipo, versiones, color (copia de valores y contraste WCAG calculado al compilar), tipografía (probador de Plus Jakarta Sans), aplicaciones, uso en contextos externos y descargas. **Solo se enlaza desde el botón "Marca" de la portada** (`quick-access` de `pages/index.astro`); a propósito no está en el menú ni en la navbar.
+- Archivos: `src/pages/brand.astro`, textos en `src/data/i18n/brand.ts` (`pd.brand` vía `i18nExtra`, pintados con `components/brand/T.astro`), estilos en `src/styles/sections/brand.css` (prefijo `br-`), lógica en `src/scripts/brand/page.ts` y `construction.ts`.
+- **Todo sale del generador de marca** (`../auxfiles/brand/tools/`): `python auxfiles/brand/tools/export_web.py` escribe `src/data/brand/construction.json` (piezas exactas, guías y puntos de cada paso, contorno en rectas y arcos) y publica en `public/brand/` los logos, piezas de redes, favicons y maquetas de aplicaciones (SVG + PNG) y el kit `juanma-cc-marca.zip`. No editar esos archivos a mano: cambiar la geometría en el generador y volver a exportar. `public/brand/historia/boceto.webp` es el boceto original (no lo toca el exportador).
+- La construcción usa unidades u con y hacia abajo en el SVG (`y_svg = -y_u`); `--u` (unidades por píxel, recalculado en JS) mantiene constantes en pantalla trazos, rótulos y marcadores, también durante el zoom del paso de la muesca.
+- Fuente: `src/assets/fonts/plusJakartaSans.woff2` (variable 200 a 800, subconjunto latino) con su licencia `plusJakartaSans-OFL.txt`; por ahora solo la carga esta página.
+
 ## Proyectos realizados con app descargable (`src/data/built.ts`)
 
 - `BuiltProject` acepta `urlLabel` (texto del botón del enlace, por defecto "Ir al sitio") y `download` (`AppDownload`: `href`, `version`, `size`, `qr` opcional, `note` y `steps`). Con `download`, la página `/projects/built/<slug>` muestra "Descargar para Android" en la cabecera y la sección "Instalar en Android" con QR y pasos.

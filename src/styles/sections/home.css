@@ -101,6 +101,11 @@
   stroke: currentColor;
 }
 
+.quick-card .icon-brand {
+  width: 1.3rem;
+  stroke: none;
+}
+
 .quick-card .icon-games {
   width: 1.4rem;
   height: 1.4rem;

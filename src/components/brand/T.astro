@@ -1,0 +1,14 @@
+---
+import { en } from '../../data/i18n/brand'
+
+interface Props {
+  k: string
+  as?: string
+  [attr: string]: unknown
+}
+
+const { k, as: Tag = 'span', ...attrs } = Astro.props
+const text = k.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], en)
+if (typeof text !== 'string') throw new Error(`Missing i18n key: pd.brand.${k}`)
+---
+<Tag {...attrs} data-i18n={`pd.brand.${k}`} set:html={text}></Tag>

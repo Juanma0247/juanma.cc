@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Favicon 64 px</title>
+<desc>juanma.cc, sistema de marca 2^x v3. Isotipo construido con regla y compás en unidades u (H = 1000, malla de 50): barra 700 x 150, cuenco de círculos concéntricos R 350 y r 200 con centro (350, 650), x de paralelogramos con pendiente 3:2 y lomo de rectas y empalmes tangentes (pendiente media 1:2). Tipografía: Plus Jakarta Sans Bold 700 convertida a contornos. Regenerar con tools/build_brand.py.</desc>
+<style>path{fill:#008888}@media (prefers-color-scheme: dark){path{fill:#00A3A3}}</style><path d="M3.2 56.51H37.51V49.16H20.18C19.64 49.16 19.16 48.8 19.01 48.28C18.85 47.76 19.06 47.2 19.52 46.9C20.12 46.51 20.75 46.15 21.39 45.83L30.52 41.27C38.15 37.45 44.65 31.71 49.38 24.61L50.38 23.11L54.67 29.55H60.8L53.45 18.52L60.8 7.49H54.67L50.38 13.92L46.09 7.49H39.97L47.32 18.52C43.3 24.55 37.77 29.42 31.29 32.66L9.97 43.32C7.43 44.59 5.47 46.67 4.32 49.16C3.6 50.74 3.2 52.48 3.2 54.28ZM37.51 24.65C37.51 15.17 29.83 7.49 20.36 7.49C10.88 7.49 3.2 15.17 3.2 24.65H10.55C10.55 19.23 14.94 14.84 20.36 14.84C25.77 14.84 30.16 19.23 30.16 24.65C30.16 27.78 28.69 30.57 26.41 32.36L30.2 30.47C32.8 29.16 35.24 27.58 37.48 25.75C37.5 25.39 37.51 25.02 37.51 24.65Z"/>
+</svg>

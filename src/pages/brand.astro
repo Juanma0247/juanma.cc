@@ -1,0 +1,638 @@
+---
+import { readFileSync, statSync } from 'node:fs'
+import Icon from '../components/Icon.astro'
+import T from '../components/brand/T.astro'
+import MainLayout from '../layouts/MainLayout.astro'
+import dict from '../data/i18n/brand'
+import geo from '../data/brand/construction.json'
+import fontUrl from '../assets/fonts/plusJakartaSans.woff2?url'
+
+const i18nExtra = { ns: 'brand', en: dict.en, es: dict.es }
+
+// The lockups come straight from the brand generator; roles become classes so
+// the text follows the theme and the accent switches to the luminous teal on dark.
+function lockup(file: string) {
+  const svg = readFileSync(`public/brand/logos/${file}`, 'utf8')
+  const viewBox = svg.match(/viewBox="([^"]+)"/)![1]
+  const body = svg.slice(svg.indexOf('<g'), svg.lastIndexOf('</svg>'))
+    .replace(/fill="#008888"/g, 'class="br-acc"')
+    .replace(/fill="#0B0F12"/g, 'class="br-ink"')
+  return { viewBox, body }
+}
+const horizontal = lockup('imagotipo-horizontal-light.svg')
+const vertical = lockup('imagotipo-vertical-light.svg')
+const ISO = geo.pieces.iso
+const ISO_BOX = '0 -1000 1175 1000'
+
+const NAV = ['story', 'concept', 'build', 'logos', 'color', 'type', 'apps', 'usage', 'downloads']
+const navKey = (id: string) => `page.nav${id[0].toUpperCase()}${id.slice(1)}`
+
+const v = geo.view
+const gridLines: { d: string; major: boolean }[] = []
+for (let x = Math.ceil(v.x / 50) * 50; x <= v.x + v.w; x += 50) gridLines.push({ d: `M${x} ${v.y}V${v.y + v.h}`, major: x % 100 === 0 })
+for (let y = Math.ceil(v.y / 50) * 50; y <= v.y + v.h; y += 50) gridLines.push({ d: `M${v.x} ${y}H${v.x + v.w}`, major: y % 100 === 0 })
+const ticksX: number[] = []
+for (let x = -200; x <= 1300; x += 200) ticksX.push(x)
+const ticksY: number[] = []
+for (let y = -200; y <= 1200; y += 200) ticksY.push(y)
+
+const STEP_COUNT = geo.steps.length
+const PIECES = Object.entries(geo.pieces)
+
+const MEASURES = [
+  { k: 'mH', v: 'H = 1000 u' },
+  { k: 'mT', v: 'T = 150' },
+  { k: 'mR', v: 'R 350 · r 200' },
+  { k: 'mAlpha', v: `α = ${geo.params.alpha}° (3 : 2)` },
+  { k: 'mBeta', v: `β = ${geo.params.beta}° (1 : 2)` },
+  { k: 'mGap', v: 'g = 50' },
+]
+
+const CONCEPTS = ['c1', 'c2', 'c3', 'c4', 'c5']
+const TIMELINE = ['t1', 't2', 't3', 't4', 't5', 't6']
+
+function lum(hex: string) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+function ratio(a: string, b: string) {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+  return (x + 0.05) / (y + 0.05)
+}
+const C = geo.colors
+const SWATCHES = [
+  { k: 'teal', hex: C.teal, rgb: '0, 136, 136', cmyk: '100, 0, 0, 47', share: 10 },
+  { k: 'tealLum', hex: C.teal_lum, rgb: '0, 163, 163', cmyk: '100, 0, 0, 36', share: 5 },
+  { k: 'ink', hex: C.ink, rgb: '11, 15, 18', cmyk: '39, 17, 0, 93', share: 35 },
+  { k: 'paper', hex: C.paper, rgb: '245, 247, 248', cmyk: '1, 0, 0, 3', share: 42 },
+  { k: 'muted', hex: C.muted, rgb: '142, 154, 159', cmyk: '11, 3, 0, 38', share: 8 },
+]
+const PAIRS = [
+  [C.ink, C.paper], [C.paper, C.ink], [C.teal, C.paper], [C.teal_lum, C.ink], [C.paper, C.teal], [C.muted, C.ink],
+].map(([fg, bg]) => {
+  const r = ratio(fg, bg)
+  return { fg, bg, r: r.toFixed(2), level: r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'large' : 'fail' }
+})
+
+const WEIGHTS = [200, 300, 400, 500, 600, 700, 800]
+
+const APPS = [
+  { k: 'web', src: 'aplicaciones/web.svg', w: 1800, h: 1180, wide: true },
+  { k: 'profile', src: 'aplicaciones/perfil-redes.svg', w: 440, h: 900 },
+  { k: 'story', src: 'social/historia-1080x1920.png', w: 1080, h: 1920 },
+  { k: 'linkedin', src: 'aplicaciones/banner-linkedin-perfil.svg', w: 1584, h: 656, wide: true },
+  { k: 'xHeader', src: 'social/header-x-1500x500.png', w: 1500, h: 500 },
+  { k: 'og', src: 'social/og-1200x630.png', w: 1200, h: 630 },
+  { k: 'slide', src: 'aplicaciones/diapositiva-16x9.svg', w: 1920, h: 1080, wide: true },
+  { k: 'shirtBlack', src: 'aplicaciones/camiseta-negra.svg', w: 600, h: 740 },
+  { k: 'shirtWhite', src: 'aplicaciones/camiseta-blanca.svg', w: 600, h: 740 },
+  { k: 'letter', src: 'aplicaciones/carta-a4.svg', w: 794, h: 1123 },
+  { k: 'envelope', src: 'aplicaciones/sobre-dl.svg', w: 1100, h: 550 },
+  { k: 'cardFront', src: 'aplicaciones/tarjeta-anverso.svg', w: 900, h: 550 },
+  { k: 'cardBack', src: 'aplicaciones/tarjeta-reverso.svg', w: 900, h: 550 },
+  { k: 'mail', src: 'aplicaciones/firma-correo.svg', w: 1500, h: 640, wide: true },
+  { k: 'appIcon', src: 'social/app-icon-android-108dp.png', w: 432, h: 432 },
+]
+
+const DONTS = [
+  { k: 'dont1', cls: 'stretch' },
+  { k: 'dont2', cls: 'rotate' },
+  { k: 'dont3', cls: 'recolor' },
+  { k: 'dont4', cls: 'gradient' },
+  { k: 'dont5', cls: 'shadow' },
+  { k: 'dont6', cls: 'busy' },
+  { k: 'dont7', cls: 'outline' },
+  { k: 'dont8', cls: 'rearrange' },
+]
+
+const kb = (p: string) => Math.max(1, Math.round(statSync(`public/brand/${p}`).size / 1024))
+const kitSize = (statSync('public/brand/juanma-cc-marca.zip').size / 1048576).toFixed(1).replace('.', ',')
+const LOGO_GROUPS = [
+  { k: 'logos.hTitle', base: 'imagotipo-horizontal' },
+  { k: 'logos.vTitle', base: 'imagotipo-vertical' },
+  { k: 'logos.iTitle', base: 'isotipo' },
+]
+const SCHEMES = [
+  { s: 'light', k: 'downloads.light', bg: C.paper },
+  { s: 'dark', k: 'downloads.dark', bg: C.ink },
+  { s: 'mono_black', k: 'downloads.monoBlack', bg: '#FFFFFF' },
+  { s: 'mono_white', k: 'downloads.monoWhite', bg: '#000000' },
+]
+const SOCIAL = [
+  { f: 'avatar-teal', label: 'Avatar 1024', bg: C.teal },
+  { f: 'avatar-dark', label: 'Avatar 1024', bg: C.ink },
+  { f: 'og-1200x630', label: 'Open Graph 1200 × 630', bg: C.ink },
+  { f: 'banner-linkedin-1584x396', label: 'LinkedIn 1584 × 396', bg: C.ink },
+  { f: 'header-x-1500x500', label: 'X 1500 × 500', bg: C.ink },
+  { f: 'historia-1080x1920', label: 'Story 1080 × 1920', bg: C.ink },
+  { f: 'app-icon-android-108dp', label: 'Android 108 dp', bg: C.teal },
+]
+---
+
+<MainLayout
+  title="Brand"
+  navTitle="Brand"
+  titleKey="pd.brand.page.navTitle"
+  description="The juanma.cc brand: story, ruler-and-compass construction of the 2x isotype, colors, typography, applications, usage rules and downloads."
+  i18nExtra={i18nExtra}
+  i18nRuntime={false}
+>
+  <link slot="head" rel="preload" as="font" type="font/woff2" href={fontUrl} crossorigin />
+  <style slot="head" set:html={`@font-face{font-family:'Plus Jakarta Sans';src:url('${fontUrl}') format('woff2');font-weight:200 800;font-display:swap}`}></style>
+
+  <div class="br">
+    <header class="br-hero">
+      <T k="page.eyebrow" as="p" class="br-eyebrow" />
+      <svg class="br-hero-mark" viewBox={horizontal.viewBox} role="img" aria-label="juanma.cc" set:html={horizontal.body} />
+      <T k="page.lead" as="p" class="br-lead" />
+      <div class="br-cta">
+        <a class="br-btn br-btn--solid" href="#build"><Icon name="play" /><T k="page.ctaBuild" /></a>
+        <a class="br-btn" href="/brand/juanma-cc-marca.zip" download><Icon name="download" /><T k="page.ctaKit" /></a>
+      </div>
+      <p class="br-status"><Icon name="info" /><T k="page.status" /></p>
+    </header>
+
+    <nav class="br-toc" aria-labelledby="br-toc-title">
+      <T k="page.toc" as="span" id="br-toc-title" class="br-toc-title" />
+      <ul>
+        {NAV.map(id => <li><a href={`#${id}`} data-toc={id}><T k={navKey(id)} /></a></li>)}
+      </ul>
+    </nav>
+
+    <!-- Story -->
+    <section class="br-section" id="story">
+      <T k="story.title" as="h2" class="br-h2" />
+      <T k="story.intro" as="p" class="br-intro" />
+      <ol class="br-timeline">
+        {TIMELINE.map(t => (
+          <li class={`br-tl br-tl--${t}`}>
+            <div class="br-tl-media" aria-hidden="true">
+              {t === 't1' && (
+                <svg viewBox="0 0 132 132" class="br-ring"><path class="br-ink" d="M66,108c-23.16,0-42-18.84-42-42s18.84-42,42-42,42,18.84,42,42-18.84,42-42,42Z"/><path fill="#088" d="M66,32c18.75,0,34,15.25,34,34s-15.25,34-34,34-34-15.25-34-34,15.25-34,34-34M66,16c-27.61,0-50,22.39-50,50s22.39,50,50,50,50-22.39,50-50-22.39-50-50-50h0Z"/></svg>
+              )}
+              {t === 't2' && <span class="br-formula">2<sup>x</sup></span>}
+              {t === 't3' && <img src="/brand/historia/boceto.webp" width="640" height="640" alt="" loading="lazy" decoding="async" />}
+              {t === 't4' && <span class="br-numbers">154.36<br />308.69<br />0.7071…</span>}
+              {t === 't5' && <svg viewBox="-60 -1060 1295 1120" class="br-tl-iso"><path class="br-acc" d={ISO} /></svg>}
+              {t === 't6' && <span class="br-next"><Icon name="arrow-up-right" /></span>}
+            </div>
+            <div class="br-tl-body">
+              <T k={`story.${t}Date`} as="span" class="br-tl-date" />
+              <T k={`story.${t}Title`} as="h3" class="br-h3" />
+              <T k={`story.${t}Text`} as="p" />
+              {t === 't3' && <T k="story.t3Caption" as="p" class="br-caption" />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Meaning -->
+    <section class="br-section" id="concept">
+      <T k="concept.title" as="h2" class="br-h2" />
+      <T k="concept.intro" as="p" class="br-intro" />
+      <ul class="br-concepts">
+        {CONCEPTS.map((c, i) => (
+          <li class="br-card">
+            <span class="br-card-num">{String(i + 1).padStart(2, '0')}</span>
+            <T k={`concept.${c}Title`} as="h3" class="br-h3" />
+            <T k={`concept.${c}Text`} as="p" />
+          </li>
+        ))}
+      </ul>
+
+      <div class="br-power" id="br-power">
+        <div class="br-power-head">
+          <T k="concept.playTitle" as="h3" class="br-h3" />
+          <T k="concept.playText" as="p" class="br-muted" />
+        </div>
+        <div class="br-power-eq" aria-live="polite">
+          <span class="br-power-lhs">2<sup id="br-pow-x">10</sup> =</span>
+          <output class="br-power-val" id="br-pow-val">1024</output>
+        </div>
+        <label class="br-range">
+          <T k="concept.playLabel" />
+          <input type="range" id="br-pow-range" min="0" max="128" step="1" value="10" />
+        </label>
+        <p class="br-power-meta"><span id="br-pow-digits">4</span> <T k="concept.digits" /> · <span id="br-pow-bin">10000000000</span><sub>2</sub></p>
+        <p class="br-power-fact" id="br-pow-fact"><T k="concept.f10" /></p>
+      </div>
+    </section>
+
+    <!-- Construction -->
+    <section class="br-section" id="build">
+      <T k="build.title" as="h2" class="br-h2" />
+      <T k="build.intro" as="p" class="br-intro" />
+
+      <div class="br-build" id="br-build" data-steps={STEP_COUNT}>
+        <div class="br-stage">
+          <svg
+            class="br-canvas is-grid is-guides is-labels"
+            id="br-canvas"
+            viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`}
+            role="img"
+            aria-label="Interactive construction of the 2x isotype on a 50-unit grid"
+            data-i18n-aria-label="pd.brand.build.canvasLabel"
+          >
+            <g class="br-grid">
+              {gridLines.map(l => <path d={l.d} class={l.major ? 'major' : ''} />)}
+              <path class="axis" d={`M${v.x} 0H${v.x + v.w}M0 ${v.y}V${v.y + v.h}`} />
+              {ticksX.map(x => <text x={x} y={v.y + v.h - 18} text-anchor="middle">{x}</text>)}
+              {ticksY.map(y => <text x={v.x + 16} y={-y + 8}>{y}</text>)}
+            </g>
+            <g class="br-pieces">
+              {PIECES.map(([k, d]) => <path d={d} data-piece={k} class={`br-piece br-piece--${k}${k === 'iso' ? ' is-on' : ''}`} />)}
+            </g>
+            <g class="br-outline" id="br-outline"></g>
+            <g class="br-guides" id="br-guides"></g>
+            <g class="br-points" id="br-points"></g>
+            <g class="br-cross" id="br-cross" visibility="hidden">
+              <path class="br-cross-h" />
+              <path class="br-cross-v" />
+              <circle r="9" />
+              <g class="br-cross-tag"><rect rx="10" height="46" /><text dy="31" /></g>
+            </g>
+          </svg>
+          <div class="br-outline-legend" aria-hidden="true">
+            <span class="is-line"><i></i><T k="build.legendLine" /></span>
+            <span class="is-arc"><i></i><T k="build.legendArc" /></span>
+          </div>
+        </div>
+
+        <div class="br-panel">
+          <div class="br-steps-nav">
+            <button type="button" class="br-icon-btn" id="br-prev" aria-label="Previous step" data-i18n-aria-label="pd.brand.build.prev"><Icon name="chevron-left" /></button>
+            <button type="button" class="br-icon-btn br-icon-btn--main" id="br-play" aria-label="Play" data-i18n-aria-label="pd.brand.build.play">
+              <span class="i-play"><Icon name="play" /></span><span class="i-pause"><Icon name="pause" /></span><span class="i-replay"><Icon name="rotate-ccw" /></span>
+            </button>
+            <button type="button" class="br-icon-btn" id="br-next" aria-label="Next step" data-i18n-aria-label="pd.brand.build.next"><Icon name="chevron-right" /></button>
+            <span class="br-step-count"><T k="build.step" /> <b id="br-step-num">8</b> / {STEP_COUNT}</span>
+          </div>
+          <ol class="br-dots" id="br-dots">
+            {geo.steps.map((s, i) => (
+              <li><button type="button" data-step={i} aria-label={`${i + 1}`}><span>{i + 1}</span></button></li>
+            ))}
+          </ol>
+          <input class="br-scrub" type="range" id="br-scrub" min="0" max={STEP_COUNT - 1} step="1" value={STEP_COUNT - 1} aria-label="Construction step" data-i18n-aria-label="pd.brand.build.scrub" />
+
+          <div class="br-step-texts" aria-live="polite">
+            {geo.steps.map((s, i) => (
+              <article class={`br-step-text${i === STEP_COUNT - 1 ? ' is-on' : ''}`} data-step-text={i}>
+                <h3 class="br-h3"><span class="br-step-badge">{i + 1}</span><T k={`build.s${i}Title`} /></h3>
+                <T k={`build.s${i}Text`} as="p" />
+              </article>
+            ))}
+          </div>
+
+          <div class="br-toggles">
+            <label class="br-switch"><input type="checkbox" data-toggle="grid" checked /><span></span><T k="build.grid" /></label>
+            <label class="br-switch"><input type="checkbox" data-toggle="guides" checked /><span></span><T k="build.guides" /></label>
+            <label class="br-switch"><input type="checkbox" data-toggle="labels" checked /><span></span><T k="build.labels" /></label>
+            <label class="br-switch"><input type="checkbox" data-toggle="outline" /><span></span><T k="build.outline" /></label>
+          </div>
+          <T k="build.hint" as="p" class="br-hint" />
+        </div>
+      </div>
+
+      <div class="br-measures">
+        <T k="build.measures" as="h3" class="br-h3" />
+        <dl>
+          {MEASURES.map(m => <div><T k={`build.${m.k}`} as="dt" /><dd>{m.v}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <!-- Versions -->
+    <section class="br-section" id="logos">
+      <T k="logos.title" as="h2" class="br-h2" />
+      <T k="logos.intro" as="p" class="br-intro" />
+
+      <div class="br-logo-main">
+        <div class="br-logo-stage" id="br-logo-stage">
+          <svg viewBox={horizontal.viewBox} role="img" aria-label="juanma.cc">
+            <Fragment set:html={horizontal.body} />
+            <g class="br-align">
+              <path d="M-200 450H6600" />
+              <path d="M-200 1000H6600" />
+              <path class="br-align-gap" d="M1175 120V1060M1415 120V1060" />
+              <rect x="1175" y="200" width="240" height="80" />
+            </g>
+          </svg>
+          <div class="br-align-notes" aria-hidden="true">
+            <T k="logos.guideX" as="span" class="note-x" />
+            <T k="logos.guideGap" as="span" class="note-gap" />
+          </div>
+        </div>
+        <div class="br-logo-info">
+          <T k="logos.hTitle" as="h3" class="br-h3" />
+          <T k="logos.hText" as="p" />
+          <label class="br-switch"><input type="checkbox" id="br-align-toggle" /><span></span><T k="logos.guides" /></label>
+        </div>
+      </div>
+
+      <div class="br-logo-pair">
+        <article class="br-logo-card">
+          <div class="br-logo-box"><svg viewBox={vertical.viewBox} role="img" aria-label="juanma.cc" set:html={vertical.body} /></div>
+          <T k="logos.vTitle" as="h3" class="br-h3" />
+          <T k="logos.vText" as="p" />
+        </article>
+        <article class="br-logo-card">
+          <div class="br-logo-box"><svg viewBox={ISO_BOX} role="img" aria-label="2x"><path class="br-acc" d={ISO} /></svg></div>
+          <T k="logos.iTitle" as="h3" class="br-h3" />
+          <T k="logos.iText" as="p" />
+        </article>
+      </div>
+
+      <ul class="br-variants">
+        <li style={`--bg:${C.paper};--fg:${C.teal}`}><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg><T k="logos.vLight" /></li>
+        <li style={`--bg:${C.ink};--fg:${C.teal_lum}`} class="is-dark"><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg><T k="logos.vDark" /></li>
+        <li style={`--bg:${C.teal};--fg:#FFFFFF`} class="is-dark"><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg>Teal</li>
+        <li style={`--bg:${C.paper};--fg:${C.ink}`}><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg><T k="logos.vInk" /></li>
+        <li style="--bg:#FFFFFF;--fg:#000000"><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg><T k="logos.vMono" /></li>
+        <li style="--bg:#000000;--fg:#FFFFFF" class="is-dark"><svg viewBox={ISO_BOX} aria-hidden="true"><path d={ISO} /></svg><T k="logos.vMono" /></li>
+      </ul>
+    </section>
+
+    <!-- Color -->
+    <section class="br-section" id="color">
+      <T k="color.title" as="h2" class="br-h2" />
+      <T k="color.intro" as="p" class="br-intro" />
+      <ul class="br-swatches">
+        {SWATCHES.map(s => (
+          <li class="br-swatch">
+            <div class="br-swatch-chip" style={`background:${s.hex}`}></div>
+            <T k={`color.${s.k}`} as="h3" class="br-h3" />
+            <T k={`color.${s.k}Use`} as="p" class="br-muted" />
+            <div class="br-codes">
+              <button type="button" class="br-code" data-copy={s.hex}><span>HEX</span>{s.hex}</button>
+              <button type="button" class="br-code" data-copy={`rgb(${s.rgb})`}><span>RGB</span>{s.rgb}</button>
+              <button type="button" class="br-code" data-copy={s.cmyk}><span>CMYK</span>{s.cmyk}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <T k="color.cmykNote" as="p" class="br-caption" />
+
+      <div class="br-color-extra">
+        <div>
+          <T k="color.proportion" as="h3" class="br-h3" />
+          <div class="br-proportion">
+            {SWATCHES.map(s => <span style={`flex:${s.share};background:${s.hex}`} title={`${s.hex} · ${s.share}%`}><em>{s.share}%</em></span>)}
+          </div>
+        </div>
+        <div>
+          <T k="color.contrast" as="h3" class="br-h3" />
+          <T k="color.contrastText" as="p" class="br-muted" />
+          <ul class="br-contrast">
+            {PAIRS.map(p => (
+              <li>
+                <span class="br-contrast-chip" style={`background:${p.bg};color:${p.fg}`}>Aa</span>
+                <span class="br-contrast-ratio">{p.r} : 1</span>
+                {p.level === 'AAA' || p.level === 'AA'
+                  ? <span class={`br-level br-level--ok`}>{p.level}</span>
+                  : p.level === 'large'
+                    ? <span class="br-level br-level--mid">AA <T k="color.large" /></span>
+                    : <span class="br-level br-level--no"><T k="color.fail" /></span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <span class="br-toast" id="br-toast" role="status"><Icon name="check" /><T k="color.copied" /></span>
+    </section>
+
+    <!-- Typography -->
+    <section class="br-section" id="type">
+      <T k="type.title" as="h2" class="br-h2" />
+      <T k="type.intro" as="p" class="br-intro" />
+
+      <div class="br-type-hero" aria-hidden="true">
+        <span class="br-jakarta">Aa</span>
+        <div>
+          <p class="br-jakarta br-type-name">Plus Jakarta Sans</p>
+          <p class="br-jakarta br-type-chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz<br />0123456789 ¿?¡!.,:;()[]&@#%</p>
+        </div>
+      </div>
+
+      <div class="br-tester">
+        <div class="br-tester-controls">
+          <label class="br-range"><T k="type.weight" /> <output id="br-w-out">700</output><input type="range" id="br-w" min="200" max="800" step="10" value="700" /></label>
+          <label class="br-range"><T k="type.size" /> <output id="br-s-out">64</output><input type="range" id="br-s" min="20" max="140" step="2" value="64" /></label>
+        </div>
+        <p class="br-jakarta br-tester-text" id="br-tester" contenteditable="plaintext-only" spellcheck="false" aria-label="Type to try it" data-i18n-aria-label="pd.brand.type.tryLabel" data-i18n="pd.brand.type.sample">{dict.en.type.sample}</p>
+        <T k="type.tryLabel" as="p" class="br-hint" />
+      </div>
+
+      <ul class="br-weights">
+        {WEIGHTS.map(w => <li><span class="br-jakarta" style={`font-weight:${w}`}>2x Aa</span><em>{w}</em></li>)}
+      </ul>
+
+      <div class="br-type-grid">
+        <div>
+          <T k="type.rolesTitle" as="h3" class="br-h3" />
+          <dl class="br-roles">
+            <div><dt><T k="type.roleLogo" /></dt><dd><span class="br-jakarta br-role-sample" style="font-weight:700;letter-spacing:-0.01em">juanma<i class="br-acc-text">.</i>cc</span><T k="type.roleLogoText" as="p" /></dd></div>
+            <div><dt><T k="type.roleText" /></dt><dd><span class="br-jakarta br-role-sample" style="font-weight:400">Aa <b style="font-weight:600">Aa</b> <b style="font-weight:700">Aa</b></span><T k="type.roleTextText" as="p" /></dd></div>
+            <div><dt><T k="type.roleCode" /></dt><dd><code class="br-role-sample br-role-code">C = (350, 650)</code><T k="type.roleCodeText" as="p" /></dd></div>
+          </dl>
+        </div>
+        <div>
+          <T k="type.detailsTitle" as="h3" class="br-h3" />
+          <ul class="br-details">
+            <li><span class="br-jakarta" aria-hidden="true">o</span><T k="type.d1" /></li>
+            <li><span class="br-jakarta" aria-hidden="true">x</span><T k="type.d2" /></li>
+            <li><span class="br-jakarta" aria-hidden="true">.<i class="br-acc-text">.</i></span><T k="type.d3" /></li>
+            <li><span class="br-jakarta" aria-hidden="true">n</span><T k="type.d4" /></li>
+          </ul>
+          <T k="type.license" as="p" class="br-muted" />
+          <a class="br-btn" href="https://fonts.google.com/specimen/Plus+Jakarta+Sans" target="_blank" rel="noopener"><Icon name="external-link" /><T k="type.getFont" /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Applications -->
+    <section class="br-section" id="apps">
+      <T k="apps.title" as="h2" class="br-h2" />
+      <T k="apps.intro" as="p" class="br-intro" />
+      <ul class="br-apps">
+        {APPS.map(a => (
+          <li class={`br-app${a.wide ? ' br-app--wide' : ''}${a.h > a.w * 1.2 ? ' br-app--tall' : ''}`}>
+            <a href={`/brand/${a.src}`} target="_blank" rel="noopener">
+              <img src={`/brand/${a.src}`} width={a.w} height={a.h} alt="" loading="lazy" decoding="async" />
+            </a>
+            <T k={`apps.${a.k}`} as="span" class="br-caption" />
+          </li>
+        ))}
+        <li class="br-app br-app--avatars">
+          <div class="br-avatars" aria-hidden="true">
+            {[96, 64, 40, 24].map(s => (
+              <span style={`--s:${s / 16}rem`}>
+                <svg viewBox="-600 -1600 2375 2375"><circle cx="587.5" cy="-412.5" r="1187.5" fill="#008888" /><path fill="#fff" d={ISO} /></svg>
+                <svg viewBox="-600 -1600 2375 2375"><circle cx="587.5" cy="-412.5" r="1187.5" fill="#0B0F12" /><path fill="#00A3A3" d={ISO} /></svg>
+              </span>
+            ))}
+          </div>
+          <T k="apps.avatars" as="span" class="br-caption" />
+        </li>
+      </ul>
+    </section>
+
+    <!-- Usage -->
+    <section class="br-section" id="usage">
+      <T k="usage.title" as="h2" class="br-h2" />
+      <T k="usage.intro" as="p" class="br-intro" />
+
+      <div class="br-rules">
+        <article class="br-card">
+          <svg class="br-space" viewBox="-560 -1560 2295 2120" aria-hidden="true">
+            <rect class="zone" x="-450" y="-1450" width="2075" height="1900" />
+            <rect class="box" x="0" y="-1000" width="1175" height="1000" />
+            <path class="br-acc" d={ISO} />
+            <path class="dim" d="M-450 -1250H0M1175 -1250H1625M587.5 -1450V-1000M587.5 0V450" />
+            <text x="-225" y="-1280" text-anchor="middle">h</text>
+            <text x="1400" y="-1280" text-anchor="middle">h</text>
+            <text x="640" y="-1180">h</text>
+            <text x="640" y="260">h</text>
+            <path class="h-ref" d="M1300 -1000V-550" />
+            <text x="1330" y="-740">h = 450</text>
+          </svg>
+          <T k="usage.spaceTitle" as="h3" class="br-h3" />
+          <T k="usage.spaceText" as="p" />
+        </article>
+        <article class="br-card">
+          <div class="br-min" aria-hidden="true">
+            <div><svg viewBox={horizontal.viewBox} style="height:1.5rem" set:html={horizontal.body} /><span>24 px</span></div>
+            <div><svg viewBox={ISO_BOX} style="height:1rem"><path class="br-acc" d={ISO} /></svg><span>16 px</span></div>
+            <div><img src="/brand/favicon/favicon-16.svg" width="16" height="16" alt="" /><span>favicon</span></div>
+          </div>
+          <T k="usage.minTitle" as="h3" class="br-h3" />
+          <T k="usage.minText" as="p" />
+        </article>
+      </div>
+
+      <div class="br-dodont">
+        <div class="br-do">
+          <h3 class="br-h3"><Icon name="check-circle" /><T k="usage.doTitle" /></h3>
+          <ul>
+            {['do1', 'do2', 'do3', 'do4', 'do5', 'do6'].map(d => <li><Icon name="check" /><T k={`usage.${d}`} /></li>)}
+          </ul>
+        </div>
+        <div class="br-dont">
+          <h3 class="br-h3"><Icon name="x-circle" /><T k="usage.dontTitle" /></h3>
+          <ul class="br-donts">
+            {DONTS.map(d => (
+              <li>
+                <div class={`br-dont-demo br-dont-demo--${d.cls}`}>
+                  <svg viewBox="-100 -1100 1375 1200" aria-hidden="true">
+                    {d.cls === 'gradient' && <defs><linearGradient id="br-grad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff7a00" /><stop offset="1" stop-color="#7a00ff" /></linearGradient></defs>}
+                    {d.cls === 'rearrange'
+                      ? <g><path class="br-acc" d={geo.pieces.back} transform="translate(-700 420)" /><path class="br-acc" d={geo.pieces.bowl} /><path class="br-acc" d={geo.pieces.spine} /><path class="br-acc" d={geo.pieces.bar} /></g>
+                      : <path class="br-acc" d={ISO} />}
+                  </svg>
+                  <span class="br-dont-x"><Icon name="x" /></span>
+                </div>
+                <T k={`usage.${d.k}`} as="span" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <T k="usage.contextsTitle" as="h3" class="br-h3 br-h3--space" />
+      <ul class="br-contexts">
+        {[['cxSocial', 'users'], ['cxEvents', 'monitor'], ['cxPrint', 'printer'], ['cxPress', 'file-text']].map(([k, icon]) => (
+          <li class="br-card"><span class="br-card-icon"><Icon name={icon} /></span><T k={`usage.${k}`} as="h4" class="br-h4" /><T k={`usage.${k}Text`} as="p" /></li>
+        ))}
+      </ul>
+      <T k="usage.ask" as="p" class="br-ask" />
+    </section>
+
+    <!-- Downloads -->
+    <section class="br-section" id="downloads">
+      <T k="downloads.title" as="h2" class="br-h2" />
+      <T k="downloads.intro" as="p" class="br-intro" />
+
+      <div class="br-kit">
+        <svg viewBox={ISO_BOX} aria-hidden="true"><path class="br-acc" d={ISO} /></svg>
+        <div>
+          <T k="downloads.kitTitle" as="h3" class="br-h3" />
+          <T k="downloads.kitText" as="p" />
+          <div class="br-cta">
+            <a class="br-btn br-btn--solid" href="/brand/juanma-cc-marca.zip" download><Icon name="download" /><T k="downloads.kitButton" /> <small>{kitSize} MB</small></a>
+            <a class="br-btn" href="/brand/juanma-cc-marca.svg" download><Icon name="file" /><T k="downloads.master" /> <small>{kb('juanma-cc-marca.svg')} KB</small></a>
+          </div>
+        </div>
+      </div>
+
+      <T k="downloads.logos" as="h3" class="br-h3 br-h3--space" />
+      {LOGO_GROUPS.map(g => (
+        <div class="br-dl-group">
+          <T k={g.k} as="h4" class="br-h4" />
+          <ul class="br-dl">
+            {SCHEMES.map(s => (
+              <li>
+                <div class="br-dl-preview" style={`background:${s.bg}`}>
+                  <img src={`/brand/logos/${g.base}-${s.s}.svg`} alt="" loading="lazy" decoding="async" />
+                </div>
+                <T k={s.k} as="span" class="br-dl-name" />
+                <span class="br-dl-links">
+                  <a href={`/brand/logos/${g.base}-${s.s}.svg`} download>SVG</a>
+                  <a href={`/brand/logos/${g.base}-${s.s}.png`} download>PNG</a>
+                </span>
+              </li>
+            ))}
+            {g.base === 'isotipo' && (
+              <li>
+                <div class="br-dl-preview" style={`background:${C.paper}`}><img src="/brand/logos/isotipo-tinta.svg" alt="" loading="lazy" decoding="async" /></div>
+                <T k="downloads.ink" as="span" class="br-dl-name" />
+                <span class="br-dl-links"><a href="/brand/logos/isotipo-tinta.svg" download>SVG</a><a href="/brand/logos/isotipo-tinta.png" download>PNG</a></span>
+              </li>
+            )}
+          </ul>
+        </div>
+      ))}
+
+      <T k="downloads.social" as="h3" class="br-h3 br-h3--space" />
+      <ul class="br-dl br-dl--social">
+        {SOCIAL.map(s => (
+          <li>
+            <div class="br-dl-preview" style={`background:${s.bg}`}><img src={`/brand/social/${s.f}.png`} alt="" loading="lazy" decoding="async" /></div>
+            <span class="br-dl-name">{s.label}</span>
+            <span class="br-dl-links"><a href={`/brand/social/${s.f}.svg`} download>SVG</a><a href={`/brand/social/${s.f}.png`} download>PNG</a></span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="br-dl-row">
+        <div>
+          <T k="downloads.favicon" as="h3" class="br-h3" />
+          <ul class="br-fav">
+            {[16, 32, 64].map(px => (
+              <li>
+                <img src={`/brand/favicon/favicon-${px}.svg`} width={px} height={px} alt="" />
+                <img src={`/brand/favicon/favicon-${px}-teal.svg`} width={px} height={px} alt="" />
+                <span class="br-dl-links"><a href={`/brand/favicon/favicon-${px}.svg`} download>{px} SVG</a><a href={`/brand/favicon/favicon-${px}-teal.png`} download>{px} PNG</a></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <T k="downloads.font" as="h3" class="br-h3" />
+          <T k="downloads.fontText" as="p" />
+          <a class="br-btn" href="https://fonts.google.com/specimen/Plus+Jakarta+Sans" target="_blank" rel="noopener"><Icon name="external-link" />Google Fonts</a>
+        </div>
+      </div>
+      <T k="downloads.note" as="p" class="br-caption br-note" />
+    </section>
+  </div>
+</MainLayout>
+
+<style is:global>
+  @import '../styles/sections/brand.css';
+</style>
+
+<script>
+  import { initBrandPage } from '../scripts/brand/page'
+  initBrandPage()
+</script>

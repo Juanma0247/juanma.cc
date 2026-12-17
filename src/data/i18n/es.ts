@@ -1085,6 +1085,7 @@ export const es: I18n = {
     quickProjects: 'Proyectos',
     quickGames: 'Juegos',
     quickCodes: 'Códigos',
+    quickBrand: 'Marca',
     skillsTitle: 'Áreas y habilidades',
     skillsIntro: 'Soy científico de la computación y desarrollador full stack. Más que un muro de logos y porcentajes, estas son las ramas en las que realmente me desempeño y las herramientas que uso en cada una.',
     area1Title: 'Ciencia de la computación',

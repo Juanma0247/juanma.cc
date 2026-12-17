@@ -15,6 +15,7 @@ const SECTIONS: Destination[] = [
   { label: 'Scripts',  value: '/scripts',  group: 'Sections' },
   { label: 'Contact',  value: '/contact',  group: 'Sections' },
   { label: 'Accessibility', value: '/accessibility', group: 'Sections' },
+  { label: 'Brand',    value: '/brand',    group: 'Sections' },
 ]
 
 // Interactive projects — derived from projects.json so new ones appear automatically.
