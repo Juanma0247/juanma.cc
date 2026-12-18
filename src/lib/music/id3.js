@@ -1,4 +1,4 @@
-// Minimal ID3v2.2/2.3/2.4 reader: title, artist, album, year and the front cover.
+// Minimal ID3v2.2/2.3/2.4 reader: title, artists, album, year and the front cover.
 const syncsafe = (b, o) => (b[o] << 21) | (b[o + 1] << 14) | (b[o + 2] << 7) | b[o + 3]
 const u32 = (b, o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3]
 const u24 = (b, o) => (b[o] << 16) + (b[o + 1] << 8) + b[o + 2]
@@ -21,10 +21,11 @@ function decode(bytes, enc) {
   try { return new TextDecoder(label).decode(bytes) } catch { return '' }
 }
 
-function textFrame(data) {
-  const enc = data[0]
-  return decode(data.subarray(1), enc).split('\u0000').map(s => s.trim()).filter(Boolean).join(', ')
+function textValues(data) {
+  return decode(data.subarray(1), data[0]).split('\u0000').map(s => s.trim()).filter(Boolean)
 }
+
+function textFrame(data) { return textValues(data).join(', ') }
 
 function termLength(enc) { return enc === 1 || enc === 2 ? 2 : 1 }
 
@@ -59,7 +60,7 @@ function pictureFrame(data, v22) {
 
 export function readTags(buffer) {
   const b = new Uint8Array(buffer)
-  const tags = { title: '', artist: '', album: '', year: '', picture: null }
+  const tags = { title: '', artist: '', artists: [], albumArtists: [], album: '', year: '', picture: null }
   if (b.length < 10 || b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return tags
   const major = b[3]
   const flags = b[5]
@@ -84,13 +85,16 @@ export function readTags(buffer) {
     if (major === 4 && fflags & 0x01) data = data.subarray(4)
     switch (id) {
       case 'TIT2': case 'TT2': tags.title = textFrame(data); break
-      case 'TPE1': case 'TP1': tags.artist = textFrame(data); break
-      case 'TPE2': case 'TP2': if (!tags.artist) tags.artist = textFrame(data); break
+      case 'TPE1': case 'TP1': tags.artists = textValues(data); break
+      case 'TPE2': case 'TP2': tags.albumArtists = textValues(data); break
       case 'TALB': case 'TAL': tags.album = textFrame(data); break
       case 'TDRC': case 'TYER': case 'TYE': tags.year = textFrame(data).slice(0, 4); break
       case 'APIC': case 'PIC': pictures.push(pictureFrame(data, v22)); break
     }
   }
+  // Contributing artists first; the album artist only when there are none.
+  if (!tags.artists.length) tags.artists = tags.albumArtists
+  tags.artist = tags.artists.join('; ')
   const pic = pictures.find(x => x.type === 3) || pictures[0]
   if (pic && pic.data.length > 200) tags.picture = { mime: pic.mime, data: pic.data }
   return tags

@@ -7,7 +7,7 @@ import { icon, GOOGLE } from './icons.js'
 import { Library, collator } from './library.js'
 import { Player } from './player.js'
 import { buildIndex, search, searchArtists } from './search.js'
-import { normalizeTitle, isValidTitle, cleanTagTitle, splitArtists } from './names.js'
+import { normalizeTitle, isValidTitle, splitArtists, splitTagArtists, artistKey } from './names.js'
 import { readFileTags, audioDuration } from './id3.js'
 
 const LS = { user: 'jm-notes-user', ui: 'jm-music-ui' }
@@ -750,7 +750,17 @@ export function mountMusic(root, opts) {
   // ---------- upload ----------
   let upload = null
 
-  function artistList(v) { return splitArtists(v).map(a => a.replace(/\s+/g, ' ').trim()).filter(Boolean) }
+  // Splits the field and reuses the spelling the library already has for each artist.
+  function artistList(v) {
+    const known = new Map(library.artists.map(a => [artistKey(a.name), a.name]))
+    const seen = new Set()
+    return (Array.isArray(v) ? v : splitArtists(v)).map(a => known.get(artistKey(a)) || a).filter(a => {
+      const k = artistKey(a)
+      if (!k || seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+  }
 
   async function describeFile(file) {
     const item = { file, title: '', artist: '', album: '', year: '', duration: 0, cover: null, coverUrl: '', fromFile: {}, status: 'ready', progress: 0, error: '' }
@@ -760,10 +770,10 @@ export function mountMusic(root, opts) {
     let tags = {}
     try { tags = await readFileTags(file) } catch {}
     item.fromFile = { title: tags.title || '', artist: tags.artist || '', album: tags.album || '', year: tags.year || '' }
-    const rawTitle = cleanTagTitle(tags.title, tags.artist) || file.name
-    item.title = normalizeTitle(rawTitle)
-    item.titleFixed = item.title !== rawTitle.replace(/\.[a-z0-9]+$/i, '')
-    item.artist = tags.artist ? artistList(tags.artist).join(', ') : ''
+    const base = file.name.replace(/\.[a-z0-9]+$/i, '')
+    item.title = normalizeTitle(base)
+    item.titleFixed = item.title !== base
+    item.artist = artistList(splitTagArtists(tags.artists)).join('; ')
     item.album = tags.album || ''
     item.year = tags.year || ''
     if (tags.picture) {
@@ -884,7 +894,7 @@ export function mountMusic(root, opts) {
     upload = {
       edit: true,
       running: false,
-      items: [{ editId: track.id, file: null, title: track.title, artist: track.artists.join(', '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
+      items: [{ editId: track.id, file: null, title: track.title, artist: track.artists.join('; '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
     }
     renderUpload()
     els.dialog.addEventListener('close', () => { upload = null }, { once: true })

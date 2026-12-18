@@ -96,9 +96,41 @@ export function cleanTagTitle(title, artist = '') {
   return s.trim()
 }
 
-export function splitArtists(artist) {
-  return (artist || '')
-    .split(/\s*(?:,|;|\sfeat\.?\s|\sft\.?\s|\sfeaturing\s)\s*/i)
-    .map(a => a.trim())
+// Several artists are typed with ";" in the upload form.
+export function splitArtists(value) {
+  return String(value || '')
+    .split(/\s*;\s*|\s+(?:feat\.?|ft\.?|featuring)\s+/i)
+    .map(a => a.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
+}
+
+// ID3v2.4 keeps each artist apart; Windows writes ID3v2.3 as one value joined by "/".
+// A slash stays inside names like AC/DC (short parts on both sides) or Axwell /\ Ingrosso.
+export function splitTagArtists(values) {
+  const list = (values || []).filter(Boolean)
+  if (list.length !== 1) return list.flatMap(splitArtists)
+  return splitArtists(list[0]).flatMap(splitSlash).map(a => a.trim()).filter(Boolean)
+}
+
+function splitSlash(value) {
+  const parts = value.split('/')
+  const out = [parts[0]]
+  for (let i = 1; i < parts.length; i++) {
+    const left = out[out.length - 1]
+    const right = parts[i]
+    const leftWord = left.trim().split(/\s+/).pop() || ''
+    const rightWord = right.trim().split(/\s+/)[0] || ''
+    const keep = right.startsWith('\\') || (!/\s$/.test(left) && !/^\s/.test(right) && leftWord.length <= 2 && rightWord.length <= 2)
+    if (keep) out[out.length - 1] = left + '/' + right
+    else out.push(right)
+  }
+  return out
+}
+
+// Spelling-insensitive key used to unify the same artist written in different ways.
+export function artistKey(name) {
+  return stripAccents(name).toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/\d+/g, m => numberToWords(parseInt(m, 10), 'en'))
+    .replace(/[^a-z0-9]+/g, '')
 }
