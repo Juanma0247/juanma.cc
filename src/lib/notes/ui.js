@@ -131,6 +131,7 @@ export function mountNotes(root, opts) {
       <aside class="nt-side">
         <div class="nt-side__head">
           <div class="nt-side__row">
+            ${onHome ? `<button class="nt-icon nt-side__apps" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
             <h2 class="nt-side__title nt-status-text" data-t="title"></h2>
             <button class="nt-icon" data-act="new-note" data-t-title="newNote">${icon('noteAdd')}</button>
             <button class="nt-icon" data-act="new-group" data-t-title="newGroup">${icon('folderAdd')}</button>
@@ -143,7 +144,6 @@ export function mountNotes(root, opts) {
           <img class="nt-avatar" data-avatar alt="" referrerpolicy="no-referrer">
           <span class="nt-user" data-user></span>
           ${settingsHref ? `<a class="nt-icon" href="${settingsHref}" data-t-title="webSettings">${icon('sliders')}</a>` : ''}
-          ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('home')}</button>` : ''}
           <button class="nt-icon" data-act="signout" data-t-title="signOut">${icon('logout')}</button>
         </div>
       </aside>

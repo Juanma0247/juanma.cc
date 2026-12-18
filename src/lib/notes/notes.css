@@ -114,6 +114,7 @@
 }
 .nt-side__head { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; }
 .nt-side__row { display: flex; align-items: center; gap: 0.1rem; }
+.nt-side__apps { margin-left: -0.4rem; margin-right: 0.2rem; }
 .nt-side__title { flex: 1; margin: 0; font-size: 1.35rem; font-weight: 700; }
 .nt-search {
   display: flex;
