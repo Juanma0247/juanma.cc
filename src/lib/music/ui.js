@@ -1,0 +1,1383 @@
+import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
+import { getDatabase, ref, onValue } from 'firebase/database'
+import { getStorage } from 'firebase/storage'
+import { FIREBASE_CONFIG, isAllowed, LIMITS } from './config.js'
+import { t } from './i18n.js'
+import { icon, GOOGLE } from './icons.js'
+import { Library, collator } from './library.js'
+import { Player } from './player.js'
+import { buildIndex, search, searchArtists } from './search.js'
+import { normalizeTitle, isValidTitle, cleanTagTitle, splitArtists } from './names.js'
+import { readFileTags, audioDuration } from './id3.js'
+
+const LS = { user: 'jm-notes-user', ui: 'jm-music-ui' }
+const SORTS = ['title', 'title-desc', 'artist', 'recent', 'plays']
+const SORT_LABEL = { title: 'sortTitle', 'title-desc': 'sortTitleDesc', artist: 'sortArtist', recent: 'sortRecent', plays: 'sortPlays' }
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const fmtTime = sec => {
+  sec = Math.max(0, Math.floor(sec || 0))
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = String(sec % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+const fmtSize = b => b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`
+const count = (n, one, many) => n === 1 ? t(one) : t(many, { n })
+
+function readJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback } catch { return fallback }
+}
+
+export function mountMusic(root, opts) {
+  const {
+    firebaseApp,
+    signIn,
+    signOut,
+    onHome = null,
+    notesHref = '',
+    offline = null,
+    mediaSession,
+  } = opts
+
+  const auth = getAuth(firebaseApp)
+  const db = getDatabase(firebaseApp, FIREBASE_CONFIG.databaseURL)
+  const storage = getStorage(firebaseApp)
+  const wide = window.matchMedia('(min-width: 60rem)')
+
+  let resolveAuth
+  const newGate = () => new Promise(r => { resolveAuth = r })
+  const saved = readJSON(LS.ui, {})
+  const state = {
+    gate: newGate(),
+    authed: false,
+    online: false,
+    tab: ['songs', 'artists', 'playlists', 'queue'].includes(saved.tab) ? saved.tab : 'songs',
+    sort: SORTS.includes(saved.sort) ? saved.sort : 'title',
+    artist: saved.artist || null,
+    playlist: saved.playlist || null,
+    query: '',
+    selecting: false,
+    selected: new Set(),
+    index: null,
+    indexVersion: -1,
+    fullOpen: false,
+  }
+
+  const library = new Library(db, storage)
+  const player = new Player({
+    library,
+    resolveSrc: track => offline ? offline.src(track) : track.url,
+    ...(mediaSession !== undefined ? { mediaSession } : {}),
+  })
+  const coverSrc = track => (offline ? offline.coverSrc(track) : track.cover) || ''
+
+  root.classList.add('mu', 'nt', 'no-katex')
+  root.innerHTML = `
+    <div class="mu-gate" hidden>
+      <div class="nt-gate__card">
+        <span class="nt-gate__icon">${icon('music')}</span>
+        <h2 data-t="gateTitle"></h2>
+        <p data-t="gateDesc"></p>
+        <p class="nt-gate__error" data-gate-error hidden data-t="unauthorized"></p>
+        <p class="nt-gate__loading" data-gate-loading data-t="loading"></p>
+        <button class="nt-btn nt-btn--light" data-act="signin" hidden>${GOOGLE}<span data-t="signIn"></span></button>
+        <button class="nt-btn" data-act="signout" data-gate-signout hidden><span data-t="signOut"></span></button>
+      </div>
+    </div>
+    <div class="mu-shell" hidden>
+      <header class="mu-head">
+        <div class="mu-head__row">
+          ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
+          <h1 class="mu-title nt-status-text" data-t="title"></h1>
+          <span class="mu-grow"></span>
+          ${notesHref ? `<a class="nt-icon" href="${notesHref}" data-t-title="notes">${icon('note')}</a>` : ''}
+          <button class="nt-icon" data-act="upload" data-t-title="upload">${icon('upload')}</button>
+          <button class="nt-icon" data-act="menu-main" data-t-title="more">${icon('more')}</button>
+        </div>
+        <label class="mu-search">
+          ${icon('search')}
+          <input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search data-t-placeholder="search" />
+          <button class="nt-icon mu-search__clear" data-act="clear-search" data-t-title="clearSearch" hidden>${icon('x')}</button>
+        </label>
+        <nav class="mu-tabs" role="tablist">
+          <button role="tab" data-tab="songs" data-t="songs"></button>
+          <button role="tab" data-tab="artists" data-t="artists"></button>
+          <button role="tab" data-tab="playlists" data-t="playlists"></button>
+          <button role="tab" data-tab="queue" data-t="queue"></button>
+        </nav>
+      </header>
+      <main class="mu-main" data-scroll></main>
+      <div class="mu-selbar" hidden>
+        <button class="nt-icon" data-act="sel-cancel" data-t-title="cancel">${icon('x')}</button>
+        <span class="mu-selbar__count" data-sel-count></span>
+        <button class="nt-icon" data-act="sel-all" data-t-title="selectAll">${icon('checkCircle')}</button>
+        <button class="nt-icon" data-act="sel-queue" data-t-title="addToQueue">${icon('queue')}</button>
+        <button class="nt-icon" data-act="sel-save" data-t-title="saveAsPlaylist">${icon('addList')}</button>
+        <button class="nt-icon" data-act="sel-delete" data-t-title="delete">${icon('trash')}</button>
+        <button class="nt-btn nt-btn--primary mu-selbar__play" data-act="sel-play" data-t-title="playSelection">${icon('play')}<span data-t="playSelection"></span></button>
+      </div>
+      <div class="mu-mini" data-mini hidden>
+        <div class="mu-mini__bar"><span data-mini-progress></span></div>
+        <button class="mu-mini__open" data-act="open-full" data-t-aria-label="open">
+          <span class="mu-cover mu-cover--sm" data-mini-cover></span>
+          <span class="mu-mini__text"><b data-mini-title></b><small data-mini-artist></small></span>
+        </button>
+        <div class="mu-mini__wide">
+          <span class="mu-time" data-mini-pos>0:00</span>
+          <input type="range" class="mu-range" min="0" max="1000" value="0" data-mini-seek data-t-aria-label="play" />
+          <span class="mu-time" data-mini-dur>0:00</span>
+        </div>
+        <button class="nt-icon mu-only-wide" data-act="shuffle" data-t-title="shuffle">${icon('shuffle')}</button>
+        <button class="nt-icon mu-only-wide" data-act="prev" data-t-title="prev">${icon('prev')}</button>
+        <button class="nt-icon mu-mini__play" data-act="toggle" data-t-title="play">${icon('play')}</button>
+        <button class="nt-icon" data-act="next" data-t-title="next">${icon('next')}</button>
+        <button class="nt-icon mu-only-wide" data-act="repeat" data-t-title="repeat">${icon('repeat')}</button>
+        <label class="mu-volume mu-only-wide">${icon('volume')}<input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></label>
+      </div>
+    </div>
+    <section class="mu-full" data-full hidden aria-modal="true" role="dialog">
+      <div class="mu-full__bg" data-full-bg></div>
+      <div class="mu-full__inner">
+        <header class="mu-full__head">
+          <button class="nt-icon" data-act="close-full" data-t-title="collapse">${icon('chevronDown')}</button>
+          <span class="mu-full__from" data-full-from></span>
+          <button class="nt-icon" data-act="menu-current" data-t-title="more">${icon('more')}</button>
+        </header>
+        <div class="mu-full__art" data-full-art><span class="mu-cover mu-cover--xl" data-full-cover></span></div>
+        <div class="mu-full__meta">
+          <h2 data-full-title></h2>
+          <button class="mu-full__artist" data-act="full-artist" data-full-artist></button>
+        </div>
+        <div class="mu-full__seek">
+          <input type="range" class="mu-range" min="0" max="1000" value="0" data-full-seek data-t-aria-label="play" />
+          <div class="mu-full__times"><span data-full-pos>0:00</span><span data-full-dur>0:00</span></div>
+        </div>
+        <div class="mu-full__controls">
+          <button class="nt-icon" data-act="shuffle" data-t-title="shuffle">${icon('shuffle')}</button>
+          <button class="nt-icon mu-big" data-act="prev" data-t-title="prev">${icon('prev')}</button>
+          <button class="mu-play" data-act="toggle" data-t-title="play">${icon('play')}</button>
+          <button class="nt-icon mu-big" data-act="next" data-t-title="next">${icon('next')}</button>
+          <button class="nt-icon" data-act="repeat" data-t-title="repeat">${icon('repeat')}</button>
+        </div>
+        <div class="mu-full__extra">
+          <button class="nt-icon" data-act="sleep" data-t-title="sleep">${icon('moon')}</button>
+          <span class="mu-full__sleep" data-full-sleep></span>
+          <button class="nt-icon" data-act="current-playlist" data-t-title="addToPlaylist">${icon('addList')}</button>
+          <button class="nt-icon" data-act="full-queue" data-t-title="queue">${icon('queue')}</button>
+        </div>
+      </div>
+    </section>
+    <div class="mu-scrim" data-scrim hidden></div>
+    <div class="mu-menu" data-menu hidden role="menu"></div>
+    <dialog class="mu-dialog" data-dialog></dialog>
+    <div class="mu-toast" data-toast hidden></div>
+    <input type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden data-file-audio />
+    <input type="file" accept="image/*" hidden data-file-cover />
+    <span class="nt-sr" aria-live="polite" data-live></span>
+  `
+
+  const $ = sel => root.querySelector(sel)
+  const els = {
+    gate: $('.mu-gate'),
+    shell: $('.mu-shell'),
+    main: $('.mu-main'),
+    search: $('[data-search]'),
+    clear: $('.mu-search__clear'),
+    selbar: $('.mu-selbar'),
+    mini: $('[data-mini]'),
+    full: $('[data-full]'),
+    menu: $('[data-menu]'),
+    scrim: $('[data-scrim]'),
+    dialog: $('[data-dialog]'),
+    toast: $('[data-toast]'),
+    fileAudio: $('[data-file-audio]'),
+    fileCover: $('[data-file-cover]'),
+  }
+
+  function applyLabels(scope = root) {
+    scope.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t) })
+    scope.querySelectorAll('[data-t-title]').forEach(el => { el.title = t(el.dataset.tTitle); el.setAttribute('aria-label', t(el.dataset.tTitle)) })
+    scope.querySelectorAll('[data-t-placeholder]').forEach(el => { el.placeholder = t(el.dataset.tPlaceholder) })
+    scope.querySelectorAll('[data-t-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.tAriaLabel)) })
+  }
+
+  function saveUI() {
+    try { localStorage.setItem(LS.ui, JSON.stringify({ tab: state.tab, sort: state.sort, artist: state.artist, playlist: state.playlist })) } catch {}
+  }
+
+  let toastTimer = 0
+  function toast(msg) {
+    els.toast.textContent = msg
+    els.toast.hidden = false
+    $('[data-live]').textContent = msg
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => { els.toast.hidden = true }, 2600)
+  }
+
+  // ---------- covers and rows ----------
+  function cover(track, size = 'sm') {
+    const src = track && coverSrc(track)
+    const bg = track?.color ? ` style="--c:${esc(track.color)}"` : ''
+    const letter = esc((track?.title || '♪')[0])
+    return `<span class="mu-cover mu-cover--${size}"${bg}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<i>${letter}</i></span>`
+  }
+
+  function row(track, i, { removable = false, grip = false, current = false } = {}) {
+    const sel = state.selecting
+    const on = state.selected.has(track.id)
+    const local = offline?.isLocal(track.id)
+    return `
+      <div class="mu-row${current ? ' is-current' : ''}${on ? ' is-selected' : ''}" data-row data-id="${track.id}" data-i="${i}">
+        ${grip ? `<span class="mu-grip" data-grip>${icon('grip')}</span>` : ''}
+        ${sel ? `<span class="mu-check">${icon(on ? 'checkCircle' : 'circle')}</span>` : ''}
+        ${cover(track)}
+        <span class="mu-row__text">
+          <b>${esc(track.title)}</b>
+          <small>${local ? icon('device', 'mu-local') : ''}${esc(track.artist || '')}${track.album ? ` · ${esc(track.album)}` : ''}</small>
+        </span>
+        <span class="mu-time">${fmtTime(track.duration)}</span>
+        ${removable ? `<button class="nt-icon" data-act="row-remove" data-t-title="remove">${icon('x')}</button>` : ''}
+        ${sel ? '' : `<button class="nt-icon mu-row__more" data-act="row-menu" data-t-title="more">${icon('more')}</button>`}
+      </div>`
+  }
+
+  function rows(list, opt = {}) {
+    const cur = player.current?.id
+    return list.map((tr, i) => row(tr, i, { ...opt, current: tr.id === cur })).join('')
+  }
+
+  // ---------- views ----------
+  let visibleIds = []
+  let visibleLabel = ''
+
+  function headerActions(label, ids) {
+    return `
+      <div class="mu-actions">
+        <button class="nt-btn nt-btn--primary" data-act="play-visible">${icon('play')}<span>${t('playAll')}</span></button>
+        <button class="nt-btn" data-act="shuffle-visible">${icon('shuffle')}<span>${t('shuffleAll')}</span></button>
+      </div>`
+  }
+
+  function offlineLine() {
+    if (!offline) return ''
+    const s = offline.status()
+    const parts = [t('offlineCount', { n: s.local, total: library.tracks.length })]
+    if (s.active) parts.push(t('downloading', { i: s.active.i, n: s.active.n }))
+    else if (s.waiting) parts.push(t('downloadPaused'))
+    return `<p class="mu-sub mu-offline">${icon('device')}<span>${parts.join(' · ')}</span></p>`
+  }
+
+  function renderSongs() {
+    const list = library.sorted(state.sort)
+    visibleIds = list.map(x => x.id)
+    visibleLabel = t('allSongs')
+    if (!list.length) return `<p class="mu-empty">${library.loaded ? t('empty') : t('loading')}</p>`
+    let body
+    if (state.sort === 'artist') {
+      body = ''
+      let last = null
+      list.forEach((tr, i) => {
+        const a = tr.artists[0] || ''
+        if (a !== last) { body += `<h3 class="mu-group">${esc(a || '?')}</h3>`; last = a }
+        body += row(tr, i, { current: tr.id === player.current?.id })
+      })
+    } else body = rows(list)
+    return `
+      <div class="mu-bar">
+        ${headerActions()}
+        <button class="nt-btn nt-btn--ghost mu-sort" data-act="menu-sort">${icon('sort')}<span>${t(SORT_LABEL[state.sort])}</span></button>
+      </div>
+      <p class="mu-sub">${count(list.length, 'songCount', 'songsCount')} · ${fmtTime(list.reduce((s, x) => s + (x.duration || 0), 0))}</p>
+      ${offlineLine()}
+      <div class="mu-list">${body}</div>`
+  }
+
+  function renderArtists() {
+    if (state.artist) return renderArtist(state.artist)
+    visibleIds = []
+    const list = library.artists
+    if (!list.length) return `<p class="mu-empty">${t('empty')}</p>`
+    return `
+      <p class="mu-sub">${count(list.length, 'artistCount', 'artistsCount')}</p>
+      <div class="mu-list">${list.map(a => `
+        <button class="mu-row mu-row--artist" data-artist="${esc(a.name)}">
+          ${cover(a.tracks.find(x => coverSrc(x)) || a.tracks[0])}
+          <span class="mu-row__text"><b>${esc(a.name)}</b><small>${count(a.tracks.length, 'songCount', 'songsCount')}</small></span>
+          ${icon('chevronRight')}
+        </button>`).join('')}
+      </div>`
+  }
+
+  function renderArtist(name) {
+    const a = library.artists.find(x => x.name === name)
+    if (!a) { state.artist = null; return renderArtists() }
+    visibleIds = a.tracks.map(x => x.id)
+    visibleLabel = a.name
+    const covers = [...new Set(a.tracks.map(coverSrc).filter(Boolean))].slice(0, 4)
+    return `
+      <div class="mu-hero">
+        <button class="nt-icon" data-act="back" data-t-title="back">${icon('chevronLeft')}</button>
+        <span class="mu-mosaic mu-mosaic--${Math.max(1, covers.length)}">${covers.length ? covers.map(c => `<img src="${esc(c)}" alt="" loading="lazy">`).join('') : cover(a.tracks[0], 'md')}</span>
+        <div class="mu-hero__text"><h2>${esc(a.name)}</h2><p class="mu-sub">${count(a.tracks.length, 'songCount', 'songsCount')}</p></div>
+      </div>
+      ${headerActions()}
+      <div class="mu-list">${rows(a.tracks)}</div>`
+  }
+
+  function renderPlaylists() {
+    if (state.playlist) return renderPlaylist(state.playlist)
+    visibleIds = []
+    const list = library.playlists
+    return `
+      <div class="mu-bar"><button class="nt-btn" data-act="new-playlist">${icon('plus')}<span>${t('newPlaylist')}</span></button></div>
+      ${list.length ? `<div class="mu-list">${list.map(p => {
+        const tracks = p.tracks.map(id => library.get(id)).filter(Boolean)
+        return `
+          <button class="mu-row mu-row--artist" data-playlist="${p.id}">
+            ${cover(tracks.find(x => coverSrc(x)) || tracks[0])}
+            <span class="mu-row__text"><b>${esc(p.name)}</b><small>${count(tracks.length, 'songCount', 'songsCount')}</small></span>
+            ${icon('chevronRight')}
+          </button>`
+      }).join('')}</div>` : `<p class="mu-empty">${t('noPlaylists')}</p>`}`
+  }
+
+  function renderPlaylist(id) {
+    const p = library.playlists.find(x => x.id === id)
+    if (!p) { state.playlist = null; return renderPlaylists() }
+    const tracks = p.tracks.map(x => library.get(x)).filter(Boolean)
+    visibleIds = tracks.map(x => x.id)
+    visibleLabel = p.name
+    const covers = [...new Set(tracks.map(coverSrc).filter(Boolean))].slice(0, 4)
+    return `
+      <div class="mu-hero">
+        <button class="nt-icon" data-act="back" data-t-title="back">${icon('chevronLeft')}</button>
+        <span class="mu-mosaic mu-mosaic--${Math.max(1, covers.length)}">${covers.length ? covers.map(c => `<img src="${esc(c)}" alt="" loading="lazy">`).join('') : `<span class="mu-cover mu-cover--md"><i>${icon('playlist')}</i></span>`}</span>
+        <div class="mu-hero__text"><h2>${esc(p.name)}</h2><p class="mu-sub">${count(tracks.length, 'songCount', 'songsCount')} · ${fmtTime(tracks.reduce((s, x) => s + (x.duration || 0), 0))}</p></div>
+        <button class="nt-icon" data-act="menu-playlist" data-t-title="more">${icon('more')}</button>
+      </div>
+      ${tracks.length ? headerActions() : ''}
+      ${tracks.length ? `<div class="mu-list" data-reorder="playlist">${rows(tracks, { grip: true, removable: true })}</div>` : `<p class="mu-empty">${t('emptyPlaylist')}</p>`}`
+  }
+
+  function renderQueue() {
+    const cur = player.current
+    visibleIds = []
+    if (!cur) return `<p class="mu-empty">${t('emptyQueue')}</p>`
+    const upcoming = player.queue.slice(player.index + 1).map(id => library.get(id)).filter(Boolean)
+    const base = player.index + 1
+    return `
+      <h3 class="mu-group">${t('nowPlaying')}${player.label ? ` · <span class="mu-muted">${esc(t('playingFrom', { name: player.label }))}</span>` : ''}</h3>
+      <div class="mu-list">${row(cur, player.index, { current: true })}</div>
+      <div class="mu-bar mu-bar--queue">
+        <h3 class="mu-group">${t('upNext')} <span class="mu-muted">${upcoming.length ? count(upcoming.length, 'songCount', 'songsCount') : ''}</span></h3>
+        ${upcoming.length ? `<button class="nt-btn nt-btn--ghost" data-act="save-queue">${icon('addList')}<span>${t('saveQueue')}</span></button>
+        <button class="nt-btn nt-btn--ghost" data-act="clear-queue">${icon('trash')}<span>${t('clearQueue')}</span></button>` : ''}
+      </div>
+      <div class="mu-list" data-reorder="queue">${upcoming.map((tr, k) => row(tr, base + k, { grip: true, removable: true })).join('')}</div>`
+  }
+
+  function renderSearch() {
+    if (state.indexVersion !== library.version) {
+      state.index = buildIndex(library.tracks)
+      state.indexVersion = library.version
+    }
+    const results = search(state.index, state.query)
+    const artists = searchArtists(library.artists, state.query)
+    visibleIds = results.map(r => r.track.id)
+    visibleLabel = t('searchResults')
+    if (!results.length && !artists.length) return `<p class="mu-empty">${t('noResults')}</p>`
+    return `
+      ${artists.length ? `<h3 class="mu-group">${t('searchArtists')}</h3>
+        <div class="mu-chips">${artists.map(({ artist: a }) => `<button class="mu-chip" data-artist="${esc(a.name)}">${cover(a.tracks.find(x => coverSrc(x)) || a.tracks[0], 'xs')}<span>${esc(a.name)}</span></button>`).join('')}</div>` : ''}
+      ${results.length ? `<div class="mu-bar"><h3 class="mu-group">${t('searchSongs')} <span class="mu-muted">${results.length}</span></h3>${headerActions()}</div>
+        <div class="mu-list">${rows(results.map(r => r.track))}</div>` : ''}`
+  }
+
+  function render() {
+    root.querySelectorAll('[data-tab]').forEach(b => {
+      const on = !state.query && b.dataset.tab === state.tab
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-selected', on ? 'true' : 'false')
+    })
+    const keep = els.main.scrollTop
+    let html
+    if (state.query) html = renderSearch()
+    else if (state.tab === 'artists') html = renderArtists()
+    else if (state.tab === 'playlists') html = renderPlaylists()
+    else if (state.tab === 'queue') html = renderQueue()
+    else html = renderSongs()
+    els.main.innerHTML = html
+    applyLabels(els.main)
+    els.main.scrollTop = keep
+    renderSelbar()
+  }
+
+  let renderQueued = 0
+  function scheduleRender() {
+    if (renderQueued) return
+    renderQueued = requestAnimationFrame(() => { renderQueued = 0; render() })
+  }
+
+  function navigate(changes) {
+    Object.assign(state, changes)
+    saveUI()
+    render()
+    els.main.scrollTop = 0
+  }
+
+  // ---------- player chrome ----------
+  function renderPlayer() {
+    const tr = player.current
+    els.mini.hidden = !tr
+    root.classList.toggle('mu--has-mini', !!tr)
+    const playing = player.playing
+    root.querySelectorAll('[data-act="toggle"]').forEach(b => {
+      b.innerHTML = icon(playing ? 'pause' : 'play')
+      b.title = t(playing ? 'pause' : 'play')
+      b.setAttribute('aria-label', b.title)
+    })
+    root.querySelectorAll('[data-act="shuffle"]').forEach(b => b.classList.toggle('is-on', player.shuffle))
+    root.querySelectorAll('[data-act="repeat"]').forEach(b => {
+      b.classList.toggle('is-on', player.repeat !== 'off')
+      b.innerHTML = icon(player.repeat === 'one' ? 'repeatOne' : 'repeat')
+      b.title = t(player.repeat === 'one' ? 'repeatOne' : player.repeat === 'all' ? 'repeatAll' : 'repeatOff')
+    })
+    if (!tr) { closeFull(); return }
+    if (els.mini.dataset.id !== tr.id) {
+      els.mini.dataset.id = tr.id
+      $('[data-mini-cover]').outerHTML = cover(tr).replace('class="mu-cover', 'data-mini-cover class="mu-cover')
+      $('[data-mini-title]').textContent = tr.title
+      $('[data-mini-artist]').textContent = tr.artist
+      $('[data-full-cover]').outerHTML = cover(tr, 'xl').replace('class="mu-cover', 'data-full-cover class="mu-cover')
+      $('[data-full-title]').textContent = tr.title
+      $('[data-full-artist]').textContent = tr.artist
+      $('[data-full-bg]').style.setProperty('--c', tr.color || 'var(--nt-primary)')
+      root.querySelectorAll('.mu-row.is-current').forEach(r => r.classList.remove('is-current'))
+      root.querySelectorAll(`.mu-row[data-id="${tr.id}"]`).forEach(r => r.classList.add('is-current'))
+    }
+    $('[data-full-from]').textContent = player.label ? t('playingFrom', { name: player.label }) : ''
+    const sl = $('[data-full-sleep]')
+    sl.textContent = player.sleepEndOfTrack ? t('sleepAtEnd') : player.sleepAt ? t('sleepIn', { n: Math.max(1, Math.round((player.sleepAt - Date.now()) / 60000)) }) : ''
+    root.querySelector('[data-act="sleep"]').classList.toggle('is-on', !!(player.sleepAt || player.sleepEndOfTrack))
+    renderTime()
+  }
+
+  let seeking = false
+  function renderTime() {
+    const d = player.duration
+    const p = player.position
+    const ratio = d ? p / d : 0
+    $('[data-mini-progress]').style.width = `${ratio * 100}%`
+    if (seeking) return
+    $('[data-full-seek]').value = Math.round(ratio * 1000)
+    $('[data-mini-seek]').value = Math.round(ratio * 1000)
+    $('[data-full-pos]').textContent = fmtTime(p)
+    $('[data-full-dur]').textContent = fmtTime(d)
+    $('[data-mini-pos]').textContent = fmtTime(p)
+    $('[data-mini-dur]').textContent = fmtTime(d)
+  }
+
+  function openFull() {
+    if (!player.current) return
+    state.fullOpen = true
+    els.full.hidden = false
+    requestAnimationFrame(() => els.full.classList.add('is-open'))
+  }
+
+  function closeFull() {
+    if (!state.fullOpen) return
+    state.fullOpen = false
+    els.full.classList.remove('is-open')
+    els.full.style.transform = ''
+    setTimeout(() => { if (!state.fullOpen) els.full.hidden = true }, 260)
+  }
+
+  for (const sel of ['[data-full-seek]', '[data-mini-seek]']) {
+    const input = $(sel)
+    input.addEventListener('input', () => {
+      seeking = true
+      const sec = (input.value / 1000) * player.duration
+      $('[data-full-pos]').textContent = fmtTime(sec)
+      $('[data-mini-pos]').textContent = fmtTime(sec)
+    })
+    input.addEventListener('change', () => {
+      seeking = false
+      player.seek((input.value / 1000) * player.duration)
+    })
+  }
+  const volume = $('[data-volume]')
+  volume.value = Math.round((readJSON('jm-music-volume', 1)) * 100)
+  player.audio.volume = volume.value / 100
+  volume.addEventListener('input', () => {
+    player.audio.volume = volume.value / 100
+    try { localStorage.setItem('jm-music-volume', String(player.audio.volume)) } catch {}
+  })
+
+  // Swipe down closes the full player; sideways on the cover changes song.
+  {
+    let sx = 0, sy = 0, dy = 0, dx = 0, active = false, onArt = false
+    els.full.addEventListener('touchstart', e => {
+      if (e.target.closest('input')) return
+      active = true
+      onArt = !!e.target.closest('[data-full-art]')
+      sx = e.touches[0].clientX
+      sy = e.touches[0].clientY
+      dx = dy = 0
+    }, { passive: true })
+    els.full.addEventListener('touchmove', e => {
+      if (!active) return
+      dx = e.touches[0].clientX - sx
+      dy = e.touches[0].clientY - sy
+      if (dy > 0 && Math.abs(dy) > Math.abs(dx)) els.full.style.transform = `translateY(${dy}px)`
+    }, { passive: true })
+    els.full.addEventListener('touchend', () => {
+      if (!active) return
+      active = false
+      els.full.style.transform = ''
+      if (dy > 110 && Math.abs(dy) > Math.abs(dx)) closeFull()
+      else if (onArt && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? player.next() : player.prev()
+    })
+  }
+
+  // ---------- menus ----------
+  let menuItems = []
+  function openMenu(anchor, items) {
+    menuItems = items.filter(Boolean)
+    els.menu.innerHTML = menuItems.map((it, i) => it === '-' ? '<hr>' : `
+      <button role="menuitem" data-menu-i="${i}" class="${it.danger ? 'is-danger' : ''}${it.on ? ' is-on' : ''}">
+        ${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.on ? icon('check', 'mu-menu__check') : ''}
+      </button>`).join('')
+    els.menu.hidden = false
+    els.scrim.hidden = false
+    const sheet = !wide.matches
+    els.menu.classList.toggle('is-sheet', sheet)
+    if (sheet) {
+      els.menu.style.left = els.menu.style.top = ''
+    } else {
+      const r = anchor.getBoundingClientRect()
+      const host = root.getBoundingClientRect()
+      const mw = els.menu.offsetWidth
+      const mh = els.menu.offsetHeight
+      let left = r.right - host.left - mw
+      let top = r.bottom - host.top + 4
+      if (left < 8) left = 8
+      if (top + mh > host.height - 8) top = Math.max(8, r.top - host.top - mh - 4)
+      els.menu.style.left = `${left}px`
+      els.menu.style.top = `${top}px`
+    }
+  }
+
+  function closeMenu() {
+    els.menu.hidden = true
+    els.scrim.hidden = true
+    menuItems = []
+  }
+
+  els.menu.addEventListener('click', e => {
+    const b = e.target.closest('[data-menu-i]')
+    if (!b) return
+    const it = menuItems[+b.dataset.menuI]
+    closeMenu()
+    it?.run?.()
+  })
+  els.scrim.addEventListener('click', closeMenu)
+
+  function trackMenu(anchor, track, { playlistId = null, queueIndex = null } = {}) {
+    openMenu(anchor, [
+      { icon: 'playNext', label: t('playNext'), run: () => { player.playNext(track.id); toast(t('addedNext')) } },
+      { icon: 'queue', label: t('addToQueue'), run: () => { player.addToQueue(track.id); toast(t('addedToQueue')) } },
+      { icon: 'addList', label: t('addToPlaylist'), run: () => pickPlaylist([track.id]) },
+      track.artists[0] && { icon: 'user', label: t('goToArtist'), run: () => { closeFull(); clearSearch(false); navigate({ tab: 'artists', artist: pickArtist(track) }) } },
+      playlistId && { icon: 'x', label: t('removeFromPlaylist'), run: () => removeFromPlaylist(playlistId, track.id) },
+      queueIndex != null && queueIndex !== player.index && { icon: 'x', label: t('remove'), run: () => player.removeAt(queueIndex) },
+      { icon: 'checkCircle', label: t('select'), run: () => startSelect(track.id) },
+      '-',
+      { icon: 'edit', label: t('edit'), run: () => openEdit(track) },
+      { icon: 'trash', label: t('delete'), danger: true, run: () => confirmDelete([track.id]) },
+    ])
+  }
+
+  function pickArtist(track) {
+    return track.artists.find(a => library.artists.some(x => x.name === a)) || track.artists[0]
+  }
+
+  function sortMenu(anchor) {
+    openMenu(anchor, SORTS.map(s => ({ label: t(SORT_LABEL[s]), on: s === state.sort, run: () => navigate({ sort: s }) })))
+  }
+
+  function mainMenu(anchor) {
+    const user = auth.currentUser || readJSON(LS.user, null)
+    openMenu(anchor, [
+      { icon: 'upload', label: t('upload'), run: () => openUpload() },
+      offline && { icon: 'download', label: t('wifiOnly'), on: offline.wifiOnly, run: () => { offline.setWifiOnly(!offline.wifiOnly); scheduleRender() } },
+      offline && offline.bytes && { icon: 'device', label: t('storageUsed', { size: fmtSize(offline.bytes()) }) },
+      { icon: 'help', label: t('help'), run: openHelp },
+      '-',
+      { icon: 'logout', label: `${t('signOut')}${user?.email ? ` (${user.email})` : ''}`, run: doSignOut },
+    ])
+  }
+
+  function sleepMenu(anchor) {
+    const cur = player.sleepEndOfTrack ? 'track' : player.sleepAt ? 'on' : 'off'
+    openMenu(anchor, [
+      { label: t('sleepOff'), on: cur === 'off', run: () => player.setSleep(0) },
+      ...[15, 30, 45, 60].map(n => ({ label: t('sleepMinutes', { n }), run: () => player.setSleep(n) })),
+      { label: t('sleepTrack'), on: cur === 'track', run: () => player.setSleep('track') },
+    ])
+  }
+
+  function playlistMenu(anchor, p) {
+    openMenu(anchor, [
+      { icon: 'edit', label: t('renamePlaylist'), run: async () => {
+        const name = await promptText(t('renamePlaylist'), p.name)
+        if (name) library.renamePlaylist(p.id, name)
+      } },
+      { icon: 'trash', label: t('deletePlaylist'), danger: true, run: async () => {
+        if (await confirmDialog(t('confirmDeletePlaylist', { name: p.name }), t('delete'))) {
+          await library.deletePlaylist(p.id)
+          navigate({ playlist: null })
+        }
+      } },
+    ])
+  }
+
+  // ---------- dialogs ----------
+  function showDialog(html, cls = '') {
+    els.dialog.className = `mu-dialog ${cls}`
+    els.dialog.innerHTML = html
+    applyLabels(els.dialog)
+    if (!els.dialog.open) els.dialog.showModal()
+  }
+
+  function promptText(title, value = '') {
+    return new Promise(resolve => {
+      showDialog(`
+        <form method="dialog" class="mu-form">
+          <h3>${esc(title)}</h3>
+          <input class="mu-input" name="v" value="${esc(value)}" required maxlength="120" autocomplete="off" />
+          <div class="mu-form__actions">
+            <button class="nt-btn" value="cancel" formnovalidate>${t('cancel')}</button>
+            <button class="nt-btn nt-btn--primary" value="ok">${t('save')}</button>
+          </div>
+        </form>`)
+      const input = els.dialog.querySelector('input')
+      input.focus()
+      input.select()
+      els.dialog.addEventListener('close', () => {
+        resolve(els.dialog.returnValue === 'ok' ? input.value.trim() : null)
+      }, { once: true })
+    })
+  }
+
+  function confirmDialog(text, okLabel = t('ok')) {
+    return new Promise(resolve => {
+      showDialog(`
+        <form method="dialog" class="mu-form">
+          <p>${esc(text)}</p>
+          <div class="mu-form__actions">
+            <button class="nt-btn" value="cancel">${t('cancel')}</button>
+            <button class="nt-btn nt-btn--danger" value="ok">${esc(okLabel)}</button>
+          </div>
+        </form>`)
+      els.dialog.addEventListener('close', () => resolve(els.dialog.returnValue === 'ok'), { once: true })
+    })
+  }
+
+  function openHelp() {
+    showDialog(`
+      <form method="dialog" class="mu-form">
+        <h3>${t('helpTitle')}</h3>
+        <ul class="mu-help">
+          <li>${icon('search')}<span>${t('helpSearch')}</span></li>
+          <li>${icon('code')}<span>${t('helpOperators')}</span></li>
+          <li>${icon('checkCircle')}<span>${t('helpSelect')}</span></li>
+          <li>${icon('keyboard')}<span>${t('helpKeys')}</span></li>
+        </ul>
+        <div class="mu-form__actions"><button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button></div>
+      </form>`)
+  }
+
+  async function pickPlaylist(ids) {
+    const list = library.playlists
+    showDialog(`
+      <form method="dialog" class="mu-form">
+        <h3>${t('addToPlaylist').replace('…', '')}</h3>
+        <div class="mu-pick">
+          <button class="mu-row mu-row--artist" value="__new">${`<span class="mu-cover mu-cover--sm"><i>${icon('plus')}</i></span>`}<span class="mu-row__text"><b>${t('newPlaylist')}</b></span></button>
+          ${list.map(p => `<button class="mu-row mu-row--artist" value="${p.id}"><span class="mu-row__text"><b>${esc(p.name)}</b><small>${count(p.tracks.length, 'songCount', 'songsCount')}</small></span></button>`).join('')}
+        </div>
+        <div class="mu-form__actions"><button class="nt-btn" value="cancel">${t('cancel')}</button></div>
+      </form>`)
+    const choice = await new Promise(r => els.dialog.addEventListener('close', () => r(els.dialog.returnValue), { once: true }))
+    if (!choice || choice === 'cancel') return
+    if (choice === '__new') {
+      const name = await promptText(t('newPlaylist'))
+      if (!name) return
+      await library.savePlaylist(name, ids)
+      toast(t('playlistSaved', { name }))
+      return
+    }
+    await library.addToPlaylist(choice, ids)
+    toast(t('addedToPlaylist', { name: library.playlists.find(p => p.id === choice)?.name || '' }))
+  }
+
+  async function saveAsPlaylist(ids) {
+    const name = await promptText(t('saveAsPlaylist'))
+    if (!name) return null
+    const id = await library.savePlaylist(name, ids)
+    toast(t('playlistSaved', { name }))
+    return id
+  }
+
+  async function removeFromPlaylist(pid, tid) {
+    const p = library.playlists.find(x => x.id === pid)
+    if (p) await library.setPlaylistTracks(pid, p.tracks.filter(x => x !== tid))
+  }
+
+  async function confirmDelete(ids) {
+    const first = library.get(ids[0])
+    const msg = ids.length === 1 ? t('confirmDelete', { name: first?.title || '' }) : t('confirmDeleteMany', { n: ids.length })
+    if (!(await confirmDialog(msg, t('delete')))) return
+    for (const id of ids) {
+      if (player.current?.id === id) { player.pause() }
+      await library.deleteTrack(id).catch(err => toast(err?.message || String(err)))
+    }
+    stopSelect()
+    toast(t('deleted'))
+  }
+
+  // ---------- upload ----------
+  let upload = null
+
+  function artistList(v) { return splitArtists(v).map(a => a.replace(/\s+/g, ' ').trim()).filter(Boolean) }
+
+  async function describeFile(file) {
+    const item = { file, title: '', artist: '', album: '', year: '', duration: 0, cover: null, coverUrl: '', fromFile: {}, status: 'ready', progress: 0, error: '' }
+    const audio = /^audio\//.test(file.type) || /\.(mp3|m4a|aac|ogg|flac|wav|webm|opus)$/i.test(file.name)
+    if (!audio) { item.status = 'invalid'; item.error = t('notAudio'); return item }
+    if (file.size > LIMITS.audioBytes) { item.status = 'invalid'; item.error = t('tooBig') }
+    let tags = {}
+    try { tags = await readFileTags(file) } catch {}
+    item.fromFile = { title: tags.title || '', artist: tags.artist || '', album: tags.album || '', year: tags.year || '' }
+    const rawTitle = cleanTagTitle(tags.title, tags.artist) || file.name
+    item.title = normalizeTitle(rawTitle)
+    item.titleFixed = item.title !== rawTitle.replace(/\.[a-z0-9]+$/i, '')
+    item.artist = tags.artist ? artistList(tags.artist).join(', ') : ''
+    item.album = tags.album || ''
+    item.year = tags.year || ''
+    if (tags.picture) {
+      item.cover = new Blob([tags.picture.data], { type: tags.picture.mime })
+      item.coverUrl = URL.createObjectURL(item.cover)
+    }
+    item.duration = await audioDuration(file)
+    return item
+  }
+
+  function itemIssues(item, i) {
+    const issues = []
+    if (!isValidTitle(item.title)) issues.push({ kind: 'error', text: t('titleRule') })
+    if (!artistList(item.artist).length) issues.push({ kind: 'error', text: t('artistMissing') })
+    const dupLib = library.titleTaken(item.title, item.editId || null)
+    const dupBatch = upload?.items.some((x, k) => k !== i && x.status !== 'invalid' && x.title.toLowerCase() === item.title.toLowerCase())
+    if (item.title && (dupLib || dupBatch)) issues.push({ kind: 'warn', text: t('duplicate', { name: item.title }) })
+    return issues
+  }
+
+  function itemCard(item, i) {
+    if (item.status === 'invalid') {
+      return `<div class="mu-up is-invalid" data-up="${i}"><span class="mu-up__file">${esc(item.file.name)}</span><span class="mu-up__error">${esc(item.error)}</span><button type="button" class="nt-icon" data-up-act="remove" data-t-title="remove">${icon('x')}</button></div>`
+    }
+    const issues = itemIssues(item, i)
+    const busy = item.status === 'uploading' || item.status === 'done'
+    const ff = item.fromFile || {}
+    const fromFile = [ff.title && `${t('fieldTitle')}: ${ff.title}`, ff.artist && `${t('fieldArtist')}: ${ff.artist}`, ff.album && `${t('fieldAlbum')}: ${ff.album}`, ff.year && `${t('fieldYear')}: ${ff.year}`, item.duration && fmtTime(item.duration), item.file && fmtSize(item.file.size)].filter(Boolean)
+    return `
+      <div class="mu-up is-${item.status}" data-up="${i}">
+        <button type="button" class="mu-up__cover" data-up-act="cover" ${busy ? 'disabled' : ''} title="${item.coverUrl ? t('coverChange') : t('coverAdd')}">
+          ${item.coverUrl ? `<img src="${esc(item.coverUrl)}" alt="">` : `<span>${icon('image')}<small>${t('coverAdd')}</small></span>`}
+        </button>
+        <div class="mu-up__fields">
+          <label><span>${t('fieldTitle')}</span><input class="mu-input" data-up-field="title" value="${esc(item.title)}" ${busy ? 'disabled' : ''} autocomplete="off" spellcheck="false" /></label>
+          <label><span>${t('fieldArtist')}</span><input class="mu-input${artistList(item.artist).length ? '' : ' is-missing'}" data-up-field="artist" value="${esc(item.artist)}" placeholder="${t('fieldArtistHint')}" ${busy ? 'disabled' : ''} autocomplete="off" list="mu-artists" /></label>
+          <label><span>${t('fieldAlbum')}</span><input class="mu-input" data-up-field="album" value="${esc(item.album)}" ${busy ? 'disabled' : ''} autocomplete="off" /></label>
+          ${fromFile.length && item.file ? `<p class="mu-up__meta"><b>${t('fromFile')}:</b> ${fromFile.map(esc).join(' · ')}</p>` : ''}
+          ${item.titleFixed && !item.editId ? `<p class="mu-up__note">${icon('check')}${t('titleFixed')}</p>` : ''}
+          <div data-up-issues>${issues.map(x => `<p class="mu-up__${x.kind}">${esc(x.text)}</p>`).join('')}</div>
+          ${item.status === 'uploading' || item.status === 'done' ? `<div class="mu-up__progress"><span style="width:${Math.round(item.progress * 100)}%"></span></div>` : ''}
+          ${item.status === 'error' ? `<p class="mu-up__error">${esc(item.error)}</p>` : ''}
+        </div>
+        ${busy ? (item.status === 'done' ? `<span class="mu-up__done">${icon('checkCircle')}</span>` : '') : `<button type="button" class="nt-icon" data-up-act="remove" data-t-title="remove">${icon('x')}</button>`}
+      </div>`
+  }
+
+  function uploadReady() {
+    if (!upload) return []
+    return upload.items.filter((x, i) => (x.status === 'ready' || x.status === 'error') && !itemIssues(x, i).some(k => k.kind === 'error'))
+  }
+
+  function renderUpload() {
+    if (!upload) return
+    const pending = upload.items.filter(x => x.status === 'ready' || x.status === 'error')
+    const ready = uploadReady()
+    const editing = upload.edit
+    const list = els.dialog.querySelector('[data-up-list]')
+    const keep = list?.scrollTop || 0
+    showDialog(`
+      <form method="dialog" class="mu-form mu-form--upload" data-up-form>
+        <h3>${editing ? t('editTitle') : t('uploadTitle')}</h3>
+        ${editing ? '' : `<div class="mu-drop" data-drop>
+          <button type="button" class="nt-btn" data-up-act="pick">${icon('upload')}<span>${t('uploadPick')}</span></button>
+          <small>${t('uploadDrop')}</small>
+          <small class="mu-muted">${t('titleRule')}</small>
+        </div>`}
+        <div class="mu-up-list" data-up-list>${upload.items.map(itemCard).join('')}</div>
+        <datalist id="mu-artists">${library.artists.map(a => `<option value="${esc(a.name)}">`).join('')}</datalist>
+        <p class="mu-sub" data-up-status>${upload.running ? esc(upload.statusText || '') : ''}</p>
+        <div class="mu-form__actions">
+          ${editing ? `<button type="button" class="nt-btn nt-btn--ghost mu-danger" data-up-act="delete">${icon('trash')}<span>${t('delete')}</span></button><span class="mu-grow"></span>` : ''}
+          <button class="nt-btn" value="cancel" formnovalidate>${t(upload.running ? 'close' : 'cancel')}</button>
+          <button type="button" class="nt-btn nt-btn--primary" data-up-act="go" ${ready.length && !upload.running ? '' : 'disabled'}>${editing ? t('save') : t('uploadAll', { n: ready.length || pending.length || 0 })}</button>
+        </div>
+      </form>`, 'mu-dialog--wide')
+    const nl = els.dialog.querySelector('[data-up-list]')
+    if (nl) nl.scrollTop = keep
+  }
+
+  function refreshIssues(i) {
+    const card = els.dialog.querySelector(`[data-up="${i}"]`)
+    const item = upload.items[i]
+    if (!card || !item) return
+    card.querySelector('[data-up-issues]').innerHTML = itemIssues(item, i).map(x => `<p class="mu-up__${x.kind}">${esc(x.text)}</p>`).join('')
+    card.querySelector('[data-up-field="artist"]')?.classList.toggle('is-missing', !artistList(item.artist).length)
+    const go = els.dialog.querySelector('[data-up-act="go"]')
+    const ready = uploadReady()
+    if (go) {
+      go.disabled = !ready.length || upload.running
+      if (!upload.edit) go.textContent = t('uploadAll', { n: ready.length })
+    }
+  }
+
+  async function addFiles(files) {
+    if (!upload) openUpload()
+    const list = [...files]
+    const start = upload.items.length
+    upload.items.push(...list.map(file => ({ file, title: file.name, artist: '', album: '', status: 'reading', fromFile: {} })))
+    renderUpload()
+    for (let k = 0; k < list.length; k++) {
+      upload.items[start + k] = await describeFile(list[k])
+      if (k % 8 === 7 || k === list.length - 1) renderUpload()
+    }
+  }
+
+  function openUpload() {
+    upload = { items: [], running: false, edit: false }
+    renderUpload()
+    els.dialog.addEventListener('close', () => {
+      if (upload) upload.cancelled = true
+      upload?.items.forEach(x => x.coverUrl && x.coverUrl.startsWith('blob:') && URL.revokeObjectURL(x.coverUrl))
+      upload = null
+    }, { once: true })
+  }
+
+  function openEdit(track) {
+    upload = {
+      edit: true,
+      running: false,
+      items: [{ editId: track.id, file: null, title: track.title, artist: track.artists.join(', '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
+    }
+    renderUpload()
+    els.dialog.addEventListener('close', () => { upload = null }, { once: true })
+  }
+
+  async function runUpload() {
+    const items = uploadReady()
+    if (!items.length || upload.running) return
+    upload.running = true
+    if (upload.edit) {
+      const it = items[0]
+      try {
+        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), album: it.album, cover: it.cover })
+        els.dialog.close()
+      } catch (err) {
+        upload.running = false
+        it.status = 'error'
+        it.error = err?.message || String(err)
+        renderUpload()
+      }
+      return
+    }
+    let done = 0
+    for (let k = 0; k < items.length; k++) {
+      if (!upload || upload.cancelled) return
+      const it = items[k]
+      it.status = 'uploading'
+      it.progress = 0
+      upload.statusText = t('uploading', { i: k + 1, n: items.length })
+      renderUpload()
+      const idx = upload.items.indexOf(it)
+      try {
+        await library.addTrack({ file: it.file, title: it.title, artists: artistList(it.artist), album: it.album, year: it.year, duration: it.duration, cover: it.cover }, p => {
+          it.progress = p
+          const bar = els.dialog.querySelector(`[data-up="${idx}"] .mu-up__progress span`)
+          if (bar) bar.style.width = `${Math.round(p * 100)}%`
+        })
+        it.status = 'done'
+        it.progress = 1
+        done++
+      } catch (err) {
+        it.status = 'error'
+        it.error = err?.message === 'too-big' ? t('tooBig') : t('uploadFailed', { name: it.title })
+        console.warn('[music] upload', err)
+      }
+    }
+    if (!upload) return
+    upload.running = false
+    upload.statusText = ''
+    renderUpload()
+    toast(done === 1 ? t('uploadOneDone') : t('uploadDone', { n: done }))
+    if (upload.items.every(x => x.status === 'done')) els.dialog.close()
+  }
+
+  els.dialog.addEventListener('input', e => {
+    const f = e.target.closest('[data-up-field]')
+    if (!f || !upload) return
+    const i = +f.closest('[data-up]').dataset.up
+    upload.items[i][f.dataset.upField] = f.value
+    refreshIssues(i)
+  })
+  els.dialog.addEventListener('focusout', e => {
+    const f = e.target.closest('[data-up-field="title"]')
+    if (!f || !upload) return
+    const i = +f.closest('[data-up]').dataset.up
+    const fixed = normalizeTitle(f.value)
+    if (fixed !== f.value) { f.value = fixed; upload.items[i].title = fixed; refreshIssues(i) }
+  })
+  let coverTarget = -1
+  els.dialog.addEventListener('click', async e => {
+    const b = e.target.closest('[data-up-act]')
+    if (!b || !upload) return
+    const card = b.closest('[data-up]')
+    const i = card ? +card.dataset.up : -1
+    switch (b.dataset.upAct) {
+      case 'pick': els.fileAudio.click(); break
+      case 'remove': upload.items.splice(i, 1); renderUpload(); break
+      case 'cover': coverTarget = i; els.fileCover.click(); break
+      case 'go': runUpload(); break
+      case 'delete': {
+        const id = upload.items[0].editId
+        els.dialog.close()
+        confirmDelete([id])
+        break
+      }
+    }
+  })
+  els.dialog.addEventListener('dragover', e => { if (upload && !upload.edit) { e.preventDefault(); els.dialog.querySelector('[data-drop]')?.classList.add('is-over') } })
+  els.dialog.addEventListener('dragleave', () => els.dialog.querySelector('[data-drop]')?.classList.remove('is-over'))
+  els.dialog.addEventListener('drop', e => {
+    if (!upload || upload.edit) return
+    e.preventDefault()
+    if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files)
+  })
+  els.fileAudio.addEventListener('change', () => {
+    if (els.fileAudio.files.length) addFiles(els.fileAudio.files)
+    els.fileAudio.value = ''
+  })
+  els.fileCover.addEventListener('change', () => {
+    const file = els.fileCover.files[0]
+    els.fileCover.value = ''
+    if (!file || !upload || !upload.items[coverTarget]) return
+    const it = upload.items[coverTarget]
+    if (it.coverUrl?.startsWith('blob:')) URL.revokeObjectURL(it.coverUrl)
+    it.cover = file
+    it.coverUrl = URL.createObjectURL(file)
+    renderUpload()
+  })
+  els.shell.addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault() })
+  els.shell.addEventListener('drop', e => {
+    if (!e.dataTransfer?.files?.length) return
+    e.preventDefault()
+    addFiles(e.dataTransfer.files)
+  })
+
+  // ---------- selection ----------
+  function startSelect(id) {
+    state.selecting = true
+    state.selected = new Set(id ? [id] : [])
+    render()
+  }
+
+  function stopSelect() {
+    if (!state.selecting) return
+    state.selecting = false
+    state.selected.clear()
+    render()
+  }
+
+  function renderSelbar() {
+    els.selbar.hidden = !state.selecting
+    root.classList.toggle('mu--selecting', state.selecting)
+    if (state.selecting) $('[data-sel-count]').textContent = state.selected.size === 1 ? t('selectedOne') : t('selected', { n: state.selected.size })
+  }
+
+  function selectedIds() {
+    const order = visibleIds.length ? visibleIds : [...state.selected]
+    return order.filter(id => state.selected.has(id))
+  }
+
+  // ---------- reorder ----------
+  function startDrag(e, handle) {
+    const list = handle.closest('[data-reorder]')
+    const rowEl = handle.closest('[data-row]')
+    if (!list || !rowEl) return
+    e.preventDefault()
+    const rowsEls = [...list.querySelectorAll('[data-row]')]
+    const from = rowsEls.indexOf(rowEl)
+    const startY = e.clientY
+    const h = rowEl.offsetHeight
+    let to = from
+    rowEl.classList.add('is-dragging')
+    handle.setPointerCapture?.(e.pointerId)
+    const move = ev => {
+      const dy = ev.clientY - startY
+      rowEl.style.transform = `translateY(${dy}px)`
+      to = Math.max(0, Math.min(rowsEls.length - 1, from + Math.round(dy / h)))
+      rowsEls.forEach((r, k) => {
+        if (r === rowEl) return
+        let shift = 0
+        if (from < to && k > from && k <= to) shift = -h
+        if (from > to && k < from && k >= to) shift = h
+        r.style.transform = shift ? `translateY(${shift}px)` : ''
+      })
+    }
+    const up = () => {
+      handle.removeEventListener('pointermove', move)
+      handle.removeEventListener('pointerup', up)
+      handle.removeEventListener('pointercancel', up)
+      rowsEls.forEach(r => { r.style.transform = '' })
+      rowEl.classList.remove('is-dragging')
+      if (to === from) return
+      if (list.dataset.reorder === 'queue') {
+        const base = player.index + 1
+        player.move(base + from, base + to)
+      } else if (list.dataset.reorder === 'playlist') {
+        const p = library.playlists.find(x => x.id === state.playlist)
+        if (!p) return
+        const ids = p.tracks.filter(id => library.get(id))
+        const [id] = ids.splice(from, 1)
+        ids.splice(to, 0, id)
+        library.setPlaylistTracks(p.id, ids)
+      }
+    }
+    handle.addEventListener('pointermove', move)
+    handle.addEventListener('pointerup', up)
+    handle.addEventListener('pointercancel', up)
+  }
+
+  els.main.addEventListener('pointerdown', e => {
+    const handle = e.target.closest('[data-grip]')
+    if (handle) startDrag(e, handle)
+  })
+
+  // Long press on a row starts the multi-selection.
+  let pressTimer = 0
+  let pressed = false
+  els.main.addEventListener('pointerdown', e => {
+    const r = e.target.closest('[data-row]')
+    if (!r || e.target.closest('button, [data-grip]') || state.selecting) return
+    pressed = false
+    const x0 = e.clientX, y0 = e.clientY
+    pressTimer = setTimeout(() => {
+      pressed = true
+      navigator.vibrate?.(12)
+      startSelect(r.dataset.id)
+      // The click that follows the release belongs to the long press.
+      window.addEventListener('pointerup', () => setTimeout(() => { pressed = false }, 0), { once: true })
+    }, 480)
+    const cancel = ev => {
+      if (ev.type === 'pointermove' && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return
+      clearTimeout(pressTimer)
+      els.main.removeEventListener('pointermove', cancel)
+      els.main.removeEventListener('pointerup', cancel)
+      els.main.removeEventListener('pointercancel', cancel)
+    }
+    els.main.addEventListener('pointermove', cancel)
+    els.main.addEventListener('pointerup', cancel)
+    els.main.addEventListener('pointercancel', cancel)
+  })
+  els.main.addEventListener('contextmenu', e => {
+    const r = e.target.closest('[data-row]')
+    if (!r) return
+    e.preventDefault()
+    if (!wide.matches) return
+    const tr = library.get(r.dataset.id)
+    if (tr) trackMenu(r, tr, menuContext(r))
+  })
+
+  function menuContext(r) {
+    const list = r.closest('[data-reorder]')
+    if (list?.dataset.reorder === 'playlist') return { playlistId: state.playlist }
+    if (list?.dataset.reorder === 'queue' || (state.tab === 'queue' && !state.query)) return { queueIndex: +r.dataset.i }
+    return {}
+  }
+
+  // ---------- events ----------
+  function clearSearch(doRender = true) {
+    els.search.value = ''
+    state.query = ''
+    els.clear.hidden = true
+    if (doRender) render()
+  }
+
+  let searchTimer = 0
+  els.search.addEventListener('input', () => {
+    els.clear.hidden = !els.search.value
+    clearTimeout(searchTimer)
+    searchTimer = setTimeout(() => {
+      state.query = els.search.value.trim()
+      render()
+      els.main.scrollTop = 0
+    }, 90)
+  })
+  els.search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      els.search.blur()
+      if (visibleIds.length) player.playList(visibleIds, 0, { label: t('searchResults') })
+    } else if (e.key === 'Escape') { clearSearch(); els.search.blur() }
+  })
+
+  root.addEventListener('click', e => {
+    const tab = e.target.closest('[data-tab]')
+    if (tab) {
+      clearSearch(false)
+      stopSelect()
+      const same = tab.dataset.tab === state.tab
+      navigate({ tab: tab.dataset.tab, ...(same ? { artist: null, playlist: null } : {}) })
+      return
+    }
+    const artist = e.target.closest('[data-artist]')
+    if (artist && els.main.contains(artist)) {
+      clearSearch(false)
+      navigate({ tab: 'artists', artist: artist.dataset.artist })
+      return
+    }
+    const pl = e.target.closest('[data-playlist]')
+    if (pl && els.main.contains(pl)) { navigate({ playlist: pl.dataset.playlist }); return }
+
+    const b = e.target.closest('[data-act]')
+    const r = e.target.closest('[data-row]')
+    if (!b && r && els.main.contains(r)) {
+      if (pressed) { pressed = false; return }
+      const id = r.dataset.id
+      if (state.selecting) {
+        state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id)
+        r.classList.toggle('is-selected', state.selected.has(id))
+        r.querySelector('.mu-check').innerHTML = icon(state.selected.has(id) ? 'checkCircle' : 'circle')
+        renderSelbar()
+        return
+      }
+      if (state.tab === 'queue' && !state.query) { player.jump(+r.dataset.i); return }
+      player.playList(visibleIds, visibleIds.indexOf(id), { label: visibleLabel, shuffle: false })
+      return
+    }
+    if (!b) return
+    switch (b.dataset.act) {
+      case 'signin':
+        Promise.resolve(signIn()).catch(err => { console.warn(err); toast(err?.message || String(err)) })
+        break
+      case 'signout': doSignOut(); break
+      case 'home': onHome?.(); break
+      case 'upload': openUpload(); break
+      case 'menu-main': mainMenu(b); break
+      case 'menu-sort': sortMenu(b); break
+      case 'clear-search': clearSearch(); els.search.focus(); break
+      case 'back': navigate({ artist: null, playlist: null }); break
+      case 'play-visible': player.playList(visibleIds, 0, { label: visibleLabel, shuffle: false }); break
+      case 'shuffle-visible': player.playList(visibleIds, -1, { label: visibleLabel, shuffle: true }); break
+      case 'row-menu': {
+        const tr = library.get(r?.dataset.id)
+        if (tr) trackMenu(b, tr, menuContext(r))
+        break
+      }
+      case 'row-remove': {
+        const list = r.closest('[data-reorder]')
+        if (list?.dataset.reorder === 'queue') player.removeAt(+r.dataset.i)
+        else if (list?.dataset.reorder === 'playlist') removeFromPlaylist(state.playlist, r.dataset.id)
+        break
+      }
+      case 'new-playlist': {
+        promptText(t('newPlaylist')).then(name => name && library.savePlaylist(name, []).then(id => navigate({ playlist: id })))
+        break
+      }
+      case 'menu-playlist': {
+        const p = library.playlists.find(x => x.id === state.playlist)
+        if (p) playlistMenu(b, p)
+        break
+      }
+      case 'save-queue': saveAsPlaylist(player.queue.slice(player.index)); break
+      case 'clear-queue': player.clearUpcoming(); break
+      case 'toggle': player.toggle(); break
+      case 'next': player.next(); break
+      case 'prev': player.prev(); break
+      case 'shuffle': player.setShuffle(!player.shuffle); break
+      case 'repeat': player.cycleRepeat(); break
+      case 'open-full': openFull(); break
+      case 'close-full': closeFull(); break
+      case 'full-artist': {
+        const tr = player.current
+        if (!tr) break
+        closeFull()
+        clearSearch(false)
+        navigate({ tab: 'artists', artist: pickArtist(tr) })
+        break
+      }
+      case 'full-queue': closeFull(); clearSearch(false); navigate({ tab: 'queue' }); break
+      case 'menu-current': if (player.current) trackMenu(b, player.current, { queueIndex: player.index }); break
+      case 'current-playlist': if (player.current) pickPlaylist([player.current.id]); break
+      case 'sleep': sleepMenu(b); break
+      case 'sel-cancel': stopSelect(); break
+      case 'sel-all': {
+        const all = visibleIds.length && visibleIds.every(id => state.selected.has(id))
+        state.selected = new Set(all ? [] : visibleIds)
+        render()
+        break
+      }
+      case 'sel-play': {
+        const ids = selectedIds()
+        if (ids.length) player.playList(ids, 0, { label: t('selected', { n: ids.length }), shuffle: false })
+        stopSelect()
+        break
+      }
+      case 'sel-queue': {
+        const ids = selectedIds()
+        if (ids.length) { player.addToQueue(ids); toast(t('addedToQueue')) }
+        stopSelect()
+        break
+      }
+      case 'sel-save': {
+        const ids = selectedIds()
+        if (ids.length) saveAsPlaylist(ids).then(id => { if (id) stopSelect() })
+        break
+      }
+      case 'sel-delete': {
+        const ids = selectedIds()
+        if (ids.length) confirmDelete(ids)
+        break
+      }
+    }
+  })
+
+  function onKey(e) {
+    if (els.shell.hidden || els.dialog.open) return
+    const typing = e.target.closest?.('input, textarea, [contenteditable]')
+    if (e.key === '/' && !typing) { e.preventDefault(); els.search.focus(); return }
+    if (typing) return
+    if (e.key === ' ') { e.preventDefault(); player.toggle() }
+    else if (e.key === 'ArrowRight' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.next() }
+    else if (e.key === 'ArrowLeft' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.prev() }
+    else if (e.key === 'ArrowRight') player.seek(player.position + 5)
+    else if (e.key === 'ArrowLeft') player.seek(player.position - 5)
+    else if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (state.fullOpen) closeFull(); else stopSelect() }
+  }
+  window.addEventListener('keydown', onKey)
+
+  function onLang() { applyLabels(); render(); renderPlayer() }
+  window.addEventListener('langchanged', onLang)
+
+  // ---------- data wiring ----------
+  library.subscribe(() => {
+    player.prime()
+    offline?.sync(library.tracks)
+    scheduleRender()
+    renderPlayer()
+  })
+  player.subscribe(kind => {
+    if (kind === 'time') { renderTime(); return }
+    if (kind === 'error') toast(t('error'))
+    renderPlayer()
+    if (kind === 'track' || state.tab === 'queue') scheduleRender()
+  })
+  offline?.subscribe(() => { if (state.tab === 'songs' && !state.query) scheduleRender() })
+
+  function renderStatus() {
+    root.dataset.status = state.online ? 'synced' : state.authed ? 'offline' : 'loading'
+    root.querySelector('.mu-title').title = t(state.online ? 'statusSynced' : state.authed ? 'statusOffline' : 'statusLoading')
+  }
+
+  // ---------- auth ----------
+  function showGate(kind) {
+    els.gate.hidden = false
+    els.shell.hidden = true
+    root.querySelector('[data-gate-loading]').hidden = kind !== 'loading'
+    root.querySelector('[data-act="signin"]').hidden = kind !== 'signedout'
+    root.querySelector('[data-gate-error]').hidden = kind !== 'unauthorized'
+    root.querySelector('[data-gate-signout]').hidden = kind !== 'unauthorized'
+  }
+
+  let unsubConn = null
+  let started = false
+  function startSession() {
+    els.gate.hidden = true
+    els.shell.hidden = false
+    if (started) return
+    started = true
+    library.start(state.gate)
+    unsubConn = onValue(ref(db, '.info/connected'), snap => { state.online = snap.val() === true; renderStatus() })
+    if (library.loaded) { player.prime(); offline?.sync(library.tracks) }
+    render()
+    renderPlayer()
+    renderStatus()
+  }
+
+  async function doSignOut() {
+    player.pause()
+    if (signOut) await signOut()
+    else await fbSignOut(auth)
+  }
+
+  applyLabels()
+  const cached = readJSON(LS.user, null)
+  if (cached && isAllowed(cached)) startSession()
+  else showGate('loading')
+
+  const unsubAuth = onAuthStateChanged(auth, user => {
+    if (!user || !isAllowed(user)) {
+      state.authed = false
+      if (started) { library.stop(); unsubConn?.(); started = false; state.gate = newGate() }
+      showGate(user ? 'unauthorized' : 'signedout')
+      renderStatus()
+      return
+    }
+    try { localStorage.setItem(LS.user, JSON.stringify({ uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL })) } catch {}
+    state.authed = true
+    resolveAuth()
+    startSession()
+    renderStatus()
+  })
+
+  return {
+    player,
+    library,
+    // Returns true when it consumed a "back" gesture (Android back button).
+    back() {
+      if (els.dialog.open) { els.dialog.close(); return true }
+      if (!els.menu.hidden) { closeMenu(); return true }
+      if (state.fullOpen) { closeFull(); return true }
+      if (state.selecting) { stopSelect(); return true }
+      if (state.query) { clearSearch(); return true }
+      if (state.artist || state.playlist) { navigate({ artist: null, playlist: null }); return true }
+      if (state.tab !== 'songs') { navigate({ tab: 'songs' }); return true }
+      return false
+    },
+    flush() { player.save() },
+    destroy() {
+      unsubAuth()
+      library.stop()
+      unsubConn?.()
+      player.pause()
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('langchanged', onLang)
+    },
+  }
+}

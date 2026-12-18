@@ -1,0 +1,50 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+import { en, es } from '../../lib/music/i18n.js'
+---
+
+<MainLayout
+  title="Music"
+  section="Space"
+  titleKey="space.music"
+  description="Espacio personal de Juan Manuel Díaz: reproductor de música sincronizado."
+  i18nExtra={{ ns: 'music', en, es }}
+>
+  <div id="music-root"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#music-root), html:has(#music-root) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#music-root) { padding-top: 0; min-height: 0; }
+</style>
+
+<script>
+  import '../../lib/notes/notes.css'
+  import '../../lib/music/music.css'
+  import { getApps, initializeApp } from 'firebase/app'
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
+  import { FIREBASE_CONFIG } from '../../lib/music/config.js'
+  import { mountMusic } from '../../lib/music/ui.js'
+
+  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
+  const auth = getAuth(app)
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+
+  async function signIn() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    try {
+      await signInWithPopup(auth, provider)
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+        await signInWithRedirect(auth, provider)
+      } else if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') {
+        throw err
+      }
+    }
+  }
+
+  const root = document.getElementById('music-root')!
+  const music = mountMusic(root, { firebaseApp: app, signIn, notesHref: '/space' })
+  window.addEventListener('pagehide', () => music.flush())
+</script>

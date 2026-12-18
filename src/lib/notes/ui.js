@@ -81,6 +81,7 @@ export function mountNotes(root, opts) {
     signIn,
     signOut,
     settingsHref = '',
+    musicHref = '',
     onHome = null,
     getRoute = () => null,
     setRoute = () => {},
@@ -143,6 +144,7 @@ export function mountNotes(root, opts) {
         <div class="nt-side__foot">
           <img class="nt-avatar" data-avatar alt="" referrerpolicy="no-referrer">
           <span class="nt-user" data-user></span>
+          ${musicHref ? `<a class="nt-icon" href="${musicHref}" data-t-title="music">${icon('music')}</a>` : ''}
           ${settingsHref ? `<a class="nt-icon" href="${settingsHref}" data-t-title="webSettings">${icon('sliders')}</a>` : ''}
           <button class="nt-icon" data-act="signout" data-t-title="signOut">${icon('logout')}</button>
         </div>

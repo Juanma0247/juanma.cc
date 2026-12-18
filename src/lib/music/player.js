@@ -1,0 +1,359 @@
+const LS_KEY = 'jm-music-player'
+
+function shuffled(list) {
+  const a = [...list]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+// Wraps navigator.mediaSession; the app passes a native plugin with the same shape.
+export function webMediaSession() {
+  const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null
+  if (!ms) return null
+  return {
+    setMetadata: m => { ms.metadata = new MediaMetadata(m) },
+    setPlaybackState: ({ playbackState }) => { ms.playbackState = playbackState },
+    setActionHandler: ({ action }, fn) => { try { ms.setActionHandler(action, fn) } catch {} },
+    setPositionState: s => { try { ms.setPositionState(s) } catch {} },
+  }
+}
+
+export class Player {
+  constructor({ library, resolveSrc = t => t.url, resolveCover = t => t.cover, mediaSession = webMediaSession() }) {
+    this.library = library
+    this.resolveSrc = resolveSrc
+    this.resolveCover = resolveCover
+    this.ms = mediaSession
+    this.audio = new Audio()
+    this.audio.preload = 'auto'
+    this.listeners = new Set()
+    this.queue = []
+    this.backup = null
+    this.index = -1
+    this.manualAhead = 0
+    this.shuffle = false
+    this.repeat = 'off'
+    this.label = ''
+    this.counted = false
+    this.sleepAt = 0
+    this.sleepEndOfTrack = false
+    this.sleepTimer = 0
+    this.lastSave = 0
+    this.restore()
+    this.bind()
+  }
+
+  // ---------- state ----------
+  get current() { return this.library.get(this.queue[this.index]) || null }
+  get playing() { return !this.audio.paused && !this.audio.ended }
+  get position() { return this.audio.currentTime || 0 }
+  get duration() { return Number.isFinite(this.audio.duration) ? this.audio.duration : (this.current?.duration || 0) }
+
+  subscribe(fn) {
+    this.listeners.add(fn)
+    return () => this.listeners.delete(fn)
+  }
+
+  emit(kind = 'state') { this.listeners.forEach(fn => fn(kind)) }
+
+  save() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        queue: this.queue, backup: this.backup, index: this.index, manualAhead: this.manualAhead,
+        shuffle: this.shuffle, repeat: this.repeat, label: this.label, position: this.position,
+      }))
+    } catch {}
+  }
+
+  restore() {
+    let s = null
+    try { s = JSON.parse(localStorage.getItem(LS_KEY) || 'null') } catch {}
+    if (!s) return
+    this.queue = Array.isArray(s.queue) ? s.queue : []
+    this.backup = Array.isArray(s.backup) ? s.backup : null
+    this.index = Number.isInteger(s.index) ? s.index : -1
+    this.manualAhead = s.manualAhead || 0
+    this.shuffle = !!s.shuffle
+    this.repeat = ['off', 'all', 'one'].includes(s.repeat) ? s.repeat : 'off'
+    this.label = s.label || ''
+    this.pendingPosition = s.position || 0
+  }
+
+  // Drops ids that no longer exist once the library is known.
+  prune() {
+    if (!this.library.loaded) return
+    const cur = this.queue[this.index]
+    const keep = id => this.library.get(id)
+    this.queue = this.queue.filter(keep)
+    if (this.backup) this.backup = this.backup.filter(keep)
+    const i = this.queue.indexOf(cur)
+    if (i >= 0) this.index = i
+    else {
+      this.index = Math.min(this.index, this.queue.length - 1)
+      if (cur && this.audio.src) { this.audio.pause(); this.audio.removeAttribute('src'); this.load(false) }
+    }
+    this.emit()
+  }
+
+  bind() {
+    const a = this.audio
+    a.addEventListener('ended', () => this.onEnded())
+    a.addEventListener('play', () => { this.updateSessionState(); this.emit() })
+    a.addEventListener('pause', () => { this.updateSessionState(); this.save(); this.emit() })
+    a.addEventListener('loadedmetadata', () => { this.updatePosition(); this.emit('time') })
+    a.addEventListener('timeupdate', () => {
+      const t = this.position
+      if (!this.counted && this.current && (t > 30 || t > this.duration / 2)) {
+        this.counted = true
+        this.library.countPlay(this.current.id)
+      }
+      const now = Date.now()
+      if (now - this.lastSave > 5000) { this.lastSave = now; this.save(); this.updatePosition() }
+      this.emit('time')
+    })
+    a.addEventListener('error', () => {
+      if (!this.current) return
+      if (this.fallbackTried !== this.current.id && this.current.url && a.src !== this.current.url) {
+        this.fallbackTried = this.current.id
+        const pos = a.currentTime
+        a.src = this.current.url
+        a.currentTime = pos
+        a.play().catch(() => {})
+        return
+      }
+      this.emit('error')
+    })
+    const ms = this.ms
+    if (ms) {
+      ms.setActionHandler({ action: 'play' }, () => this.play())
+      ms.setActionHandler({ action: 'pause' }, () => this.pause())
+      ms.setActionHandler({ action: 'nexttrack' }, () => this.next())
+      ms.setActionHandler({ action: 'previoustrack' }, () => this.prev())
+      ms.setActionHandler({ action: 'seekto' }, d => { if (d?.seekTime != null) this.seek(d.seekTime) })
+      ms.setActionHandler({ action: 'seekforward' }, d => this.seek(this.position + (d?.seekOffset || 10)))
+      ms.setActionHandler({ action: 'seekbackward' }, d => this.seek(this.position - (d?.seekOffset || 10)))
+      ms.setActionHandler({ action: 'stop' }, () => this.pause())
+    }
+  }
+
+  // ---------- media session ----------
+  updateSessionMeta() {
+    const t = this.current
+    if (!this.ms || !t) return
+    const cover = t.cover || ''
+    try {
+      this.ms.setMetadata({
+        title: t.title,
+        artist: t.artist,
+        album: t.album || '',
+        artwork: cover ? [{ src: cover, sizes: '800x800', type: 'image/webp' }] : [],
+      })
+    } catch {}
+  }
+
+  updateSessionState() {
+    if (!this.ms) return
+    try { this.ms.setPlaybackState({ playbackState: this.current ? (this.playing ? 'playing' : 'paused') : 'none' }) } catch {}
+    this.updatePosition()
+  }
+
+  updatePosition() {
+    const d = this.duration
+    if (!this.ms || !d) return
+    try { this.ms.setPositionState({ duration: d, position: Math.min(this.position, d), playbackRate: this.audio.playbackRate || 1 }) } catch {}
+  }
+
+  // ---------- loading ----------
+  async load(autoplay, position = 0) {
+    const t = this.current
+    this.counted = false
+    this.fallbackTried = null
+    if (!t) { this.updateSessionState(); this.emit(); return }
+    const src = await this.resolveSrc(t)
+    if (t !== this.current) return
+    this.audio.src = src
+    if (position) {
+      const apply = () => { this.audio.currentTime = position }
+      if (this.audio.readyState >= 1) apply()
+      else this.audio.addEventListener('loadedmetadata', apply, { once: true })
+    }
+    this.updateSessionMeta()
+    this.save()
+    this.emit('track')
+    if (autoplay) {
+      try { await this.audio.play() } catch (err) { if (err?.name !== 'AbortError') this.emit('error') }
+    }
+  }
+
+  // Called once the library is known, to show the last track paused where it was.
+  prime() {
+    this.prune()
+    if (this.primed) return
+    this.primed = true
+    if (this.current && !this.audio.src) this.load(false, this.pendingPosition || 0)
+  }
+
+  // ---------- controls ----------
+  playList(ids, start = 0, { label = '', shuffle = null } = {}) {
+    if (!ids.length) return
+    const startId = ids[Math.max(0, start)] ?? ids[0]
+    if (shuffle != null) this.shuffle = shuffle
+    this.backup = [...ids]
+    this.manualAhead = 0
+    this.label = label
+    if (this.shuffle) {
+      const rest = shuffled(ids.filter(id => id !== startId))
+      this.queue = start < 0 ? shuffled(ids) : [startId, ...rest]
+    } else {
+      this.queue = [...ids]
+    }
+    this.index = this.shuffle ? 0 : Math.max(0, start)
+    this.load(true)
+  }
+
+  playTrack(id, context = null, label = '') {
+    const list = context && context.includes(id) ? context : [id]
+    this.playList(list, list.indexOf(id), { label })
+  }
+
+  play() {
+    if (!this.current) {
+      const all = this.library.sorted('title').map(t => t.id)
+      if (all.length) this.playList(all, this.shuffle ? -1 : 0)
+      return
+    }
+    if (!this.audio.src) { this.load(true, this.pendingPosition || 0); return }
+    this.audio.play().catch(() => {})
+  }
+
+  pause() { this.audio.pause() }
+
+  toggle() { this.playing ? this.pause() : this.play() }
+
+  seek(sec) {
+    const d = this.duration
+    this.audio.currentTime = Math.max(0, Math.min(d ? d - 0.25 : sec, sec))
+    this.updatePosition()
+    this.emit('time')
+  }
+
+  next(auto = false) {
+    if (!this.queue.length) return
+    if (this.manualAhead > 0) this.manualAhead--
+    if (this.index < this.queue.length - 1) { this.index++; this.load(true); return }
+    if (this.repeat === 'all') {
+      if (this.shuffle && this.backup) this.queue = shuffled(this.backup)
+      this.index = 0
+      this.load(true)
+      return
+    }
+    if (auto) { this.pause(); this.seek(0); return }
+    this.index = 0
+    this.load(false)
+  }
+
+  prev() {
+    if (this.position > 3 || this.index <= 0) { this.seek(0); if (!this.playing) this.play(); return }
+    this.index--
+    this.load(true)
+  }
+
+  jump(i) {
+    if (i < 0 || i >= this.queue.length) return
+    this.manualAhead = Math.max(0, this.manualAhead - Math.max(0, i - this.index))
+    this.index = i
+    this.load(true)
+  }
+
+  onEnded() {
+    if (this.sleepEndOfTrack) { this.setSleep(0); this.seek(0); return }
+    if (this.repeat === 'one') { this.seek(0); this.audio.play().catch(() => {}); return }
+    this.next(true)
+  }
+
+  setShuffle(on) {
+    on = !!on
+    if (on === this.shuffle) return
+    this.shuffle = on
+    const cur = this.queue[this.index]
+    if (on) {
+      if (!this.backup) this.backup = [...this.queue]
+      const before = this.queue.slice(0, this.index + 1)
+      const after = shuffled(this.queue.slice(this.index + 1))
+      this.queue = [...before, ...after]
+    } else if (this.backup) {
+      const manual = this.queue.slice(this.index + 1, this.index + 1 + this.manualAhead)
+      const base = this.backup.filter(id => !manual.includes(id))
+      let i = base.indexOf(cur)
+      if (i < 0) { base.unshift(cur); i = 0 }
+      base.splice(i + 1, 0, ...manual)
+      this.queue = base
+      this.index = i
+    }
+    this.save()
+    this.emit()
+  }
+
+  cycleRepeat() {
+    this.repeat = this.repeat === 'off' ? 'all' : this.repeat === 'all' ? 'one' : 'off'
+    this.save()
+    this.emit()
+  }
+
+  // ---------- queue edits ----------
+  playNext(ids) {
+    ids = [].concat(ids)
+    if (!this.current) { this.playList(ids, 0, { label: '' }); return }
+    this.queue.splice(this.index + 1, 0, ...ids)
+    this.manualAhead += ids.length
+    this.save()
+    this.emit()
+  }
+
+  addToQueue(ids) {
+    ids = [].concat(ids)
+    if (!this.current) { this.playList(ids, 0, { label: '' }); return }
+    this.queue.splice(this.index + 1 + this.manualAhead, 0, ...ids)
+    this.manualAhead += ids.length
+    this.save()
+    this.emit()
+  }
+
+  removeAt(i) {
+    if (i === this.index || i < 0 || i >= this.queue.length) return
+    if (i > this.index && i <= this.index + this.manualAhead) this.manualAhead--
+    this.queue.splice(i, 1)
+    if (i < this.index) this.index--
+    this.save()
+    this.emit()
+  }
+
+  move(from, to) {
+    if (from === to || from < 0 || to < 0 || from >= this.queue.length || to >= this.queue.length) return
+    const cur = this.queue[this.index]
+    const [id] = this.queue.splice(from, 1)
+    this.queue.splice(to, 0, id)
+    this.index = this.queue.indexOf(cur)
+    this.save()
+    this.emit()
+  }
+
+  clearUpcoming() {
+    this.queue = this.queue.slice(0, this.index + 1)
+    this.manualAhead = 0
+    this.save()
+    this.emit()
+  }
+
+  // ---------- sleep timer ----------
+  setSleep(minutes) {
+    clearTimeout(this.sleepTimer)
+    this.sleepEndOfTrack = minutes === 'track'
+    this.sleepAt = typeof minutes === 'number' && minutes > 0 ? Date.now() + minutes * 60000 : 0
+    if (this.sleepAt) this.sleepTimer = setTimeout(() => { this.pause(); this.sleepAt = 0; this.emit() }, minutes * 60000)
+    this.emit()
+  }
+}

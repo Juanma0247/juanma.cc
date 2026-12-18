@@ -183,6 +183,7 @@ export interface I18n {
   }
   space: {
     title: string
+    music: string
     intro: string
     settingsTitle: string
     backToNotes: string
@@ -1472,6 +1473,7 @@ export const en: I18n = {
   },
   space: {
     title: 'Space',
+    music: 'Music',
     intro: 'Your personal area — private data and tools. Requires an authorized account.',
     settingsTitle: 'Web settings',
     backToNotes: 'Back to notes',

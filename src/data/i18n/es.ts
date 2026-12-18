@@ -1050,6 +1050,7 @@ export const es: I18n = {
   },
   space: {
     title: 'Space',
+    music: 'Música',
     intro: 'Tu área personal — datos y herramientas privadas. Requiere una cuenta autorizada.',
     settingsTitle: 'Ajustes web',
     backToNotes: 'Volver a las notas',
