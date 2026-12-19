@@ -29,7 +29,7 @@
   overflow-wrap: anywhere;
 }
 
-.awuContent a:not(.awuDocLink):not(.awuBack) {
+.awuContent a:not(.awuDocLink) {
   color: var(--color-primary);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -311,22 +311,8 @@
   margin: 0 0 .5rem;
 }
 
-.awuBack {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  margin-top: 1.25rem;
-  color: var(--color-muted);
-  text-decoration: none;
-  font-size: .95rem;
-}
-
-.awuBack:hover {
-  color: var(--color-primary);
-}
-
 .awuDocHead {
-  margin: 1.25rem 0 1rem;
+  margin: 2rem 0 1rem;
 }
 
 .awuDocIcon {

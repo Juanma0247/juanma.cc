@@ -5,7 +5,6 @@ const CONTACT = '<a href="mailto:juanma@juanma.cc">juanma@juanma.cc</a>'
 const en = {
   common: {
     updated: 'Last updated: November 7, 2026',
-    backToApp: 'Back to WiFi UNAL',
     contact: 'Contact',
     legalNav: 'Legal documents',
     terms: 'Terms of use',
@@ -129,7 +128,6 @@ const en = {
 const es: typeof en = {
   common: {
     updated: 'Última actualización: 7 de noviembre de 2026',
-    backToApp: 'Volver a WiFi UNAL',
     contact: 'Contacto',
     legalNav: 'Documentos legales',
     terms: 'Términos de uso',
