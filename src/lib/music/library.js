@@ -3,7 +3,7 @@ import { ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 
 import { PATHS, LIMITS } from './config.js'
 import { splitArtists } from './names.js'
 
-const CACHE = { tracks: 'jm-music-tracks', playlists: 'jm-music-playlists', stats: 'jm-music-stats' }
+const CACHE = { tracks: 'jm-music-tracks', playlists: 'jm-music-playlists', stats: 'jm-music-stats', trash: 'jm-music-trash' }
 export const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
 function readCache(key, fallback) {
@@ -52,6 +52,7 @@ export class Library {
     this.raw = readCache(CACHE.tracks, {})
     this.playlistsRaw = readCache(CACHE.playlists, {})
     this.stats = readCache(CACHE.stats, {})
+    this.trashRaw = readCache(CACHE.trash, {})
     this.listeners = new Set()
     this.unsubs = []
     this.loaded = Object.keys(this.raw).length > 0
@@ -66,6 +67,7 @@ export class Library {
       listen(PATHS.tracks, v => { this.raw = v; this.loaded = true; writeCache(CACHE.tracks, v); this.rebuild() })
       listen(PATHS.playlists, v => { this.playlistsRaw = v; writeCache(CACHE.playlists, v); this.rebuild() })
       listen(PATHS.stats, v => { this.stats = v; writeCache(CACHE.stats, v) })
+      listen(PATHS.trash, v => { this.trashRaw = v; writeCache(CACHE.trash, v); this.rebuild() })
     })
     return this
   }
@@ -95,6 +97,7 @@ export class Library {
     }
     this.artists = [...map.values()].sort((a, b) => collator.compare(a.name, b.name))
     for (const a of this.artists) a.tracks.sort((x, y) => collator.compare(x.title, y.title))
+    this.trash = Object.entries(this.trashRaw).map(([id, v]) => normalizeTrack(id, v)).sort((a, b) => (b.trashed || 0) - (a.trashed || 0))
     this.version = (this.version || 0) + 1
   }
 
@@ -193,14 +196,36 @@ export class Library {
     await update(ref(this.db, `${PATHS.tracks}/${id}`), patch)
   }
 
-  async deleteTrack(id) {
-    const t = this.get(id)
-    if (!t) return
-    const updates = { [`${PATHS.tracks}/${id}`]: null, [`${PATHS.stats}/${id}`]: null }
-    for (const p of this.playlists) {
-      if (p.tracks.includes(id)) updates[`${PATHS.playlists}/${p.id}/tracks`] = p.tracks.filter(x => x !== id)
+  // The trash keeps the record and its files, plus the playlists it was in,
+  // so a restore puts everything back.
+  async trashTrack(id) {
+    const raw = this.raw[id]
+    if (!raw) return
+    const inPlaylists = this.playlists.filter(p => p.tracks.includes(id))
+    const updates = {
+      [`${PATHS.tracks}/${id}`]: null,
+      [`${PATHS.trash}/${id}`]: { ...raw, trashed: Date.now(), playlists: inPlaylists.map(p => p.id) },
+    }
+    for (const p of inPlaylists) updates[`${PATHS.playlists}/${p.id}/tracks`] = p.tracks.filter(x => x !== id)
+    await update(ref(this.db), updates)
+  }
+
+  async restoreTrack(id) {
+    const raw = this.trashRaw[id]
+    if (!raw) return
+    const { trashed, playlists = [], ...track } = raw
+    const updates = { [`${PATHS.trash}/${id}`]: null, [`${PATHS.tracks}/${id}`]: track }
+    for (const pid of playlists) {
+      const p = this.playlists.find(x => x.id === pid)
+      if (p && !p.tracks.includes(id)) updates[`${PATHS.playlists}/${pid}/tracks`] = [...p.tracks, id]
     }
     await update(ref(this.db), updates)
+  }
+
+  async purgeTrack(id) {
+    const t = this.trashRaw[id]
+    if (!t) return
+    await update(ref(this.db), { [`${PATHS.trash}/${id}`]: null, [`${PATHS.stats}/${id}`]: null })
     for (const path of [t.audioPath, t.coverPath]) {
       if (path) await deleteObject(sref(this.storage, path)).catch(() => {})
     }

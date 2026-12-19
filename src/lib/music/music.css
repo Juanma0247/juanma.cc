@@ -80,8 +80,6 @@
 .mu-actions .nt-btn { min-height: 2.5rem; }
 .mu-sort { margin-left: auto; font-size: 0.88rem !important; color: var(--nt-soft) !important; }
 .mu-sub { margin: 0.15rem 0.5rem; font-size: 0.82rem; color: var(--nt-muted); }
-.mu-offline { display: flex; align-items: center; gap: 0.35rem; }
-.mu-offline .nt-ic { width: 0.95rem; height: 0.95rem; }
 .mu-empty { margin: 3rem 1rem; text-align: center; color: var(--nt-muted); line-height: 1.5; }
 .mu-group { margin: 1rem 0.5rem 0.35rem; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--nt-soft); }
 .mu-bar .mu-group { margin-top: 0.5rem; margin-bottom: 0.25rem; }
@@ -113,7 +111,6 @@
 .mu-row__text b, .mu-row__text small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mu-row__text b { font-weight: 600; font-size: 0.98rem; }
 .mu-row__text small { color: var(--nt-muted); font-size: 0.82rem; display: flex; align-items: center; gap: 0.25rem; }
-.mu-row__text small .mu-local { width: 0.85rem; height: 0.85rem; color: var(--nt-primary); flex-shrink: 0; }
 .mu-row > .nt-ic { color: var(--nt-muted); }
 .mu-row .nt-icon { width: 2.5rem; height: 2.5rem; }
 .mu-row__more { opacity: 0.7; }
@@ -346,6 +343,17 @@
 .mu-help { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 .mu-help li { display: flex; gap: 0.75rem; line-height: 1.45; font-size: 0.92rem; }
 .mu-help .nt-ic { color: var(--nt-primary); margin-top: 0.1rem; }
+.mu-info { margin: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.mu-info > div { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; align-items: center; }
+.mu-info .nt-ic { grid-row: span 2; color: var(--nt-primary); }
+.mu-info dt { font-size: 0.8rem; color: var(--nt-muted); }
+.mu-info dd { margin: 0; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.mu-trash__list { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; margin: 0 -0.5rem; }
+.mu-trash__list .mu-row { cursor: default; }
+.mu-check-row { display: flex; align-items: center; gap: 0.65rem; font-size: 0.95rem; cursor: pointer; }
+.mu-check-row input { width: 1.1rem; height: 1.1rem; accent-color: var(--nt-primary); flex-shrink: 0; }
+.mu-keys-status { margin: 0; }
+.mu-keys-status.is-on { color: var(--nt-primary); }
 .mu-pick { display: flex; flex-direction: column; max-height: 50vh; overflow-y: auto; }
 
 .mu-drop {

@@ -10,7 +10,7 @@ import { buildIndex, search, searchArtists } from './search.js'
 import { normalizeTitle, isValidTitle, splitArtists, splitTagArtists, artistKey } from './names.js'
 import { readFileTags, audioDuration } from './id3.js'
 
-const LS = { user: 'jm-notes-user', ui: 'jm-music-ui' }
+const LS = { user: 'jm-notes-user', ui: 'jm-music-ui', keys: 'jm-music-keys' }
 const SORTS = ['title', 'title-desc', 'artist', 'recent', 'plays']
 const SORT_LABEL = { title: 'sortTitle', 'title-desc': 'sortTitleDesc', artist: 'sortArtist', recent: 'sortRecent', plays: 'sortPlays' }
 
@@ -38,6 +38,7 @@ export function mountMusic(root, opts) {
     notesHref = '',
     offline = null,
     mediaSession,
+    hardKeys = null,
   } = opts
 
   const auth = getAuth(firebaseApp)
@@ -226,7 +227,6 @@ export function mountMusic(root, opts) {
   function row(track, i, { removable = false, grip = false, current = false } = {}) {
     const sel = state.selecting
     const on = state.selected.has(track.id)
-    const local = offline?.isLocal(track.id)
     return `
       <div class="mu-row${current ? ' is-current' : ''}${on ? ' is-selected' : ''}" data-row data-id="${track.id}" data-i="${i}">
         ${grip ? `<span class="mu-grip" data-grip>${icon('grip')}</span>` : ''}
@@ -234,7 +234,7 @@ export function mountMusic(root, opts) {
         ${cover(track)}
         <span class="mu-row__text">
           <b>${esc(track.title)}</b>
-          <small>${local ? icon('device', 'mu-local') : ''}${esc(track.artist || '')}${track.album ? ` · ${esc(track.album)}` : ''}</small>
+          <small>${esc(track.artist || '')}${track.album ? ` · ${esc(track.album)}` : ''}</small>
         </span>
         <span class="mu-time">${fmtTime(track.duration)}</span>
         ${removable ? `<button class="nt-icon" data-act="row-remove" data-t-title="remove">${icon('x')}</button>` : ''}
@@ -259,15 +259,6 @@ export function mountMusic(root, opts) {
       </div>`
   }
 
-  function offlineLine() {
-    if (!offline) return ''
-    const s = offline.status()
-    const parts = [t('offlineCount', { n: s.local, total: library.tracks.length })]
-    if (s.active) parts.push(t('downloading', { i: s.active.i, n: s.active.n }))
-    else if (s.waiting) parts.push(t('downloadPaused'))
-    return `<p class="mu-sub mu-offline">${icon('device')}<span>${parts.join(' · ')}</span></p>`
-  }
-
   function renderSongs() {
     const list = library.sorted(state.sort)
     visibleIds = list.map(x => x.id)
@@ -288,8 +279,6 @@ export function mountMusic(root, opts) {
         ${headerActions()}
         <button class="nt-btn nt-btn--ghost mu-sort" data-act="menu-sort">${icon('sort')}<span>${t(SORT_LABEL[state.sort])}</span></button>
       </div>
-      <p class="mu-sub">${count(list.length, 'songCount', 'songsCount')} · ${fmtTime(list.reduce((s, x) => s + (x.duration || 0), 0))}</p>
-      ${offlineLine()}
       <div class="mu-list">${body}</div>`
   }
 
@@ -594,7 +583,7 @@ export function mountMusic(root, opts) {
       { icon: 'checkCircle', label: t('select'), run: () => startSelect(track.id) },
       '-',
       { icon: 'edit', label: t('edit'), run: () => openEdit(track) },
-      { icon: 'trash', label: t('delete'), danger: true, run: () => confirmDelete([track.id]) },
+      { icon: 'trash', label: t('delete'), danger: true, run: () => moveToTrash([track.id]) },
     ])
   }
 
@@ -611,8 +600,10 @@ export function mountMusic(root, opts) {
     openMenu(anchor, [
       { icon: 'upload', label: t('upload'), run: () => openUpload() },
       offline && { icon: 'download', label: t('wifiOnly'), on: offline.wifiOnly, run: () => { offline.setWifiOnly(!offline.wifiOnly); scheduleRender() } },
-      offline && offline.bytes && { icon: 'device', label: t('storageUsed', { size: fmtSize(offline.bytes()) }) },
+      hardKeys && { icon: 'buttons', label: t('keys'), run: openKeys },
+      { icon: 'trash', label: library.trash.length ? t('trashCount', { n: library.trash.length }) : t('trash'), run: openTrash },
       { icon: 'help', label: t('help'), run: openHelp },
+      { icon: 'info', label: t('info'), run: openInfo },
       '-',
       { icon: 'logout', label: `${t('signOut')}${user?.email ? ` (${user.email})` : ''}`, run: doSignOut },
     ])
@@ -634,7 +625,7 @@ export function mountMusic(root, opts) {
         if (name) library.renamePlaylist(p.id, name)
       } },
       { icon: 'trash', label: t('deletePlaylist'), danger: true, run: async () => {
-        if (await confirmDialog(t('confirmDeletePlaylist', { name: p.name }), t('delete'))) {
+        if (await confirmDialog(t('confirmDeletePlaylist', { name: p.name }), t('deleteOk'))) {
           await library.deletePlaylist(p.id)
           navigate({ playlist: null })
         }
@@ -645,6 +636,7 @@ export function mountMusic(root, opts) {
   // ---------- dialogs ----------
   function showDialog(html, cls = '') {
     els.dialog.className = `mu-dialog ${cls}`
+    delete els.dialog.dataset.view
     els.dialog.innerHTML = html
     applyLabels(els.dialog)
     if (!els.dialog.open) els.dialog.showModal()
@@ -698,6 +690,130 @@ export function mountMusic(root, opts) {
       </form>`)
   }
 
+  const openDialog = () => els.dialog.open ? els.dialog.dataset.view || '' : ''
+  function refreshDialog(view) {
+    if (openDialog() !== view) return
+    if (view === 'info') openInfo()
+    else if (view === 'trash') openTrash()
+  }
+  els.dialog.addEventListener('close', () => { delete els.dialog.dataset.view })
+
+  function openInfo() {
+    const total = library.tracks.reduce((s, x) => s + (x.duration || 0), 0)
+    const items = [
+      ['music', t('infoSongs'), `${count(library.tracks.length, 'songCount', 'songsCount')} · ${fmtTime(total)}`],
+      ['user', t('infoArtists'), String(library.artists.length)],
+      ['playlist', t('infoPlaylists'), String(library.playlists.length)],
+    ]
+    if (offline) {
+      const s = offline.status()
+      const parts = [t('offlineCount', { n: s.local, total: library.tracks.length })]
+      if (s.active) parts.push(t('downloading', { i: s.active.i, n: s.active.n }))
+      else if (s.waiting) parts.push(t('downloadPaused'))
+      items.push(['device', t('infoDevice'), parts.join(' · ')])
+      if (offline.bytes) items.push(['download', t('infoStorage'), fmtSize(offline.bytes())])
+    }
+    items.push(['trash', t('infoTrash'), count(library.trash.length, 'songCount', 'songsCount')])
+    showDialog(`
+      <form method="dialog" class="mu-form">
+        <h3>${t('info')}</h3>
+        <dl class="mu-info">
+          ${items.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+        </dl>
+        <div class="mu-form__actions"><button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button></div>
+      </form>`)
+    els.dialog.dataset.view = 'info'
+  }
+
+  function openTrash() {
+    const list = library.trash
+    showDialog(`
+      <form method="dialog" class="mu-form mu-trash">
+        <h3>${t('trash')}</h3>
+        <p class="mu-sub">${list.length ? t('trashDesc') : t('trashEmpty')}</p>
+        ${list.length ? `<div class="mu-trash__list">${list.map(tr => `
+          <div class="mu-row" data-trash-id="${tr.id}">
+            ${cover(tr)}
+            <span class="mu-row__text"><b>${esc(tr.title)}</b><small>${esc(tr.artist || '')}</small></span>
+            <button type="button" class="nt-icon" data-trash-act="restore" data-t-title="restore">${icon('restore')}</button>
+            <button type="button" class="nt-icon mu-danger" data-trash-act="purge" data-t-title="purge">${icon('trash')}</button>
+          </div>`).join('')}</div>` : ''}
+        <div class="mu-form__actions">
+          ${list.length ? `<button type="button" class="nt-btn nt-btn--ghost mu-danger" data-trash-act="purge-all">${icon('trash')}<span>${t('purgeAll')}</span></button><span class="mu-grow"></span>` : ''}
+          <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
+        </div>
+      </form>`)
+    els.dialog.dataset.view = 'trash'
+  }
+
+  els.dialog.addEventListener('click', async e => {
+    const b = e.target.closest('[data-trash-act]')
+    if (!b) return
+    const id = b.closest('[data-trash-id]')?.dataset.trashId
+    const fail = err => toast(err?.message || String(err))
+    if (b.dataset.trashAct === 'restore') {
+      await library.restoreTrack(id).then(() => toast(t('restored')), fail)
+    } else if (b.dataset.trashAct === 'purge') {
+      const tr = library.trash.find(x => x.id === id)
+      if (await confirmDialog(t('confirmPurge', { name: tr?.title || '' }), t('purge'))) {
+        await library.purgeTrack(id).then(() => toast(t('purged')), fail)
+      }
+      openTrash()
+    } else if (b.dataset.trashAct === 'purge-all') {
+      const ids = library.trash.map(x => x.id)
+      if (await confirmDialog(t('confirmPurgeAll', { n: ids.length }), t('purgeAll'))) {
+        for (const x of ids) await library.purgeTrack(x).catch(fail)
+        toast(t('purged'))
+      }
+      openTrash()
+    }
+  })
+
+  // ---------- phone buttons (app only) ----------
+  const keysOn = () => readJSON(LS.keys, true) !== false
+  let keysActive = null
+  function syncKeys() {
+    if (!hardKeys) return
+    const active = keysOn() && player.playing
+    if (active === keysActive) return
+    keysActive = active
+    hardKeys.setActive(active)
+  }
+  hardKeys?.onAction(action => {
+    if (action === 'next') player.next()
+    else if (action === 'prev') player.prev()
+    else if (action === 'trash') trashCurrent()
+  })
+
+  async function openKeys() {
+    const service = await hardKeys.status().then(s => s.service, () => false)
+    showDialog(`
+      <form method="dialog" class="mu-form">
+        <h3>${t('keysTitle')}</h3>
+        <label class="mu-check-row"><input type="checkbox" data-keys-toggle ${keysOn() ? 'checked' : ''} /><span>${t('keysOn')}</span></label>
+        <ul class="mu-help">
+          <li>${icon('next')}<span>${t('keysNext')}</span></li>
+          <li>${icon('prev')}<span>${t('keysPrev')}</span></li>
+          <li>${icon('volume')}<span>${t('keysHold')}</span></li>
+          <li>${icon('trash')}<span>${t('keysTrash')}</span></li>
+          <li>${icon('info')}<span>${t('keysPower')}</span></li>
+          <li>${icon('device')}<span>${t('keysScreenOff')}</span></li>
+        </ul>
+        <p class="mu-sub mu-keys-status${service ? ' is-on' : ''}">${t(service ? 'keysServiceOn' : 'keysServiceOff')}</p>
+        <div class="mu-form__actions">
+          <button type="button" class="nt-btn" data-keys-settings>${t('keysOpenSettings')}</button>
+          <span class="mu-grow"></span>
+          <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
+        </div>
+      </form>`)
+    els.dialog.dataset.view = 'keys'
+    els.dialog.querySelector('[data-keys-toggle]').addEventListener('change', e => {
+      try { localStorage.setItem(LS.keys, JSON.stringify(e.target.checked)) } catch {}
+      syncKeys()
+    })
+    els.dialog.querySelector('[data-keys-settings]').addEventListener('click', () => hardKeys.openSettings())
+  }
+
   async function pickPlaylist(ids) {
     const list = library.playlists
     showDialog(`
@@ -735,16 +851,19 @@ export function mountMusic(root, opts) {
     if (p) await library.setPlaylistTracks(pid, p.tracks.filter(x => x !== tid))
   }
 
-  async function confirmDelete(ids) {
-    const first = library.get(ids[0])
-    const msg = ids.length === 1 ? t('confirmDelete', { name: first?.title || '' }) : t('confirmDeleteMany', { n: ids.length })
-    if (!(await confirmDialog(msg, t('delete')))) return
+  async function moveToTrash(ids, { skip = false } = {}) {
+    if (skip && ids.includes(player.current?.id)) player.next()
+    else if (ids.includes(player.current?.id)) player.pause()
     for (const id of ids) {
-      if (player.current?.id === id) { player.pause() }
-      await library.deleteTrack(id).catch(err => toast(err?.message || String(err)))
+      await library.trashTrack(id).catch(err => toast(err?.message || String(err)))
     }
     stopSelect()
-    toast(t('deleted'))
+    toast(ids.length === 1 ? t('deleted') : t('deletedMany', { n: ids.length }))
+  }
+
+  function trashCurrent() {
+    const cur = player.current
+    if (cur) moveToTrash([cur.id], { skip: true })
   }
 
   // ---------- upload ----------
@@ -977,7 +1096,7 @@ export function mountMusic(root, opts) {
       case 'delete': {
         const id = upload.items[0].editId
         els.dialog.close()
-        confirmDelete([id])
+        moveToTrash([id])
         break
       }
     }
@@ -1272,7 +1391,7 @@ export function mountMusic(root, opts) {
       }
       case 'sel-delete': {
         const ids = selectedIds()
-        if (ids.length) confirmDelete(ids)
+        if (ids.length) moveToTrash(ids)
         break
       }
     }
@@ -1301,14 +1420,17 @@ export function mountMusic(root, opts) {
     offline?.sync(library.tracks)
     scheduleRender()
     renderPlayer()
+    refreshDialog('info')
+    refreshDialog('trash')
   })
   player.subscribe(kind => {
     if (kind === 'time') { renderTime(); return }
+    syncKeys()
     if (kind === 'error') toast(t('error'))
     renderPlayer()
     if (kind === 'track' || state.tab === 'queue') scheduleRender()
   })
-  offline?.subscribe(() => { if (state.tab === 'songs' && !state.query) scheduleRender() })
+  offline?.subscribe(() => refreshDialog('info'))
 
   function renderStatus() {
     root.dataset.status = state.online ? 'synced' : state.authed ? 'offline' : 'loading'
