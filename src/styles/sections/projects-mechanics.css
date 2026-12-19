@@ -6,8 +6,8 @@
   --mx-third: oklch(from var(--color-primary) l c calc(h - 130));
   --mx-bad: oklch(0.6 0.19 25);
   --mx-warn: oklch(0.72 0.15 75);
-  --mx-card: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
-  --mx-line: color-mix(in srgb, var(--color-muted) 45%, transparent);
+  --mx-card: var(--color-card);
+  --mx-line: var(--color-line);
   color: var(--color-text);
   padding-block: .5rem 0;
 }
@@ -170,9 +170,8 @@
 .mxStageCard {
   position: relative;
   background: var(--mx-card);
-  border: var(--border-width) solid var(--color-primary);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-primary);
   aspect-ratio: 16 / 10;
   overflow: hidden;
 }
@@ -498,9 +497,9 @@
   gap: .2rem;
   margin-top: .45rem;
   padding: .35rem .8rem;
-  border: var(--border-width) solid var(--color-primary);
+  border: 1px solid var(--color-tint-line);
   border-radius: var(--radius-md);
-  background: var(--primary-05);
+  background: var(--color-panel);
   max-width: 100%;
   overflow-x: auto;
 }
@@ -509,9 +508,9 @@
 
 .mxResult {
   padding: .35rem .7rem;
-  border: var(--border-width) solid var(--color-primary);
+  border: 1px solid var(--color-tint-line);
   border-radius: var(--radius-md);
-  background: var(--primary-05);
+  background: var(--color-panel);
   max-width: 100%;
   overflow-x: auto;
 }
@@ -564,7 +563,7 @@
 
 .mxEventHead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; }
 .mxEventTitle { margin: 0; font-family: var(--font-bold); font-size: .92rem; color: var(--color-primary); }
-.mxEventGo { padding: .15rem .45rem; font-size: .72rem; box-shadow: .06rem .06rem 0 var(--color-primary); }
+.mxEventGo { padding: .15rem .45rem; font-size: .72rem; }
 .mxEvent .mxEq { font-size: .92rem; }
 .mxEventCond { margin: 0 0 .2rem; font-size: .8rem; color: var(--color-muted); }
 
@@ -807,9 +806,8 @@
 }
 
 .mxHubArt {
-  border: var(--border-width) solid var(--color-primary);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-primary);
   background: var(--mx-card);
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -837,9 +835,8 @@
 }
 
 .mxHubCard:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-primary);
-  transform: translate(-.1rem, -.1rem);
+  border-color: var(--color-line-strong);
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-bg));
   color: inherit;
 }
 

@@ -217,8 +217,7 @@
   gap: 1rem;
   padding: 1.4rem;
   border-radius: var(--radius-lg);
-  border: var(--border-width) solid var(--color-primary);
-  box-shadow: var(--shadow-primary);
+  border: 1px solid var(--color-tint-line);
 }
 
 .awuCallout > svg {

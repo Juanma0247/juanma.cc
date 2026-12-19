@@ -7,7 +7,7 @@
 
 .p15-hint { color: var(--color-muted); font-style: italic; text-align: center; padding: 1.5rem 1rem; }
 
-.p15-result-step { display: flex; align-items: center; justify-content: space-between; padding: .6rem 1rem; border-radius: .5rem; border: 1px solid var(--color-primary); background-color: rgba(0,136,136,.08); box-shadow: .15rem .15rem 0 var(--color-primary); }
+.p15-result-step { display: flex; align-items: center; justify-content: space-between; padding: .6rem 1rem; border-radius: .5rem; border: 1px solid var(--color-line); background-color: var(--color-panel); }
 .p15-final-label { font-family: var(--font-bold); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-primary); }
 .p15-final-value { font-family: JetBrainsMono, monospace; font-size: 1.5rem; color: var(--color-primary); }
 
@@ -28,7 +28,7 @@
 .p15-step-detail { font-size: .8rem; color: var(--color-muted); font-style: italic; }
 .p15-strip-wrap { margin-top: .5rem; }
 
-.p15-block-strip { font-family: JetBrainsMono, monospace; font-size: .72rem; border: 1px solid var(--color-primary); border-radius: .5rem; overflow: hidden; box-shadow: .15rem .15rem 0 var(--color-primary); }
+.p15-block-strip { font-family: JetBrainsMono, monospace; font-size: .72rem; border: 1px solid var(--color-line); border-radius: .5rem; overflow: hidden; }
 .p15-bheader { display: grid; grid-template-columns: 9rem 12rem 1fr; padding: .35rem .75rem; background-color: var(--color-primary); color: var(--color-bg); font-weight: 700; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; gap: .5rem; }
 .p15-brow { display: grid; grid-template-columns: 9rem 12rem 1fr; padding: .38rem .75rem; gap: .5rem; border-top: 1px solid rgba(0,136,136,.12); transition: background .15s; align-items: center; }
 .p15-brow:hover { background-color: rgba(0,136,136,.05); }

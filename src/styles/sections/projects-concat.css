@@ -176,7 +176,7 @@
 }
 
 .p16-step {
-  border: var(--border-width) solid color-mix(in oklab, var(--color-primary) 28%, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--primary-05);
   overflow: hidden;

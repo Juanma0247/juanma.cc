@@ -51,11 +51,19 @@ Cómo funciona:
 
 ## Botones (mismo diseño que la app)
 
-- Desde el 18 dic 2026 los botones del sitio copian los de la app (`.nt-btn` / `.nt-icon` de `src/lib/notes/notes.css`): píldora con borde fino (`--color-line`), fondo transparente, texto normal, resaltado suave al pasar el cursor (`--color-hover`) y sin la sombra desplazada de antes (`btn-press` y `--shadow-primary` ya no se usan en botones; siguen en tarjetas y campos).
+- Desde el 18 dic 2026 los botones del sitio copian los de la app (`.nt-btn` / `.nt-icon` de `src/lib/notes/notes.css`): píldora con borde fino (`--color-line`), fondo transparente, texto normal, resaltado suave al pasar el cursor (`--color-hover`) y sin la sombra desplazada de antes (`btn-press` y `--shadow-primary` ya no existen).
 - Base en `styles/forms.css` (sección 8) para todo `<button>` y para enlaces con clase `.btn`: variantes `is-solid` (relleno teal, texto blanco), `is-danger`, `is-ghost`, `is-sm` e `is-icon` (cuadrado redondeado de 2,75 rem sin borde). Las reglas base van dentro de `:where()` (especificidad 0) para que cualquier clase de un componente gane sin `!important`. Tokens nuevos en `tokens.css`: `--color-line`, `--color-hover`, `--color-soft`, `--color-danger`.
 - **Enlaces con forma de botón**: usar `class="btn"` (más variantes), no estilos propios.
 - **Selección** (pestañas, controles segmentados `.seg-ctrl`, chips como `.p18PickBtn`, `.mxCond`, `.settings-theme__btn`, y el ítem activo de la navbar): tinte teal suave con texto teal, como las pestañas de la app. El relleno teal sólido queda para la acción principal.
 - La página `/design-test` muestra la base.
+
+## Tarjetas y campos (mismo diseño que la app)
+
+- Desde el 19 dic 2026 tarjetas, paneles y campos también siguen la app: borde fino neutro (`--color-line`), fondos de panel neutros (`--color-panel` 3 %, `--color-card` 4,5 % del color del texto) en vez del tinte teal, esquinas más redondas (`--radius-sm` .4rem, `--radius-md` .65rem, `--radius-lg` 1rem, `--radius-card` 1.25rem para tarjetas grandes) y nada de sombras desplazadas ni bordes teal de 1,5 px (`--border-width` vale 1px).
+- Al pasar el cursor por una tarjeta enlazable: fondo un poco más claro y borde `--color-line-strong`, sin desplazarla.
+- Recuadros que destacan algo (teorema, veredicto, resultado): `1px solid var(--color-tint-line)`. Las barras laterales teal de citas y pasos se mantienen.
+- Campos (`input`, `select`, `textarea`): fondo `--color-panel`, borde `--color-line`, foco con `outline: var(--focus-ring)`. Casillas y radios con borde neutro que se vuelve teal al marcarse. Deslizadores con riel fino y botón teal. Resultados de solo lectura (`output`) con tinte `--color-tint` y texto teal. Cabeceras de tabla con tinte en vez de relleno teal.
+- Las tarjetas de Proyectos conservan el color y la forma del punto de cada categoría, pero ya no tienen texturas ni bordes de color.
 
 ## Física Mecánica (`/projects/fisica-mecanica`)
 

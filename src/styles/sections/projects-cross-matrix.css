@@ -23,8 +23,8 @@
   z-index: 2;
   max-width: min(22rem, calc(100vw - 2rem));
   padding: 1rem 1.1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -87,8 +87,8 @@
   right: 1rem;
   padding: .6rem .9rem;
   font-size: .9rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);

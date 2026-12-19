@@ -18,53 +18,31 @@
   justify-content: space-between;
   gap: .75rem;
   padding: 1.125rem;
-  border-radius: var(--radius-lg);
-  border: var(--border-width) solid color-mix(in oklab, var(--accent) 30%, transparent);
-  background-color: color-mix(in oklab, var(--accent) 4%, transparent);
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--accent) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--accent) 8%, transparent) 1px, transparent 1px);
-  background-size: 1.625rem 1.625rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background: var(--color-card);
   color: var(--color-text);
   text-decoration: none;
   overflow: hidden;
-  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  transition: background .2s ease, border-color .2s ease;
 }
 
-.mosaic-card:hover,
+.mosaic-card:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-bg));
+  border-color: var(--color-line-strong);
+}
+
 .mosaic-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 14px 40px -14px color-mix(in oklab, var(--accent) 50%, transparent);
-  outline: none;
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
-/* ── Categorías: acento + textura + forma propias ── */
+/* Each category keeps its accent color and the shape of its dot. */
 
 .mosaic-card[data-cat="p"] { --accent: var(--cat-p); }
-
-.mosaic-card[data-cat="t"] {
-  --accent: var(--cat-t);
-  border-style: dashed;
-  border-radius: var(--radius-md);
-  background-image: repeating-linear-gradient(45deg, color-mix(in oklab, var(--accent) 6%, transparent) 0 1px, transparent 1px .75rem);
-}
-
-.mosaic-card[data-cat="g"] {
-  --accent: var(--cat-g);
-  border-radius: 1.4rem;
-  background-image: radial-gradient(color-mix(in oklab, var(--accent) 12%, transparent) 1.5px, transparent 1.5px);
-  background-size: 1.125rem 1.125rem;
-}
-
-.mosaic-card[data-cat="b"] {
-  --accent: var(--cat-b);
-  border-radius: var(--radius-lg);
-  background-image:
-    linear-gradient(135deg, color-mix(in oklab, var(--accent) 10%, transparent) 0 40%, transparent 40%),
-    linear-gradient(color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px);
-  background-size: auto, 1.625rem 1.625rem;
-}
+.mosaic-card[data-cat="t"] { --accent: var(--cat-t); }
+.mosaic-card[data-cat="g"] { --accent: var(--cat-g); }
+.mosaic-card[data-cat="b"] { --accent: var(--cat-b); }
 
 [data-cat="b"] .mosaic-card__dot { border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent); }
 

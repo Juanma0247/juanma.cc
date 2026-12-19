@@ -53,7 +53,7 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
 
 .br-section {
   padding: 4rem 0 1rem;
-  border-top: 1px solid var(--primary-15);
+  border-top: 1px solid var(--color-line);
   scroll-margin-top: 4rem;
 }
 
@@ -626,8 +626,8 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
   align-items: center;
   padding: 2rem;
   border-radius: 1.1rem;
-  background: var(--primary-05);
-  border: 1px solid var(--primary-15);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
 }
 .br-kit > svg { width: 100%; }
 .br-kit p { margin-bottom: 1.2rem; max-width: 38rem; }

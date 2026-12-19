@@ -46,7 +46,7 @@ code *, pre *, kbd *, samp * {
   border-radius: 999px;
   overflow: hidden;
   background: var(--color-bg);
-  border: var(--border-width) solid var(--color-primary);
+  border: 1px solid var(--color-line);
   box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.28);
   opacity: 0;
   visibility: hidden;
@@ -122,16 +122,15 @@ code *, pre *, kbd *, samp * {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
-  border: var(--border-width) solid var(--color-primary);
+  border: 1.5px solid var(--color-line-strong);
   border-radius: var(--radius-sm);
-  box-shadow: .1rem .1rem 0 var(--color-primary);
   background: transparent;
   overflow: hidden;
-  transition: background var(--transition), box-shadow var(--transition);
+  transition: background var(--transition), border-color var(--transition);
 }
 
-.checkbox-container:hover svg { box-shadow: .15rem .15rem 0 var(--color-primary); }
-.checkbox-container input:checked ~ svg { background: var(--color-primary); }
+.checkbox-container:hover svg { border-color: var(--color-soft); }
+.checkbox-container input:checked ~ svg { background: var(--color-primary); border-color: var(--color-primary); }
 
 .checkbox-svg {
   fill: none;

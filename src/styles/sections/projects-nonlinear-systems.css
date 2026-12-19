@@ -59,8 +59,8 @@
 .p20FigureCard {
   position: relative;
   padding: .5rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   aspect-ratio: 1 / 1;
 }
@@ -93,8 +93,8 @@
   flex-direction: column;
   gap: 1.1rem;
   padding: 1.1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -154,7 +154,6 @@
 .p20Eq input.is-invalid,
 .p20ParamValue.is-invalid {
   border-color: oklch(0.58 0.2 25);
-  box-shadow: .15rem .15rem 0 oklch(0.58 0.2 25);
 }
 
 /* ── Parameters, one per free letter ────────────────────── */
@@ -253,8 +252,8 @@
   gap: .85rem;
   margin-top: 1.5rem;
   padding: 1rem 1.1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-panel);
+  border: 1px solid var(--color-tint-line);
   border-radius: var(--radius-lg);
 }
 
@@ -292,7 +291,7 @@
   gap: .45rem;
   padding: .3rem .6rem;
   background: var(--primary-10);
-  border: var(--border-width) solid var(--color-muted);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
@@ -329,7 +328,7 @@
   padding: .55rem .7rem;
   text-align: left;
   background: var(--primary-10);
-  border: var(--border-width) solid var(--color-muted);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   box-shadow: none;
   cursor: pointer;
@@ -469,8 +468,8 @@
 
 .p20GlobalRow {
   padding: .85rem 1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
@@ -512,8 +511,8 @@
   width: min(30rem, 100%);
   aspect-ratio: 1 / 1;
   padding: .5rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -543,8 +542,8 @@
 
 .p20Step {
   padding: .85rem 1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
@@ -585,8 +584,8 @@
 
 .p20TheoryCard {
   padding: .9rem 1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
@@ -652,7 +651,7 @@ body.p20FsLock { overflow: hidden; }
   .p20FsPanel {
     width: min(23rem, 42vw);
     min-width: 16rem;
-    border-left: var(--border-width) solid var(--color-muted);
+    border-left: 1px solid var(--color-line);
   }
 }
 
@@ -661,7 +660,7 @@ body.p20FsLock { overflow: hidden; }
   .p20FsStage { min-height: min(100vw, 46vh); }
   .p20FsPanel {
     max-height: 62vh;
-    border-top: var(--border-width) solid var(--color-muted);
+    border-top: 1px solid var(--color-line);
   }
 }
 

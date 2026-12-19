@@ -30,8 +30,8 @@
   flex-direction: column;
   gap: .85rem;
   padding: 1rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -103,8 +103,8 @@
 
 .p10Panel {
   padding: 1.1rem 1.2rem 1.25rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -163,7 +163,7 @@
   gap: .25rem;
   padding: .65rem .75rem;
   background: var(--color-bg);
-  border: var(--border-width) dashed var(--color-muted);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
 
@@ -208,7 +208,7 @@
 .p10Theory {
   margin-top: 3rem;
   padding-top: 2.25rem;
-  border-top: var(--border-width) solid var(--color-muted);
+  border-top: 1px solid var(--color-line);
 }
 
 .p10Theory > h3 { margin: 0 0 1.25rem; font-size: 1.3rem; }
@@ -229,8 +229,8 @@
    come away with. */
 .p10Statement {
   padding: 1.25rem 1.5rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-panel);
+  border: 1px solid var(--color-tint-line);
   border-left-width: .25rem;
   border-radius: var(--radius-lg);
 }
@@ -253,8 +253,8 @@
 
 .p10Step {
   padding: 1rem 1.15rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -278,7 +278,7 @@
 
 .p10Note {
   padding: 1rem 1.15rem;
-  border: var(--border-width) solid var(--color-muted);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -310,8 +310,8 @@
 
 .p10App {
   padding: 1rem 1.15rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-muted);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
@@ -325,8 +325,8 @@
   gap: 1rem;
   margin-top: 2.5rem;
   padding: 1.25rem 1.5rem;
-  background: var(--primary-05);
-  border: var(--border-width) solid var(--color-primary);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
 }
 
