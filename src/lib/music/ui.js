@@ -785,8 +785,7 @@ export function mountMusic(root, opts) {
     else if (action === 'trash') trashCurrent()
   })
 
-  async function openKeys() {
-    const service = await hardKeys.status().then(s => s.service, () => false)
+  function openKeys() {
     showDialog(`
       <form method="dialog" class="mu-form">
         <h3>${t('keysTitle')}</h3>
@@ -796,10 +795,7 @@ export function mountMusic(root, opts) {
           <li>${icon('prev')}<span>${t('keysPrev')}</span></li>
           <li>${icon('volume')}<span>${t('keysHold')}</span></li>
           <li>${icon('trash')}<span>${t('keysTrash')}</span></li>
-          <li>${icon('info')}<span>${t('keysPower')}</span></li>
-          <li>${icon('device')}<span>${t('keysScreenOff')}</span></li>
         </ul>
-        <p class="mu-sub mu-keys-status${service ? ' is-on' : ''}">${t(service ? 'keysServiceOn' : 'keysServiceOff')}</p>
         <div class="mu-form__actions">
           <button type="button" class="nt-btn" data-keys-settings>${t('keysOpenSettings')}</button>
           <span class="mu-grow"></span>
