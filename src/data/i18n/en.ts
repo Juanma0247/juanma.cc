@@ -19,6 +19,8 @@ export interface I18n {
   }
   tags: Record<string, string>
   cardTitles: Record<string, string>
+  // Full page names for the navbar and the browser tab.
+  pageNames: Record<string, string>
   // Dynamic text rendered by the interactive project/tool JS (public/js/lib).
   // Keyed by project; values may be strings or string arrays.
   pd: Record<string, Record<string, string | string[]>>
@@ -493,6 +495,32 @@ export const en: I18n = {
     mechanics: 'Mechanics',
     simulation: 'Simulation',
     networking: 'Networking',
+  },
+  pageNames: {
+    'fisica-mecanica': 'Classical Mechanics',
+    'nonlinear-systems': 'Nonlinear Systems',
+    'linear-systems': 'Linear Systems',
+    'distribution-functions': 'Distributions',
+    'turing-machine': 'Turing Machine Lab',
+    'recursive-concat': 'Recursive Concatenation',
+    'sigma-star-enum': 'Σ* Enumeration',
+    'regular-expressions': 'Regular Expressions',
+    'cross-matrix': 'Cross Matrix',
+    sorting: 'Sorting',
+    fanctal: 'Fanctal',
+    bernoulli: 'Bernoulli Inequality',
+    ruffini: 'Ruffini',
+    fractions: 'Fractions',
+    voice: 'Voice',
+    'cantor-pairing': 'Cantor Pairing',
+    sets: 'Sets',
+    'hill-cipher': 'Hill Cipher',
+    'tic-tac-toe': 'Tic-Tac-Toe',
+    minesweeper: 'Minesweeper',
+    sudoku: 'Sudoku',
+    'minecraft-coords': 'Minecraft Coords',
+    'string-tool': 'String Tool',
+    autowifiunal: 'WiFi UNAL',
   },
   cardTitles: {
     'fisica-mecanica': 'Classical Mechanics',

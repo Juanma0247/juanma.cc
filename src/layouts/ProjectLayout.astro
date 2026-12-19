@@ -16,6 +16,7 @@ if (!project) throw new Error(`Project not found: "${slug}"`)
   math
   title={project.pageTitle}
   navTitle={project.navTitle}
+  titleKey={`pageNames.${slug}`}
   section="Projects"
   titleHref="/projects"
 >

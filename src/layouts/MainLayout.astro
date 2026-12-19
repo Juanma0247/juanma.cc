@@ -52,7 +52,8 @@ const resolvedNavTitle = navTitle || title || 'Juanma'
 const ogResolved = cld('/brand/social/og-1200x630.png')
 const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogResolved}`
 const FULL_NAME = 'Juan Manuel Díaz Gómez'
-const pageTitle = title || `${FULL_NAME} · Juanma`
+// The tab shows the same name as the navbar; home shows only the domain.
+const pageTitle = Astro.url.pathname === '/' ? 'juanma.cc' : resolvedNavTitle
 const ogTitle = title ? `${title} · Juanma` : `${FULL_NAME} · Proyectos y herramientas`
 const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href
 const isHome = Astro.url.pathname === '/'

@@ -48,6 +48,7 @@ Cómo funciona:
 - A la izquierda hay un solo control y, junto a él, el nombre de la página actual, sin subetiqueta: las páginas de primer nivel (Proyectos, Scripts, Contacto, Space, Ajustes) muestran el isotipo 2ˣ, que lleva a la portada; las subpáginas (las que pasan `titleHref` al layout) muestran la flecha para volver a ese padre. Así el logo nunca se repite y no hace falta nombrar la sección contenedora.
 - El título es texto, no enlace, salvo en la portada, donde `titleHref="/space"` es el atajo a Space.
 - El prop `section` de los layouts ya no se pinta en la barra.
+- **Título de la pestaña** = el mismo nombre de la barra, traducido con el mismo `titleKey` (la portada muestra solo `juanma.cc`). Proyectos, juegos y herramientas toman su nombre de `pageNames.<slug>` (en `en.ts` y `es.ts`); al añadir uno nuevo, agrega su nombre en ambos idiomas. El prop `title` de los layouts ya no llega a la pestaña: solo alimenta `og:title`.
 
 ## Botones (mismo diseño que la app)
 

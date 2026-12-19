@@ -7,10 +7,12 @@ interface Props {
   title?: string
   description?: string
   titleHref?: string
+  navTitle?: string
+  titleKey?: string
   i18nExtra?: { ns: string; en: Record<string, unknown>; es: Record<string, unknown> }
 }
 
-const { slug, title, description, titleHref = '/projects', i18nExtra } = Astro.props
+const { slug, title, description, titleHref = '/projects', navTitle, titleKey, i18nExtra } = Astro.props
 
 const tool = tools.find(t => t.slug === slug)
 if (!tool) throw new Error(`Tool not found: "${slug}"`)
@@ -19,7 +21,8 @@ if (!tool) throw new Error(`Tool not found: "${slug}"`)
 <MainLayout
   math
   title={title ?? tool.pageTitle}
-  navTitle={tool.navTitle}
+  navTitle={navTitle ?? tool.navTitle}
+  titleKey={titleKey ?? `pageNames.${slug}`}
   section="Tools"
   titleHref={titleHref}
   description={description}

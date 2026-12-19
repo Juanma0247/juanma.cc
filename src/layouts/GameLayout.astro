@@ -16,6 +16,7 @@ if (!game) throw new Error(`Game not found: "${slug}"`)
   math
   title={game.pageTitle}
   navTitle={game.navTitle}
+  titleKey={`pageNames.${slug}`}
   section="Games"
   titleHref="/projects"
 >

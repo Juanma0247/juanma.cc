@@ -17,6 +17,8 @@ const DOCS = ['terms', 'privacy', 'legal'] as const
   slug="autowifiunal"
   title={`${content.title} · WiFi UNAL`}
   description={content.lead.replace(/<[^>]+>/g, '')}
+  navTitle={content.title}
+  titleKey={`pd.autowifiunal.${doc}.title`}
   titleHref="/tools/autowifiunal"
   i18nExtra={i18nExtra}
 >
