@@ -64,8 +64,7 @@
   height: 1.8rem;
   padding: 0;
   flex: none;
-  border-radius: var(--radius-sm);
-  box-shadow: none;
+  border-radius: .6rem;
 }
 
 .p12Toggle svg {
@@ -92,7 +91,8 @@
 /* The pressed state reads as "sound is on"; muted falls back to the plain
    outline button so the difference is visible at a glance. */
 .p12SoundBtn[aria-pressed="true"] {
-  color: var(--color-bg);
+  color: #fff;
+  border-color: var(--color-primary);
   background: var(--color-primary);
 }
 
@@ -200,7 +200,8 @@
 /* Same specificity as `button.is-solid`, so spell the running state out here
    rather than relying on which sheet the bundler emits last. */
 .p12Algos button.is-solid {
-  color: var(--color-bg);
+  color: #fff;
+  border-color: var(--color-primary);
   background: var(--color-primary);
 }
 
@@ -234,7 +235,6 @@
     padding: .35rem .2rem;
     font-size: .72rem;
     gap: .2rem;
-    box-shadow: .1rem .1rem 0 var(--color-primary);
   }
 
   .p12Algos button svg { width: .7rem; height: .7rem; }

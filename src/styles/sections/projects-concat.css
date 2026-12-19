@@ -100,30 +100,33 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
-  background: var(--primary-05);
-  border: var(--border-width) solid color-mix(in oklab, var(--color-primary) 35%, transparent);
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-line);
   cursor: pointer;
   box-shadow: none;
   transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
 }
 .cc-arrow:hover,
 .cc-step-btn:hover,
-.cc-auto:hover { background: var(--primary-10); border-color: var(--color-primary); }
+.cc-auto:hover { background: var(--color-hover); }
 
 .cc-arrow:active,
 .cc-step-btn:active,
-.cc-auto:active { transform: translateY(1px); animation: none; }
+.cc-auto:active { background: var(--primary-15); }
 
 .cc-arrow:focus-visible,
 .cc-step-btn:focus-visible,
-.cc-auto:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-15); }
+.cc-auto:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
+  outline-offset: 2px;
+}
 
 .cc-arrow {
   width: 2.5rem;
   height: 2.5rem;
   font-size: 1.15rem;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
 }
 
 .cc-steps-rail {
@@ -139,25 +142,24 @@
   padding: 0 .55rem;
   font-family: var(--font-mono);
   font-size: .88rem;
-  border-radius: var(--radius-md);
+  border-radius: 2rem;
 }
 .cc-step-btn.is-active {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+  border-color: transparent;
   font-weight: bold;
 }
 
 .cc-auto {
   gap: .45rem;
   min-width: 7rem;
-  padding: .5rem 1.15rem;
-  font-family: var(--font-bold);
-  font-size: .9rem;
-  border-color: var(--color-primary);
-  border-radius: 100rem;
+  padding: .7rem 1.15rem;
+  font-family: var(--font-ui);
+  font-size: .95rem;
+  border-radius: 2rem;
 }
-.cc-auto.is-playing { background: var(--color-primary); color: var(--color-bg); }
+.cc-auto.is-playing { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 .cc-play-icon { font-size: .72rem; line-height: 1; }
 
 .cc-hint-keys {

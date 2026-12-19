@@ -219,7 +219,6 @@
 .p19Opts .checkbox .box {
   width: 1rem;
   height: 1rem;
-  box-shadow: .08rem .08rem 0 var(--color-primary);
 }
 
 .p19Opts .checkbox-label { font-size: .85rem; }
@@ -246,7 +245,6 @@
 .p19MiniBtn {
   flex: 1 1 0;
   padding: .35rem;
-  box-shadow: .1rem .1rem 0 var(--color-primary);
 }
 
 .p19FsBlock { margin-top: -.3rem; }

@@ -153,12 +153,13 @@
 /* ── 7 · Help button ─────────────────────────────────────────── */
 
 .tm-help-btn {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
   border-radius: 50%;
   background: transparent;
-  border: var(--border-width) solid var(--color-muted);
-  color: var(--color-muted);
+  border: 1px solid var(--color-line);
+  color: var(--color-soft);
   font-family: var(--font-bold);
   font-size: .75rem;
   cursor: pointer;
@@ -166,13 +167,12 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: border-color var(--transition), color var(--transition), background var(--transition);
+  transition: color var(--transition), background var(--transition);
 }
 
 .tm-help-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: var(--primary-05);
+  color: var(--color-text);
+  background: var(--color-hover);
 }
 
 /* ── State management buttons ────────────────────────────────── */
@@ -744,7 +744,10 @@ kbd {
   flex-shrink: 0;
 }
 
-.tdp-close-btn:hover { color: var(--color-text); background: var(--primary-05); }
+.tdp-close-btn:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
 
 .tdp-body {
   padding: .5rem .75rem .6rem;
@@ -754,23 +757,35 @@ kbd {
 }
 
 .tdp-btn {
-  padding: .32rem .6rem;
-  border: var(--border-width) solid var(--primary-15);
-  border-radius: var(--radius-sm);
+  padding: .45rem .75rem;
+  border: 1px solid var(--color-line);
+  border-radius: .75rem;
   background: transparent;
   color: var(--color-text);
-  font-family: var(--font-label);
-  font-size: .82rem;
+  font-family: var(--font-ui);
+  font-size: .85rem;
   cursor: pointer;
   text-align: left;
+  justify-content: flex-start;
   width: 100%;
   transition: background var(--transition);
 }
 
-.tdp-btn:hover         { background: var(--primary-05); }
-.tdp-btn--active       { color: var(--color-primary); border-color: var(--color-primary); }
-.tdp-btn--danger       { color: #ef4444; border-color: rgba(239,68,68,.2); }
-.tdp-btn--danger:hover { background: rgba(239,68,68,.06); }
+.tdp-btn:hover {
+  background: var(--color-hover);
+}
+.tdp-btn--active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  border-color: transparent;
+}
+.tdp-btn--danger {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, transparent);
+}
+.tdp-btn--danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+}
 
 .tdp-trans-list {
   display: flex;
@@ -1152,18 +1167,24 @@ kbd {
   display: flex;
   align-items: center;
   gap: .35rem;
-  padding: .3rem .65rem;
-  font-family: var(--font-label);
-  font-size: .82rem;
+  padding: .45rem .85rem;
+  font-family: var(--font-ui);
+  font-size: .85rem;
   background: transparent;
-  border: var(--border-width) solid var(--primary-15);
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+  color: var(--color-text);
   cursor: pointer;
-  transition: background var(--transition), border-color var(--transition);
+  transition: background var(--transition);
 }
-.tm-lib-back-btn:hover { background: var(--primary-05); border-color: var(--color-primary); }
-.tm-lib-back-btn svg   { width: .8rem; height: .8rem; flex-shrink: 0; }
+.tm-lib-back-btn:hover {
+  background: var(--color-hover);
+}
+.tm-lib-back-btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
 
 .tm-lib-close-btn { flex-shrink: 0; }
 
@@ -1926,17 +1947,17 @@ input.tm-json-gen-input { resize: none; height: 2.2rem; padding-top: 0; padding-
 }
 
 .tm-lib-id-copy-btn {
-  padding: .12rem .45rem;
+  padding: .2rem .6rem;
   font-size: .72rem;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
-  border-radius: .3rem;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  border: none;
+  border-radius: 2rem;
   color: var(--color-primary);
   cursor: pointer;
   transition: background .15s;
 }
 .tm-lib-id-copy-btn:hover {
-  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 
 /* ── Éxito en el modal de subida ──────────────────────────────── */

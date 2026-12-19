@@ -211,7 +211,6 @@
   width: 2rem;
   height: 2rem;
   padding: .35rem;
-  box-shadow: .1rem .1rem 0 var(--color-primary);
 }
 
 .mxPlayBtn svg { width: 1rem; height: 1rem; }
@@ -261,7 +260,6 @@
 .mxMiniBtn {
   padding: .22rem .55rem;
   font-size: .75rem;
-  box-shadow: .08rem .08rem 0 var(--color-primary);
 }
 
 .mxPresetSel { font-size: .88rem; }
@@ -281,19 +279,17 @@
 .mxConditions { display: flex; flex-wrap: wrap; gap: .35rem; }
 
 .mxCond {
-  padding: .28rem .6rem;
+  padding: .4rem .8rem;
   font-family: var(--font-ui);
-  font-size: .8rem;
-  color: var(--color-muted);
+  font-size: .82rem;
+  color: var(--color-soft);
   background: transparent;
-  border: 1px solid var(--mx-line);
-  border-radius: 100rem;
-  box-shadow: none;
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
 }
 
-.mxCond:hover { color: var(--color-text); border-color: var(--color-primary); opacity: 1; }
-.mxCond.is-active { color: var(--color-bg); background: var(--color-primary); border-color: var(--color-primary); }
-.mxCond:active { animation: none; }
+.mxCond:hover { color: var(--color-text); background: var(--color-hover); }
+.mxCond.is-active { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 14%, transparent); border-color: transparent; }
 
 .mxRows { display: flex; flex-direction: column; gap: .3rem; }
 

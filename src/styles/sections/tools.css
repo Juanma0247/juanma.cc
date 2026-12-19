@@ -9,8 +9,12 @@
   cursor: pointer;
 }
 
-.btn-copy-coords:hover { background-color: var(--color-muted); }
-.btn-copy-coords:active { background-color: var(--color-text); }
+.btn-copy-coords:hover {
+  background-color: var(--color-hover);
+}
+.btn-copy-coords:active {
+  background-color: var(--primary-15);
+}
 
 .metric-card {
   background-color: var(--color-primary);

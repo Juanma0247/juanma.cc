@@ -59,6 +59,13 @@
   --primary-05: color-mix(in srgb, var(--color-primary)  5%, transparent);
   --primary-10: color-mix(in srgb, var(--color-primary) 10%, transparent);
   --primary-15: color-mix(in srgb, var(--color-primary) 15%, transparent);
+
+  /* Same values as the app's buttons (lib/notes/notes.css). */
+  --color-line:   color-mix(in srgb, var(--color-text) 12%, transparent);
+  --color-hover:  color-mix(in srgb, var(--color-text) 6%, transparent);
+  --color-soft:   color-mix(in srgb, var(--color-text) 72%, transparent);
+  --color-danger: #e5484d;
+  --btn-height:   2.75rem;
 }
 
 html[data-theme="dark"] {

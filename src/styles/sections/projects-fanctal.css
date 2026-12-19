@@ -432,7 +432,9 @@ body.p11FsLock { overflow: hidden; }
 }
 
 .p11PdfBtn:hover { opacity: .8; text-decoration: underline; }
-.p11PdfBtn:active { animation: none; }
+.p11PdfBtn:active {
+  background: none;
+}
 .p11PdfBtn svg { width: .9rem; height: .9rem; }
 
 .p11License {
@@ -483,20 +485,26 @@ body.p11FsLock { overflow: hidden; }
 }
 
 .p11CodeLangBtn {
-  font-family: var(--font-bold);
-  font-size: .78rem;
+  font-family: var(--font-ui);
+  font-size: .8rem;
   line-height: 1;
-  color: var(--color-muted);
+  color: var(--color-soft);
   background: transparent;
   border: none;
-  border-radius: calc(var(--radius-md) - .15rem);
-  padding: .35rem .65rem;
+  border-radius: 2rem;
+  padding: .4rem .75rem;
   cursor: pointer;
   transition: color var(--transition), background var(--transition);
 }
 
-.p11CodeLangBtn:hover { color: var(--color-text); }
-.p11CodeLangBtn.is-active { color: var(--color-bg); background: var(--color-primary); }
+.p11CodeLangBtn:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+.p11CodeLangBtn.is-active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
 
 .p11CodeFilename {
   font-family: var(--font-mono);
@@ -510,22 +518,28 @@ body.p11FsLock { overflow: hidden; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: max-content;
-  font-family: var(--font-bold);
-  font-size: .8rem;
-  line-height: 1;
-  color: var(--color-primary);
-  background: var(--color-bg);
-  border: var(--border-width) solid var(--color-primary);
-  border-radius: var(--radius-md);
-  padding: .4rem .75rem;
+  gap: .35rem;
+  font-family: var(--font-ui);
+  font-size: .85rem;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+  padding: .45rem .85rem;
   cursor: pointer;
   text-decoration: none;
-  transition: opacity var(--transition);
+  transition: background var(--transition), filter var(--transition);
 }
 
-.p11CodeBtn:hover { opacity: .8; }
-.p11CodeBtn.is-solid { color: var(--color-bg); background: var(--color-primary); }
+.p11CodeBtn:hover {
+  background: var(--color-hover);
+}
+.p11CodeBtn.is-solid {
+  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
 
 .p11CodePre {
   margin: 0;

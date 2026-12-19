@@ -17,7 +17,7 @@ const { project } = Astro.props
 
 <MainLayout title={project.name} navTitle={project.name} section="Projects" titleHref="/projects">
   <article class="built-detail">
-    <a class="built-back" href="/projects">
+    <a class="built-back btn is-sm" href="/projects">
       <span class="built-back__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       </span>
@@ -43,13 +43,13 @@ const { project } = Astro.props
         <div class="built-hero__cta">
           <div class="built-hero__buttons">
             {project.download && (
-              <a class="built-visit built-visit--solid" href={project.download.href} download>
+              <a class="btn is-solid" href={project.download.href} download>
                 <Icon name="download" />
                 <span data-lang="en">Download for Android</span><span data-lang="es">Descargar para Android</span>
               </a>
             )}
             {project.url && (
-              <a class="built-visit" href={project.url} target="_blank" rel="noopener">
+              <a class="btn" href={project.url} target="_blank" rel="noopener">
                 <Icon name="external-link" />
                 <Bi t={project.urlLabel ?? { en: 'Go to site', es: 'Ir al sitio' }} />
               </a>
@@ -85,7 +85,7 @@ const { project } = Astro.props
             <ol class="built-install__steps">
               {project.download.steps.map(step => <li><Bi t={step} /></li>)}
             </ol>
-            <a class="built-visit built-visit--solid" href={project.download.href} download>
+            <a class="btn is-solid" href={project.download.href} download>
               <Icon name="download" />
               <span data-lang="en">Download APK</span><span data-lang="es">Descargar APK</span>
               <span class="built-install__meta">v{project.download.version} · {project.download.size}</span>

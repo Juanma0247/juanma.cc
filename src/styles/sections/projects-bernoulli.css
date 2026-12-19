@@ -335,28 +335,6 @@
 
 .p10PaperLinks { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.p10Button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: .45rem .9rem;
-  font-family: var(--font-bold);
-  font-size: .88rem;
-  color: var(--color-bg);
-  background: var(--color-primary);
-  border: var(--border-width) solid var(--color-primary);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  box-shadow: var(--shadow-primary);
-  transition: opacity var(--transition);
-}
-
-.p10Button:hover { opacity: .85; }
-
-.p10Button--ghost {
-  color: var(--color-primary);
-  background: transparent;
-}
 
 /* ── Responsive ──────────────────────────────────────── */
 

@@ -273,7 +273,11 @@
   text-align: center;
 }
 
-.ttt-reset { align-self: flex-start; font-size: .8rem; padding: .3rem .65rem; }
+.ttt-reset {
+  align-self: flex-start;
+  font-size: .85rem;
+  padding: .45rem .85rem;
+}
 
 /* ── Theory ────────────────────────────────────────────── */
 

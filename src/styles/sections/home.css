@@ -77,23 +77,7 @@
   flex-wrap: wrap;
 }
 
-.quick-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.7rem 1.4rem;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  color: var(--color-primary);
-  font-family: var(--font-bold);
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition:
-    background var(--transition),
-    color var(--transition),
-    transform var(--transition),
-    box-shadow var(--transition);
-}
+/* .quick-card links use the shared .btn look. */
 
 .quick-card svg {
   width: 1.1rem;
@@ -109,13 +93,6 @@
 .quick-card .icon-games {
   width: 1.4rem;
   height: 1.4rem;
-}
-
-.quick-card:hover {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  transform: translateY(-0.125rem);
-  box-shadow: 0 6px 20px var(--primary-15);
 }
 
 /* ── Sections ── */
@@ -277,7 +254,6 @@
 
   .quick-card {
     width: 100%;
-    justify-content: center;
   }
 }
 
@@ -404,8 +380,7 @@
   color: #fff;
 }
 
-/* Neutralize the global button :active / :focus states (press animation and
-   teal shadow) so the lightbox controls stay flat and minimal. */
+/* Keep the lightbox controls flat on press and focus. */
 .lightbox__close:active,
 .lightbox__close:focus-visible,
 .lightbox__nav:active,

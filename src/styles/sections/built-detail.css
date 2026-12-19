@@ -12,29 +12,7 @@ html[lang="es"] [data-lang="en"] { display: none; }
   padding: 1rem 1.25rem 2rem;
 }
 
-.built-back {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  padding: .35rem .85rem .35rem .5rem;
-  font-family: var(--font-bold);
-  font-size: .85rem;
-  color: var(--color-muted);
-  background: var(--primary-05);
-  border: var(--border-width) solid color-mix(in oklab, var(--color-muted) 28%, transparent);
-  border-radius: 100rem;
-  margin-bottom: 1.5rem;
-  transition: color var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
-}
-
-.built-back:hover,
-.built-back:focus-visible {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-  background: var(--primary-10);
-  box-shadow: var(--shadow-primary);
-  outline: none;
-}
+.built-back { margin-bottom: 1.5rem; padding-left: .5rem; }
 
 .built-back__icon {
   display: grid;
@@ -42,15 +20,10 @@ html[lang="es"] [data-lang="en"] { display: none; }
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 50%;
-  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
-  transition: transform var(--transition), background var(--transition);
+  transition: transform var(--transition);
 }
 
-.built-back:hover .built-back__icon,
-.built-back:focus-visible .built-back__icon {
-  transform: translateX(-.15rem);
-  background: color-mix(in oklab, var(--color-primary) 22%, transparent);
-}
+.built-back:hover .built-back__icon { transform: translateX(-.15rem); }
 
 .built-back__icon svg { width: .9rem; height: .9rem; display: block; }
 
@@ -123,30 +96,10 @@ html[data-theme="dark"] .built-hero__logo.is-mono { filter: none; }
 
 .built-hero__cta { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
 
-.built-visit {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  font-family: var(--font-bold);
-  font-size: .9rem;
-  color: var(--color-primary);
-  border: var(--border-width) solid var(--color-primary);
-  border-radius: var(--radius-md);
-  padding: .45rem .9rem;
-  box-shadow: var(--shadow-primary);
-  transition: opacity var(--transition), transform var(--transition);
-}
-.built-visit:hover { opacity: .85; }
-.built-visit svg { width: 1rem; height: 1rem; }
 
 .built-note { font-family: var(--font-mono); font-size: .72rem; color: var(--color-muted); }
 
 .built-hero__buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
-
-.built-visit--solid {
-  background: var(--color-primary);
-  color: var(--color-bg);
-}
 
 /* ── Install (apps with a download) ─────────────────────────── */
 

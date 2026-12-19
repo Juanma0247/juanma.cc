@@ -43,6 +43,14 @@ Cómo funciona:
 - Los imports de CSS por página (`@import '.../projects-X.css'`, `tools.css`, `games.css`) van en un `<style is:global>` — **nunca** en un `<style>` sin `is:global`. Cada proyecto/juego que crea elementos dinámicamente vía JS (`innerHTML`, `createElement`, `ExtText.createElement`, etc.) los inserta sin el atributo `data-astro-cid-*` que Astro exige para que un `<style>` con scope los alcance; una hoja no-global simplemente no le pega estilo a nada de eso (bug ya encontrado y corregido en sigma-star-enum, regular-expressions, sets, cross-matrix y voice). El CSS compartido (`projects.css`, `tools.css`, `games.css`) ya se importa una sola vez, como global, desde cada layout — las páginas individuales no necesitan volver a importarlo.
 - Si un applet/canvas dentro de una página (GeoGebra, SVG, etc.) calcula su tamaño en JS, que lea el `clientWidth` del contenedor (que a su vez tiene su tamaño fijado por CSS, p. ej. `.ggbContainer { width: min(32rem, 100%); aspect-ratio: 1/1; }`) — **nunca** `window.innerWidth`/`innerHeight` en crudo, porque eso ignora el `page-shell` y hace que el widget se salga del contenedor.
 
+## Botones (mismo diseño que la app)
+
+- Desde el 18 dic 2026 los botones del sitio copian los de la app (`.nt-btn` / `.nt-icon` de `src/lib/notes/notes.css`): píldora con borde fino (`--color-line`), fondo transparente, texto normal, resaltado suave al pasar el cursor (`--color-hover`) y sin la sombra desplazada de antes (`btn-press` y `--shadow-primary` ya no se usan en botones; siguen en tarjetas y campos).
+- Base en `styles/forms.css` (sección 8) para todo `<button>` y para enlaces con clase `.btn`: variantes `is-solid` (relleno teal, texto blanco), `is-danger`, `is-ghost`, `is-sm` e `is-icon` (cuadrado redondeado de 2,75 rem sin borde). Las reglas base van dentro de `:where()` (especificidad 0) para que cualquier clase de un componente gane sin `!important`. Tokens nuevos en `tokens.css`: `--color-line`, `--color-hover`, `--color-soft`, `--color-danger`.
+- **Enlaces con forma de botón**: usar `class="btn"` (más variantes), no estilos propios.
+- **Selección** (pestañas, controles segmentados `.seg-ctrl`, chips como `.p18PickBtn`, `.mxCond`, `.settings-theme__btn`, y el ítem activo de la navbar): tinte teal suave con texto teal, como las pestañas de la app. El relleno teal sólido queda para la acción principal.
+- La página `/design-test` muestra la base.
+
 ## Física Mecánica (`/projects/fisica-mecanica`)
 
 - Hub + una página por tema (`src/pages/projects/fisica-mecanica/*.astro`); la lista de temas vive en `src/data/mechanics.ts` (alimenta navegación, hub y `destinations.ts`).
