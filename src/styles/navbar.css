@@ -73,16 +73,8 @@
   color: var(--color-primary);
 }
 
-.topbar__identity-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.15rem;
-  overflow: hidden;
-}
-
 .topbar__title {
+  min-width: 0;
   font-family: var(--font-ui), sans-serif;
   font-size: 1.4rem;
   line-height: 1.25;
@@ -101,29 +93,6 @@
 
 .topbar__title--link:hover {
   color: var(--color-primary);
-}
-
-.topbar__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  overflow: hidden;
-}
-
-.topbar__icon {
-  width: 0.875rem;
-  height: 0.75rem;
-  color: var(--color-primary);
-  flex-shrink: 0;
-  opacity: 0.7;
-}
-
-.topbar__section {
-  font-size: 0.65rem;
-  font-family: var(--font-ui), sans-serif;
-  color: var(--color-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 /* ── Navigation ────────────────────────────────── */

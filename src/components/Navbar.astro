@@ -6,14 +6,12 @@ import type { NavSection } from '../data/nav'
 
 interface Props {
   navTitle?: string
-  section?: string
   titleHref?: string
   titleKey?: string
 }
 
 const {
   navTitle = 'Juanma',
-  section = '',
   titleHref = '',
   titleKey = '',
 } = Astro.props
@@ -27,39 +25,32 @@ function getActiveSection(sections: NavSection[], path: string): NavSection | un
 
 const activeSection = getActiveSection(SECTIONS, pathname)
 
-// A page is a "subpage" once it declares a `titleHref` back to its parent
-// section while not being the home page itself (home may set its own
-// titleHref for unrelated reasons). Section-root pages (Projects, Scripts,
-// Space…) don't set titleHref, so they fall back to home. The back button
-// only appears on subpages — on section-root pages the logo already covers
-// "go home", so a redundant house button isn't shown there.
-const isSubpage = pathname !== '/' && !!titleHref
-const showLogo = !isSubpage
-const showBackBtn = isSubpage
-const titleLinkHref = titleHref || '/'
+// Subpages (they set `titleHref` to their parent) show a back button; every
+// other page shows the logo, which goes home. Either way the bar names only
+// the current page: the parent is one tap away, so no section label is shown.
+// Home keeps its title as a link because its titleHref is a shortcut to Space.
+const isHome = pathname === '/'
+const isSubpage = !isHome && !!titleHref
+const titleLink = isHome && titleHref ? titleHref : ''
 ---
 
 <nav id="topbar" class="topbar" aria-label="Main navigation" data-i18n-aria-label="a11y.mainNav">
 
-  {showBackBtn && (
+  {isSubpage && (
     <a class="topbar__back-btn" href={titleHref} aria-label="Go back" data-i18n-aria-label="a11y.goBack">
       <Icon name="arrow-left" />
     </a>
   )}
 
   <div class="topbar__identity">
-    {showLogo && (
+    {!isSubpage && (
       <a class="topbar__logo-link" href="/" aria-label="Go home" data-i18n-aria-label="a11y.goHome">
         <Isotype class="topbar__logo" />
       </a>
     )}
-    <div class="topbar__identity-text">
-      <a class="topbar__title topbar__title--link" href={titleLinkHref} data-i18n={titleKey || undefined}>{navTitle}</a>
-      <div class="topbar__meta">
-        {section && <Isotype class="topbar__icon" />}
-        {section && <span class="topbar__section" data-i18n={`sections.${section.toLowerCase()}`}>{section}</span>}
-      </div>
-    </div>
+    {titleLink
+      ? <a class="topbar__title topbar__title--link" href={titleLink} data-i18n={titleKey || undefined}>{navTitle}</a>
+      : <span class="topbar__title" data-i18n={titleKey || undefined}>{navTitle}</span>}
   </div>
 
   <button class="topbar__menu-toggle" id="topbar-menu-toggle" aria-label="Toggle menu" aria-expanded="false" data-i18n-aria-label="a11y.toggleMenu">
