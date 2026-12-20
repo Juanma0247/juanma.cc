@@ -55,6 +55,7 @@ export class Player {
     this.counted = false
     this.started = false
     this.trackedId = null
+    this.loose = new Set()
     this.lastPos = null
     this.pendingSecs = 0
     this.sleepAt = 0
@@ -66,7 +67,15 @@ export class Player {
   }
 
   // ---------- state ----------
-  get current() { return this.library.get(this.queue[this.index]) || null }
+  // Trashed songs are playable only when asked for from the trash (`loose`), so
+  // they never sneak back into regular queues.
+  lookup(id) {
+    return this.library.get(id) || (this.loose.has(id) ? this.library.trash.find(t => t.id === id) : undefined)
+  }
+
+  isTrashed(id) { return !this.library.get(id) && !!this.lookup(id) }
+
+  get current() { return this.lookup(this.queue[this.index]) || null }
   get playing() { return !this.audio.paused && !this.audio.ended }
   get position() { return this.audio.currentTime || 0 }
   get duration() { return Number.isFinite(this.audio.duration) ? this.audio.duration : (this.current?.duration || 0) }
@@ -123,7 +132,7 @@ export class Player {
   prune() {
     if (!this.library.loaded) return
     const cur = this.queue[this.index]
-    const keep = id => this.library.get(id)
+    const keep = id => this.lookup(id)
     this.queue = this.queue.filter(keep)
     if (this.backup) this.backup = this.backup.filter(keep)
     const i = this.queue.indexOf(cur)
@@ -260,6 +269,11 @@ export class Player {
     }
     this.index = this.shuffle ? 0 : Math.max(0, start)
     this.load(true)
+  }
+
+  playTrashed(id, label = '') {
+    this.loose.add(id)
+    this.playList([id], 0, { label })
   }
 
   playTrack(id, context = null, label = '') {

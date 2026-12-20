@@ -612,6 +612,16 @@ export function mountMusic(root, opts) {
     ])
   }
 
+  function trashedMenu(anchor, track) {
+    const fail = err => toast(err?.message || String(err))
+    openMenu(anchor, [
+      { icon: 'restore', label: t('restore'), run: () => library.restoreTrack(track.id).then(() => toast(t('restored')), fail) },
+      { icon: 'trash', label: t('purge'), danger: true, run: async () => {
+        if (await confirmDialog(t('confirmPurge', { name: track.title }), t('purge'))) await library.purgeTrack(track.id).then(() => toast(t('purged')), fail)
+      } },
+    ])
+  }
+
   function pickArtist(track) {
     return track.artists.find(a => library.artists.some(x => x.name === a)) || track.artists[0]
   }
@@ -799,9 +809,10 @@ export function mountMusic(root, opts) {
         <h3>${t('trash')}</h3>
         <p class="mu-sub">${list.length ? t('trashDesc') : t('trashEmpty')}</p>
         ${list.length ? `<div class="mu-trash__list">${list.map(tr => `
-          <div class="mu-row" data-trash-id="${tr.id}">
+          <div class="mu-row${player.current?.id === tr.id ? ' is-current' : ''}" data-trash-id="${tr.id}">
             ${cover(tr)}
             <span class="mu-row__text"><b>${esc(tr.title)}</b><small>${esc(tr.artist || '')}</small></span>
+            <button type="button" class="nt-icon" data-trash-act="play" data-t-title="${player.current?.id === tr.id && player.playing ? 'pause' : 'play'}">${icon(player.current?.id === tr.id && player.playing ? 'pause' : 'play')}</button>
             <button type="button" class="nt-icon" data-trash-act="restore" data-t-title="restore">${icon('restore')}</button>
             <button type="button" class="nt-icon mu-danger" data-trash-act="purge" data-t-title="purge">${icon('trash')}</button>
           </div>`).join('')}</div>` : ''}
@@ -825,7 +836,10 @@ export function mountMusic(root, opts) {
     if (!b) return
     const id = b.closest('[data-trash-id]')?.dataset.trashId
     const fail = err => toast(err?.message || String(err))
-    if (b.dataset.trashAct === 'restore') {
+    if (b.dataset.trashAct === 'play') {
+      if (player.current?.id === id) player.toggle()
+      else player.playTrashed(id, t('trash'))
+    } else if (b.dataset.trashAct === 'restore') {
       await library.restoreTrack(id).then(() => toast(t('restored')), fail)
     } else if (b.dataset.trashAct === 'purge') {
       const tr = library.trash.find(x => x.id === id)
@@ -943,7 +957,7 @@ export function mountMusic(root, opts) {
 
   function trashCurrent() {
     const cur = player.current
-    if (cur) moveToTrash([cur.id], { skip: true })
+    if (cur && !player.isTrashed(cur.id)) moveToTrash([cur.id], { skip: true })
   }
 
   // ---------- upload ----------
@@ -1496,7 +1510,7 @@ export function mountMusic(root, opts) {
         break
       }
       case 'full-queue': closeFull(); clearSearch(false); navigate({ tab: 'queue' }); break
-      case 'menu-current': if (player.current) trackMenu(b, player.current, { queueIndex: player.index }); break
+      case 'menu-current': if (player.current) (player.isTrashed(player.current.id) ? trashedMenu : trackMenu)(b, player.current, { queueIndex: player.index }); break
       case 'mute': toggleMute(); break
       case 'sleep': sleepMenu(b); break
       case 'sel-cancel': stopSelect(); break
@@ -1560,6 +1574,7 @@ export function mountMusic(root, opts) {
     syncKeys()
     if (kind === 'error') toast(t('error'))
     renderPlayer()
+    refreshDialog('trash')
     if (kind === 'track' || state.tab === 'queue') scheduleRender()
   })
   offline?.subscribe(() => refreshDialog('info'))
