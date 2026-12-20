@@ -2,6 +2,10 @@ import { icon as noteIcon, GOOGLE } from '../notes/icons.js'
 
 // Same 24px stroke grid as the notes set.
 const P = {
+  cloud: '<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5a4.5 4.5 0 0 0 0 9Z"/>',
+  headphones: '<path d="M4.5 16v-3.5a7.5 7.5 0 0 1 15 0V16"/><rect x="4.5" y="14" width="4" height="6" rx="1.5"/><rect x="15.5" y="14" width="4" height="6" rx="1.5"/>',
+  star: '<path d="m12 4 2.4 5 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.8 2.5 1-5.3-3.9-3.7 5.3-.7Z"/>',
+  flask: '<path d="M9.5 3.5h5M10.5 3.5v5.5L5.5 18a1.6 1.6 0 0 0 1.4 2.5h10.2a1.6 1.6 0 0 0 1.4-2.5l-5-9V3.5M8 14.5h8"/>',
   play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/>',
   pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/>',
   next: '<path d="M5.5 6.2v11.6a.8.8 0 0 0 1.25.66L15 12.66a.8.8 0 0 0 0-1.32L6.75 5.54a.8.8 0 0 0-1.25.66Z" fill="currentColor"/><path d="M18.5 5.5v13"/>',

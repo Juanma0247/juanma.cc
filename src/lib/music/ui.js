@@ -1,7 +1,7 @@
 import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
 import { getDatabase, ref, onValue } from 'firebase/database'
 import { getStorage } from 'firebase/storage'
-import { FIREBASE_CONFIG, isAllowed, LIMITS } from './config.js'
+import { FIREBASE_CONFIG, isAllowed, LIMITS, RATING, PLAYBACK, saveSettings, resetSettings } from './config.js'
 import { t } from './i18n.js'
 import { icon, GOOGLE } from './icons.js'
 import { Library, collator } from './library.js'
@@ -23,6 +23,10 @@ const fmtTime = sec => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
 }
 const fmtSize = b => b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`
+const fmtLong = sec => {
+  const m = Math.round((sec || 0) / 60)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
+}
 const count = (n, one, many) => n === 1 ? t(one) : t(many, { n })
 
 function readJSON(key, fallback) {
@@ -604,10 +608,8 @@ export function mountMusic(root, opts) {
     const user = auth.currentUser || readJSON(LS.user, null)
     openMenu(anchor, [
       { icon: 'upload', label: t('upload'), run: () => openUpload() },
-      offline && { icon: 'download', label: t('wifiOnly'), on: offline.wifiOnly, run: () => { offline.setWifiOnly(!offline.wifiOnly); scheduleRender() } },
-      hardKeys && { icon: 'buttons', label: t('keys'), run: openKeys },
+      { icon: 'sliders', label: t('settings'), run: openSettings },
       { icon: 'trash', label: library.trash.length ? t('trashCount', { n: library.trash.length }) : t('trash'), run: openTrash },
-      { icon: 'help', label: t('help'), run: openHelp },
       { icon: 'info', label: t('info'), run: openInfo },
       '-',
       { icon: 'logout', label: `${t('signOut')}${user?.email ? ` (${user.email})` : ''}`, run: doSignOut },
@@ -682,17 +684,21 @@ export function mountMusic(root, opts) {
   }
 
   function openHelp() {
+    const guide = t('helpGuide')
     showDialog(`
-      <form method="dialog" class="mu-form">
-        <h3>${t('helpTitle')}</h3>
-        <ul class="mu-help">
-          <li>${icon('search')}<span>${t('helpSearch')}</span></li>
-          <li>${icon('code')}<span>${t('helpOperators')}</span></li>
-          <li>${icon('checkCircle')}<span>${t('helpSelect')}</span></li>
-          <li>${icon('keyboard')}<span>${t('helpKeys')}</span></li>
-        </ul>
-        <div class="mu-form__actions"><button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button></div>
-      </form>`)
+      <form method="dialog" class="mu-form mu-doc">
+        <h3>${t('help')}</h3>
+        ${guide.filter(([, , app]) => !app || offline || hardKeys).map(([title, items]) => `
+          <section class="mu-doc__sec">
+            <h4>${esc(title)}</h4>
+            <ul class="mu-help">${items.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>
+          </section>`).join('')}
+        <div class="mu-form__actions">
+          <button type="button" class="nt-btn" data-open="info">${icon('info')}<span>${t('info')}</span></button>
+          <span class="mu-grow"></span>
+          <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
+        </div>
+      </form>`, 'mu-dialog--doc')
   }
 
   const openDialog = () => els.dialog.open ? els.dialog.dataset.view || '' : ''
@@ -703,30 +709,80 @@ export function mountMusic(root, opts) {
   }
   els.dialog.addEventListener('close', () => { delete els.dialog.dataset.view })
 
+  function listenStats() {
+    const rows = library.tracks.map(tr => {
+      const st = library.stats[tr.id] || {}
+      return { tr, t: st.t || 0, s: st.s || 0, n: st.n || 0, last: st.last || 0, score: library.score(tr.id) }
+    })
+    const sum = k => rows.reduce((a, r) => a + r[k], 0)
+    const heard = rows.reduce((a, r) => a + (r.tr.duration ? Math.min(r.t / r.tr.duration, r.s) : 0), 0)
+    const byArtist = new Map()
+    for (const r of rows) for (const name of r.tr.artists) byArtist.set(name, (byArtist.get(name) || 0) + r.t)
+    const topArtist = [...byArtist].sort((x, y) => y[1] - x[1])[0]
+    const judged = rows.filter(r => r.s > 0)
+    return {
+      rows, judged, listened: sum('t'), starts: sum('s'), plays: sum('n'),
+      completion: sum('s') ? heard / sum('s') : 0,
+      trial: rows.filter(r => library.onTrial(r.tr.id)).length,
+      avgScore: rows.length ? rows.reduce((a, r) => a + r.score, 0) / rows.length : 0,
+      last: rows.reduce((m, r) => (r.last > (m?.last || 0) ? r : m), null),
+      topArtist: topArtist && topArtist[1] > 0 ? topArtist : null,
+    }
+  }
+
   function openInfo() {
     const total = library.tracks.reduce((s, x) => s + (x.duration || 0), 0)
+    const bytes = library.tracks.reduce((s, x) => s + (x.size || 0), 0)
+    const newest = library.tracks.reduce((m, x) => ((x.added || 0) > (m?.added || 0) ? x : m), null)
+    const L = listenStats()
+    const n = library.tracks.length
+    const pct = v => `${Math.round(v * 100)} %`
     const items = [
-      ['music', t('infoSongs'), `${count(library.tracks.length, 'songCount', 'songsCount')} · ${fmtTime(total)}`],
+      ['music', t('infoSongs'), `${count(n, 'songCount', 'songsCount')} · ${fmtTime(total)}`],
+      ['clock', t('infoAvgLength'), n ? fmtTime(total / n) : '0:00'],
+      ['cloud', t('infoCloud'), fmtSize(bytes)],
       ['user', t('infoArtists'), String(library.artists.length)],
       ['playlist', t('infoPlaylists'), String(library.playlists.length)],
     ]
+    if (newest) items.push(['plus', t('infoNewest'), `${newest.title}${newest.added ? ` · ${new Date(newest.added).toLocaleDateString()}` : ''}`])
     if (offline) {
-      const s = offline.status()
-      const parts = [t('offlineCount', { n: s.local, total: library.tracks.length })]
-      if (s.active) parts.push(t('downloading', { i: s.active.i, n: s.active.n }))
-      else if (s.waiting) parts.push(t('downloadPaused'))
+      const st = offline.status()
+      const parts = [t('offlineCount', { n: st.local, total: n })]
+      if (st.active) parts.push(t('downloading', { i: st.active.i, n: st.active.n }))
+      else if (st.waiting) parts.push(t('downloadPaused'))
       items.push(['device', t('infoDevice'), parts.join(' · ')])
       if (offline.bytes) items.push(['download', t('infoStorage'), fmtSize(offline.bytes())])
     }
     items.push(['trash', t('infoTrash'), count(library.trash.length, 'songCount', 'songsCount')])
+    const listening = [
+      ['headphones', t('infoListened'), fmtLong(L.listened)],
+      ['play', t('infoStarts'), t('infoStartsVal', { s: L.starts, n: L.plays })],
+      ['check', t('infoCompletion'), pct(L.completion)],
+      ['star', t('infoAvgScore'), L.avgScore.toFixed(2)],
+      ['flask', t('infoTrial'), t('infoTrialVal', { n: L.trial, total: n, secs: RATING.trialSecs })],
+    ]
+    if (L.topArtist) listening.push(['user', t('infoTopArtist'), `${L.topArtist[0]} · ${fmtLong(L.topArtist[1])}`])
+    if (L.last?.last) listening.push(['restore', t('infoLast'), `${L.last.tr.title} · ${new Date(L.last.last).toLocaleString()}`])
+    const dl = list => `<dl class="mu-info">${list.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
+    const top = (title, list, val) => list.length ? `<section class="mu-doc__sec"><h4>${esc(title)}</h4><ol class="mu-rank">${list.map(r => `<li><span>${esc(r.tr.title)}<small>${esc(r.tr.artist || '')}</small></span>${val(r)}</li>`).join('')}</ol></section>` : ''
+    const sc = r => `<em class="mu-score" style="--s:${Math.round(r.score * 100)}%">${r.score.toFixed(2)}</em>`
+    const best = [...L.judged].sort((a, b) => b.score - a.score || b.t - a.t).slice(0, 5)
+    const most = [...L.rows].filter(r => r.t > 0).sort((a, b) => b.t - a.t).slice(0, 5)
+    const worst = L.judged.filter(r => r.s >= 2).sort((a, b) => a.score - b.score).slice(0, 5)
     showDialog(`
-      <form method="dialog" class="mu-form">
+      <form method="dialog" class="mu-form mu-doc">
         <h3>${t('info')}</h3>
-        <dl class="mu-info">
-          ${items.map(([ic, k, v]) => `<div>${icon(ic)}<dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
-        </dl>
-        <div class="mu-form__actions"><button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button></div>
-      </form>`)
+        <section class="mu-doc__sec"><h4>${t('infoLibrary')}</h4>${dl(items)}</section>
+        <section class="mu-doc__sec"><h4>${t('infoListening')}</h4>${dl(listening)}</section>
+        ${top(t('infoBest'), best, sc)}
+        ${top(t('infoMost'), most, r => `<em class="mu-rank__v">${fmtLong(r.t)}</em>`)}
+        ${top(t('infoWorst'), worst, sc)}
+        <div class="mu-form__actions">
+          <button type="button" class="nt-btn" data-open="help">${icon('help')}<span>${t('help')}</span></button>
+          <span class="mu-grow"></span>
+          <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
+        </div>
+      </form>`, 'mu-dialog--doc')
     els.dialog.dataset.view = 'info'
   }
 
@@ -750,6 +806,13 @@ export function mountMusic(root, opts) {
       </form>`)
     els.dialog.dataset.view = 'trash'
   }
+
+  els.dialog.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]')
+    if (!b) return
+    if (b.dataset.open === 'help') openHelp()
+    else if (b.dataset.open === 'info') openInfo()
+  })
 
   els.dialog.addEventListener('click', async e => {
     const b = e.target.closest('[data-trash-act]')
@@ -790,29 +853,76 @@ export function mountMusic(root, opts) {
     else if (action === 'trash') trashCurrent()
   })
 
-  function openKeys() {
+  const SETTING_FIELDS = [
+    ['rating', 'trialSecs', 0, 600, 5, 's'],
+    ['rating', 'spread', 0, 6, 0.5, ''],
+    ['rating', 'prior', 0, 1, 0.05, ''],
+    ['rating', 'priorWeight', 0, 20, 1, ''],
+    ['playback', 'countSecs', 5, 300, 5, 's'],
+    ['playback', 'seekStep', 1, 60, 1, 's'],
+  ]
+  const settingObj = group => (group === 'rating' ? RATING : PLAYBACK)
+
+  function openSettings() {
+    const field = ([group, key, min, max, step, unit]) => `
+      <label class="mu-set">
+        <span class="mu-set__text"><b>${t('set_' + key)}</b><small>${t('set_' + key + 'Hint')}</small></span>
+        <span class="mu-set__ctl"><input class="mu-input mu-input--num" type="number" inputmode="decimal" min="${min}" max="${max}" step="${step}" value="${settingObj(group)[key]}" data-set="${group}.${key}" />${unit ? `<i>${unit}</i>` : ''}</span>
+      </label>`
+    const check = (attr, on, label, hint = '') => `
+      <label class="mu-set mu-set--check">
+        <span class="mu-set__text"><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span>
+        <input type="checkbox" ${attr} ${on ? 'checked' : ''} />
+      </label>`
+    const quick = [
+      offline && check('data-set-wifi', offline.wifiOnly, t('wifiOnly'), t('wifiOnlyHint')),
+      hardKeys && check('data-keys-toggle', keysOn(), t('keysOn'), `${t('keysNext')} ${t('keysPrev')} ${t('keysHold')} ${t('keysTrash')}`),
+      hardKeys && `<button type="button" class="nt-btn mu-set__btn" data-keys-settings>${icon('buttons')}<span>${t('keysOpenSettings')}</span></button>`,
+    ].filter(Boolean).join('')
     showDialog(`
-      <form method="dialog" class="mu-form">
-        <h3>${t('keysTitle')}</h3>
-        <label class="mu-check-row"><input type="checkbox" data-keys-toggle ${keysOn() ? 'checked' : ''} /><span>${t('keysOn')}</span></label>
-        <ul class="mu-help">
-          <li>${icon('next')}<span>${t('keysNext')}</span></li>
-          <li>${icon('prev')}<span>${t('keysPrev')}</span></li>
-          <li>${icon('volume')}<span>${t('keysHold')}</span></li>
-          <li>${icon('trash')}<span>${t('keysTrash')}</span></li>
-        </ul>
+      <form method="dialog" class="mu-form mu-doc">
+        <h3>${t('settings')}</h3>
+        ${quick ? `<section class="mu-doc__sec"><h4>${t('setQuick')}</h4>${quick}</section>` : ''}
+        <section class="mu-doc__sec">
+          <h4>${t('setShuffle')}</h4>
+          <p class="mu-sub">${t('setShuffleDesc')}</p>
+          ${check('data-set-trial-first', RATING.trialFirst, t('set_trialFirst'), t('set_trialFirstHint'))}
+          ${SETTING_FIELDS.filter(f => f[0] === 'rating').map(field).join('')}
+          <p class="mu-sub" data-set-ratio>${t('setRatio', { x: Math.round(Math.exp(RATING.spread)) })}</p>
+        </section>
+        <section class="mu-doc__sec">
+          <h4>${t('setPlayback')}</h4>
+          ${SETTING_FIELDS.filter(f => f[0] === 'playback').map(field).join('')}
+        </section>
+        <p class="mu-sub">${t('setLocal')}</p>
         <div class="mu-form__actions">
-          <button type="button" class="nt-btn" data-keys-settings>${t('keysOpenSettings')}</button>
+          <button type="button" class="nt-btn nt-btn--ghost" data-set-reset>${icon('restore')}<span>${t('setReset')}</span></button>
           <span class="mu-grow"></span>
           <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
         </div>
-      </form>`)
-    els.dialog.dataset.view = 'keys'
-    els.dialog.querySelector('[data-keys-toggle]').addEventListener('change', e => {
+      </form>`, 'mu-dialog--doc')
+    els.dialog.dataset.view = 'settings'
+    const d = els.dialog
+    d.querySelectorAll('[data-set]').forEach(input => input.addEventListener('change', () => {
+      const [group, key] = input.dataset.set.split('.')
+      const f = SETTING_FIELDS.find(x => x[0] === group && x[1] === key)
+      const v = Number(input.value)
+      if (!Number.isFinite(v)) { input.value = settingObj(group)[key]; return }
+      const clamped = Math.min(f[3], Math.max(f[2], v))
+      settingObj(group)[key] = clamped
+      input.value = clamped
+      saveSettings()
+      d.querySelector('[data-set-ratio]').textContent = t('setRatio', { x: Math.round(Math.exp(RATING.spread)) })
+      scheduleRender()
+    }))
+    d.querySelector('[data-set-trial-first]').addEventListener('change', e => { RATING.trialFirst = e.target.checked; saveSettings() })
+    d.querySelector('[data-set-wifi]')?.addEventListener('change', e => { offline.setWifiOnly(e.target.checked); scheduleRender() })
+    d.querySelector('[data-keys-toggle]')?.addEventListener('change', e => {
       try { localStorage.setItem(LS.keys, JSON.stringify(e.target.checked)) } catch {}
       syncKeys()
     })
-    els.dialog.querySelector('[data-keys-settings]').addEventListener('click', () => hardKeys.openSettings())
+    d.querySelector('[data-keys-settings]')?.addEventListener('click', () => hardKeys.openSettings())
+    d.querySelector('[data-set-reset]').addEventListener('click', () => { resetSettings(); scheduleRender(); openSettings() })
   }
 
   async function pickPlaylist(ids) {
@@ -1406,8 +1516,8 @@ export function mountMusic(root, opts) {
     if (e.key === ' ') { e.preventDefault(); player.toggle() }
     else if (e.key === 'ArrowRight' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.next() }
     else if (e.key === 'ArrowLeft' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.prev() }
-    else if (e.key === 'ArrowRight') player.seek(player.position + 5)
-    else if (e.key === 'ArrowLeft') player.seek(player.position - 5)
+    else if (e.key === 'ArrowRight') player.seek(player.position + PLAYBACK.seekStep)
+    else if (e.key === 'ArrowLeft') player.seek(player.position - PLAYBACK.seekStep)
     else if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (state.fullOpen) closeFull(); else stopSelect() }
   }
   window.addEventListener('keydown', onKey)

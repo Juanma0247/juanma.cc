@@ -1,4 +1,4 @@
-import { RATING } from './config.js'
+import { RATING, PLAYBACK } from './config.js'
 
 const LS_KEY = 'jm-music-player'
 
@@ -19,7 +19,7 @@ export function smartShuffle(list, library) {
   if (!library?.score) return shuffled(list)
   const trial = []
   const rest = []
-  for (const id of list) (library.onTrial(id) ? trial : rest).push(id)
+  for (const id of list) (RATING.trialFirst && library.onTrial(id) ? trial : rest).push(id)
   const keyed = rest.map(id => [id, Math.random() ** (1 / Math.exp(RATING.spread * library.score(id)))])
   keyed.sort((a, b) => b[1] - a[1])
   return [...shuffled(trial), ...keyed.map(k => k[0])]
@@ -151,7 +151,7 @@ export class Player {
     a.addEventListener('timeupdate', () => {
       if (!a.paused) this.track()
       const t = this.position
-      if (!this.counted && this.current && (t > 30 || t > this.duration / 2)) {
+      if (!this.counted && this.current && (t > PLAYBACK.countSecs || t > this.duration / 2)) {
         this.counted = true
         this.library.countPlay(this.current.id)
       }
