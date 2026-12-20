@@ -1,6 +1,6 @@
-import { ref, push, set, update, remove, onValue, runTransaction, serverTimestamp } from 'firebase/database'
+import { ref, push, set, update, remove, onValue, serverTimestamp, increment } from 'firebase/database'
 import { ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage'
-import { PATHS, LIMITS } from './config.js'
+import { PATHS, LIMITS, RATING } from './config.js'
 import { splitArtists } from './names.js'
 
 const CACHE = { tracks: 'jm-music-tracks', playlists: 'jm-music-playlists', stats: 'jm-music-stats', trash: 'jm-music-trash' }
@@ -112,6 +112,24 @@ export class Library {
 
   plays(id) { return this.stats[id]?.n || 0 }
 
+  // Seconds actually listened, summed over every play (seeks excluded).
+  listened(id) { return this.stats[id]?.t || 0 }
+
+  // Songs heard for less than RATING.trialSecs in total are still on trial:
+  // shuffle always puts them first so they get judged (kept or trashed).
+  onTrial(id) { return this.listened(id) < RATING.trialSecs }
+
+  // Share of each appearance that was actually listened (t / (starts × length)),
+  // smoothed toward a neutral prior so one early skip or one full play does not
+  // decide a song. 0 = always skipped at once, 1 = always heard to the end.
+  score(id) {
+    const st = this.stats[id] || {}
+    const d = this.get(id)?.duration || 0
+    const starts = st.s || 0
+    const heard = d ? Math.min((st.t || 0) / d, starts) : 0
+    return (heard + RATING.prior * RATING.priorWeight) / (starts + RATING.priorWeight)
+  }
+
   sorted(mode) {
     const list = [...this.tracks]
     const byTitle = (a, b) => collator.compare(a.title, b.title)
@@ -120,6 +138,7 @@ export class Library {
       case 'artist': return list.sort((a, b) => collator.compare(a.artists[0] || '', b.artists[0] || '') || byTitle(a, b))
       case 'recent': return list.sort((a, b) => (b.added || 0) - (a.added || 0) || byTitle(a, b))
       case 'plays': return list.sort((a, b) => this.plays(b.id) - this.plays(a.id) || byTitle(a, b))
+      case 'score': return list.sort((a, b) => this.score(b.id) - this.score(a.id) || this.listened(b.id) - this.listened(a.id) || byTitle(a, b))
       default: return list.sort(byTitle)
     }
   }
@@ -231,8 +250,21 @@ export class Library {
     }
   }
 
+  countStart(id) {
+    const cur = this.stats[id] || {}
+    this.stats = { ...this.stats, [id]: { ...cur, s: (cur.s || 0) + 1 } }
+    update(ref(this.db, `${PATHS.stats}/${id}`), { s: increment(1), last: Date.now() }).catch(() => {})
+  }
+
+  addListened(id, secs) {
+    if (!(secs > 0)) return
+    const cur = this.stats[id] || {}
+    this.stats = { ...this.stats, [id]: { ...cur, t: (cur.t || 0) + secs } }
+    update(ref(this.db, `${PATHS.stats}/${id}`), { t: increment(Math.round(secs * 10) / 10) }).catch(() => {})
+  }
+
   countPlay(id) {
-    runTransaction(ref(this.db, `${PATHS.stats}/${id}`), cur => ({ n: (cur?.n || 0) + 1, last: Date.now() })).catch(() => {})
+    update(ref(this.db, `${PATHS.stats}/${id}`), { n: increment(1), last: Date.now() }).catch(() => {})
   }
 
   // ---------- playlists ----------

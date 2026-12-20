@@ -11,8 +11,8 @@ import { normalizeTitle, isValidTitle, splitArtists, splitTagArtists, artistKey 
 import { readFileTags, audioDuration } from './id3.js'
 
 const LS = { user: 'jm-notes-user', ui: 'jm-music-ui', keys: 'jm-music-keys' }
-const SORTS = ['title', 'title-desc', 'artist', 'recent', 'plays']
-const SORT_LABEL = { title: 'sortTitle', 'title-desc': 'sortTitleDesc', artist: 'sortArtist', recent: 'sortRecent', plays: 'sortPlays' }
+const SORTS = ['title', 'title-desc', 'artist', 'recent', 'plays', 'score']
+const SORT_LABEL = { title: 'sortTitle', 'title-desc': 'sortTitleDesc', artist: 'sortArtist', recent: 'sortRecent', plays: 'sortPlays', score: 'sortScore' }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const fmtTime = sec => {

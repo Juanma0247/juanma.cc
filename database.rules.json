@@ -70,6 +70,12 @@
         "$id": {
           "n": {
             ".validate": "newData.isNumber()"
+          },
+          "s": {
+            ".validate": "newData.isNumber()"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
           }
         }
       }

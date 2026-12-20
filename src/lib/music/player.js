@@ -1,3 +1,5 @@
+import { RATING } from './config.js'
+
 const LS_KEY = 'jm-music-player'
 
 function shuffled(list) {
@@ -10,6 +12,19 @@ function shuffled(list) {
 }
 
 // Wraps navigator.mediaSession; the app passes a native plugin with the same shape.
+// Weighted shuffle (Efraimidis-Spirakis): each song draws key = u^(1/w), so
+// well rated songs tend to come first while any song can still lead. Songs on
+// trial (under 30 s heard in total) always go first, shuffled among themselves.
+export function smartShuffle(list, library) {
+  if (!library?.score) return shuffled(list)
+  const trial = []
+  const rest = []
+  for (const id of list) (library.onTrial(id) ? trial : rest).push(id)
+  const keyed = rest.map(id => [id, Math.random() ** (1 / Math.exp(RATING.spread * library.score(id)))])
+  keyed.sort((a, b) => b[1] - a[1])
+  return [...shuffled(trial), ...keyed.map(k => k[0])]
+}
+
 export function webMediaSession() {
   const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null
   if (!ms) return null
@@ -38,6 +53,10 @@ export class Player {
     this.repeat = 'off'
     this.label = ''
     this.counted = false
+    this.started = false
+    this.trackedId = null
+    this.lastPos = null
+    this.pendingSecs = 0
     this.sleepAt = 0
     this.sleepEndOfTrack = false
     this.sleepTimer = 0
@@ -51,6 +70,24 @@ export class Player {
   get playing() { return !this.audio.paused && !this.audio.ended }
   get position() { return this.audio.currentTime || 0 }
   get duration() { return Number.isFinite(this.audio.duration) ? this.audio.duration : (this.current?.duration || 0) }
+
+  mix(ids) { return smartShuffle(ids, this.library) }
+
+  // Adds the seconds really played since the last check; jumps (seeks, track
+  // loads) are ignored so only listening time counts.
+  track(flush = false) {
+    const t = this.position
+    const id = this.trackedId
+    if (id && this.lastPos != null) {
+      const dt = t - this.lastPos
+      if (dt > 0 && dt < 2) this.pendingSecs += dt
+    }
+    this.lastPos = t
+    if (id && this.pendingSecs > 0 && (flush || this.pendingSecs >= 30)) {
+      this.library.addListened(id, this.pendingSecs)
+      this.pendingSecs = 0
+    }
+  }
 
   subscribe(fn) {
     this.listeners.add(fn)
@@ -101,10 +138,18 @@ export class Player {
   bind() {
     const a = this.audio
     a.addEventListener('ended', () => this.onEnded())
-    a.addEventListener('play', () => { this.updateSessionState(); this.emit() })
-    a.addEventListener('pause', () => { this.updateSessionState(); this.save(); this.emit() })
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) this.track(true) })
+    a.addEventListener('play', () => {
+      if (this.current && !this.started) { this.started = true; this.library.countStart(this.current.id) }
+      this.lastPos = this.position
+      this.updateSessionState(); this.emit()
+    })
+    a.addEventListener('pause', () => { this.track(true); this.lastPos = null; this.updateSessionState(); this.save(); this.emit() })
+    a.addEventListener('seeking', () => { this.track(); this.lastPos = null })
+    a.addEventListener('seeked', () => { this.lastPos = this.position })
     a.addEventListener('loadedmetadata', () => { this.updatePosition(); this.emit('time') })
     a.addEventListener('timeupdate', () => {
+      if (!a.paused) this.track()
       const t = this.position
       if (!this.counted && this.current && (t > 30 || t > this.duration / 2)) {
         this.counted = true
@@ -169,6 +214,10 @@ export class Player {
   // ---------- loading ----------
   async load(autoplay, position = 0) {
     const t = this.current
+    this.track(true)
+    this.trackedId = t?.id || null
+    this.lastPos = null
+    this.started = false
     this.counted = false
     this.fallbackTried = null
     if (!t) { this.updateSessionState(); this.emit(); return }
@@ -205,8 +254,8 @@ export class Player {
     this.manualAhead = 0
     this.label = label
     if (this.shuffle) {
-      const rest = shuffled(ids.filter(id => id !== startId))
-      this.queue = start < 0 ? shuffled(ids) : [startId, ...rest]
+      const rest = this.mix(ids.filter(id => id !== startId))
+      this.queue = start < 0 ? this.mix(ids) : [startId, ...rest]
     } else {
       this.queue = [...ids]
     }
@@ -245,7 +294,7 @@ export class Player {
     if (this.manualAhead > 0) this.manualAhead--
     if (this.index < this.queue.length - 1) { this.index++; this.load(true); return }
     if (this.repeat === 'all') {
-      if (this.shuffle && this.backup) this.queue = shuffled(this.backup)
+      if (this.shuffle && this.backup) this.queue = this.mix(this.backup)
       this.index = 0
       this.load(true)
       return
@@ -282,7 +331,7 @@ export class Player {
     if (on) {
       if (!this.backup) this.backup = [...this.queue]
       const before = this.queue.slice(0, this.index + 1)
-      const after = shuffled(this.queue.slice(this.index + 1))
+      const after = this.mix(this.queue.slice(this.index + 1))
       this.queue = [...before, ...after]
     } else if (this.backup) {
       const manual = this.queue.slice(this.index + 1, this.index + 1 + this.manualAhead)
