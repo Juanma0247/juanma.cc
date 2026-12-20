@@ -45,7 +45,7 @@ Cómo funciona:
 
 ## Barra superior (navbar)
 
-- A la izquierda hay un solo control y, junto a él, el nombre de la página actual, sin subetiqueta: las páginas de primer nivel (Proyectos, Scripts, Contacto, Space, Ajustes) muestran el isotipo 2ˣ, que lleva a la portada; las subpáginas (las que pasan `titleHref` al layout) muestran la flecha para volver a ese padre. Así el logo nunca se repite y no hace falta nombrar la sección contenedora.
+- A la izquierda hay un solo control y, junto a él, el nombre de la página actual, sin subetiqueta: las páginas de primer nivel (Proyectos, Scripts, Contacto, Space, Ajustes) muestran el isotipo 2ˣ, que lleva a la portada (en la portada misma lleva a `/brand`, desde el 20 dic 2026); las subpáginas (las que pasan `titleHref` al layout) muestran la flecha para volver a ese padre. Así el logo nunca se repite y no hace falta nombrar la sección contenedora.
 - El título es texto, no enlace, salvo en la portada, donde `titleHref="/space"` es el atajo a Space.
 - El prop `section` de los layouts ya no se pinta en la barra.
 - **Título de la pestaña** = el mismo nombre de la barra, traducido con el mismo `titleKey` (la portada muestra solo `juanma.cc`). Proyectos, juegos y herramientas toman su nombre de `pageNames.<slug>` (en `en.ts` y `es.ts`); al añadir uno nuevo, agrega su nombre en ambos idiomas. El prop `title` de los layouts ya no llega a la pestaña: solo alimenta `og:title`.
@@ -131,7 +131,7 @@ Cómo funciona:
 
 ## Marca (`/brand`)
 
-- Página del sistema de marca 2ˣ: historia, significado (con el juego de 2ˣ en BigInt), construcción animada e interactiva del isotipo, versiones, color (copia de valores y contraste WCAG calculado al compilar), tipografía (probador de Plus Jakarta Sans), aplicaciones, uso en contextos externos y descargas. **Solo se enlaza desde el botón "Marca" de la portada** (`quick-access` de `pages/index.astro`); a propósito no está en el menú ni en la navbar.
+- Página del sistema de marca 2ˣ: historia, significado (con el juego de 2ˣ en BigInt), construcción animada e interactiva del isotipo, versiones, color (copia de valores y contraste WCAG calculado al compilar), tipografía (probador de Plus Jakarta Sans), aplicaciones, uso en contextos externos y descargas. **Solo se enlaza desde la portada**: el botón "Marca" (`quick-access` de `pages/index.astro`) y el isotipo de la navbar, que solo en la portada lleva a `/brand` (`Navbar.astro`, `a11y.goBrand`); a propósito no está en el menú.
 - Archivos: `src/pages/brand.astro`, textos en `src/data/i18n/brand.ts` (`pd.brand` vía `i18nExtra`, pintados con `components/brand/T.astro`), estilos en `src/styles/sections/brand.css` (prefijo `br-`), lógica en `src/scripts/brand/page.ts` y `construction.ts`.
 - **Todo sale del generador de marca** (`../auxfiles/brand/tools/`): `python auxfiles/brand/tools/export_web.py` escribe `src/data/brand/construction.json` (piezas exactas, guías y puntos de cada paso, contorno en rectas y arcos) y publica en `public/brand/` los logos, piezas de redes, favicons y maquetas de aplicaciones (SVG + PNG) y el kit `juanma-cc-marca.zip`. No editar esos archivos a mano: cambiar la geometría en el generador y volver a exportar. `public/brand/historia/boceto.webp` es el boceto original (no lo toca el exportador).
 - La construcción usa unidades u con y hacia abajo en el SVG (`y_svg = -y_u`); `--u` (unidades por píxel, recalculado en JS) mantiene constantes en pantalla trazos, rótulos y marcadores, también durante el zoom del paso de la muesca.

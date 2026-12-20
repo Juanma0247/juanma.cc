@@ -265,6 +265,7 @@ export interface I18n {
     imageGallery: string
     goHome: string
     goBack: string
+    goBrand: string
   }
   notFound: {
     message: string
@@ -1580,6 +1581,7 @@ export const en: I18n = {
     imageGallery: 'Image gallery',
     goHome: 'Go home',
     goBack: 'Go back',
+    goBrand: 'See the brand',
   },
   notFound: {
     message: 'Page not found :/',

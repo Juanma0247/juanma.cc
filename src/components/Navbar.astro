@@ -28,7 +28,8 @@ const activeSection = getActiveSection(SECTIONS, pathname)
 // Subpages (they set `titleHref` to their parent) show a back button; every
 // other page shows the logo, which goes home. Either way the bar names only
 // the current page: the parent is one tap away, so no section label is shown.
-// Home keeps its title as a link because its titleHref is a shortcut to Space.
+// Home keeps its title as a link because its titleHref is a shortcut to Space,
+// and its logo leads to the brand page.
 const isHome = pathname === '/'
 const isSubpage = !isHome && !!titleHref
 const titleLink = isHome && titleHref ? titleHref : ''
@@ -44,7 +45,7 @@ const titleLink = isHome && titleHref ? titleHref : ''
 
   <div class="topbar__identity">
     {!isSubpage && (
-      <a class="topbar__logo-link" href="/" aria-label="Go home" data-i18n-aria-label="a11y.goHome">
+      <a class="topbar__logo-link" href={isHome ? '/brand' : '/'} aria-label={isHome ? 'See the brand' : 'Go home'} data-i18n-aria-label={isHome ? 'a11y.goBrand' : 'a11y.goHome'}>
         <Isotype class="topbar__logo" />
       </a>
     )}

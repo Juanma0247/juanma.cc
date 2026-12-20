@@ -1156,6 +1156,7 @@ export const es: I18n = {
     imageGallery: 'Galería de imágenes',
     goHome: 'Ir al inicio',
     goBack: 'Volver',
+    goBrand: 'Ver la marca',
   },
   notFound: {
     message: 'Página no encontrada :/',
