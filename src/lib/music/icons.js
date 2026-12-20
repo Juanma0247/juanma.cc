@@ -2,6 +2,8 @@ import { icon as noteIcon, GOOGLE } from '../notes/icons.js'
 
 // Same 24px stroke grid as the notes set.
 const P = {
+  minus: '<path d="M5.5 12h13"/>',
+  scissors: '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.4 19.5 17M8.6 15.6 19.5 7"/>',
   cloud: '<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5a4.5 4.5 0 0 0 0 9Z"/>',
   headphones: '<path d="M4.5 16v-3.5a7.5 7.5 0 0 1 15 0V16"/><rect x="4.5" y="14" width="4" height="6" rx="1.5"/><rect x="15.5" y="14" width="4" height="6" rx="1.5"/>',
   star: '<path d="m12 4 2.4 5 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.8 2.5 1-5.3-3.9-3.7 5.3-.7Z"/>',

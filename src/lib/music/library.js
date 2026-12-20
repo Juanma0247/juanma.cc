@@ -40,6 +40,21 @@ export async function prepareCover(blob, size = LIMITS.coverPx) {
   return { blob: webp, color: `rgb(${r}, ${g}, ${b})` }
 }
 
+// JPEG copy of a cover for the file's own ID3 tag (players read JPEG best).
+export async function jpegCover(blob, size = LIMITS.coverPx) {
+  const bitmap = await createImageBitmap(blob)
+  const side = Math.min(bitmap.width, bitmap.height)
+  const out = Math.min(size, side)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = out
+  const g = canvas.getContext('2d')
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, out, out)
+  bitmap.close?.()
+  const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.9))
+  return { mime: 'image/jpeg', data: new Uint8Array(await jpg.arrayBuffer()) }
+}
+
 function normalizeTrack(id, v) {
   const artists = Array.isArray(v.artists) && v.artists.length ? v.artists : splitArtists(v.artist)
   return { id, ...v, artists, artist: v.artist || artists.join(', ') }
@@ -213,6 +228,18 @@ export class Library {
       if (old && old !== coverPath) deleteObject(sref(this.storage, old)).catch(() => {})
     }
     await update(ref(this.db, `${PATHS.tracks}/${id}`), patch)
+  }
+
+  // Replaces the audio with an edited copy (new path, so caches and the app's
+  // offline copy refresh) and deletes the previous file.
+  async replaceAudio(id, file, duration, onProgress) {
+    const old = this.get(id)?.audioPath
+    const ext = audioExt(file)
+    const type = file.type || 'audio/mpeg'
+    const audioPath = `${PATHS.storage}/${id}/audio-${Date.now().toString(36)}.${ext}`
+    const url = await this.uploadFile(audioPath, file, type, onProgress)
+    await update(ref(this.db, `${PATHS.tracks}/${id}`), { audioPath, url, size: file.size, mime: type, duration: Math.round(duration || 0) })
+    if (old && old !== audioPath) await deleteObject(sref(this.storage, old)).catch(() => {})
   }
 
   // The trash keeps the record and its files, plus the playlists it was in,

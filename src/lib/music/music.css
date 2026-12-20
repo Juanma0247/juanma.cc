@@ -457,3 +457,26 @@
 .mu-rank small { font-size: 0.75rem; color: var(--nt-muted); }
 .mu-rank li > em { float: right; }
 .mu-rank__v { font-size: 0.75rem; font-style: normal; color: var(--nt-muted); }
+
+.mu-up__trim { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.mu-up__trim small { font-size: 0.75rem; color: var(--nt-muted); }
+.mu-trim { box-sizing: border-box; width: min(52rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); }
+.mu-trim button[disabled] { opacity: 0.4; pointer-events: none; }
+.mu-trim__loading { padding: 2rem; text-align: center; color: var(--nt-muted); }
+.mu-trim__head { display: flex; flex-direction: column; gap: 0.2rem; }
+.mu-trim__wave { height: 9rem; border-radius: 0.8rem; background: var(--nt-panel); overflow: hidden; }
+.mu-trim__mini { height: 2.4rem; border-radius: 0.6rem; background: var(--nt-panel); overflow: hidden; }
+.mu-trim__wave canvas, .mu-trim__mini canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.mu-trim__bar { display: flex; align-items: center; gap: 0.4rem; }
+.mu-trim__pos { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mu-trim__selinfo { font-size: 0.8rem; color: #2f7bff; font-variant-numeric: tabular-nums; }
+.mu-trim__transport { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.mu-trim__play { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--nt-primary); color: #fff; cursor: pointer; }
+.mu-trim__check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; }
+.mu-trim__check input { accent-color: var(--nt-primary); width: 1.1rem; height: 1.1rem; }
+.mu-trim__actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.mu-trim__cuts { display: flex; flex-direction: column; gap: 0.4rem; }
+.mu-trim__cut { display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border: 1px solid color-mix(in srgb, #d64545 40%, var(--nt-line)); border-radius: 0.7rem; }
+.mu-trim__cut .mu-input { width: 5.4rem; min-height: 2.1rem; font-variant-numeric: tabular-nums; text-align: center; }
+.mu-trim__cut small { font-size: 0.75rem; color: var(--nt-muted); }
+.mu-trim__cutn { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #d64545; color: #fff; font-size: 0.75rem; font-weight: 700; }

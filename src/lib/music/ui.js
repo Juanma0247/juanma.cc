@@ -4,7 +4,9 @@ import { getStorage } from 'firebase/storage'
 import { FIREBASE_CONFIG, isAllowed, LIMITS, RATING, PLAYBACK, saveSettings, resetSettings } from './config.js'
 import { t } from './i18n.js'
 import { icon, GOOGLE } from './icons.js'
-import { Library, collator } from './library.js'
+import { Library, collator, jpegCover } from './library.js'
+import { parseMp3, buildMp3, keepRanges, isMp3 } from './mp3.js'
+import { openTrimmer } from './trim.js'
 import { Player } from './player.js'
 import { buildIndex, search, searchArtists } from './search.js'
 import { normalizeTitle, isValidTitle, splitArtists, splitTagArtists, artistKey } from './names.js'
@@ -1011,7 +1013,63 @@ export function mountMusic(root, opts) {
       item.coverUrl = URL.createObjectURL(item.cover)
     }
     item.duration = await audioDuration(file)
+    item.mp3 = isMp3(file)
     return item
+  }
+
+  // Bytes of the song being edited: the app's local copy when there is one.
+  async function itemBytes(it) {
+    if (it.bytes) return it.bytes
+    if (it.file) return (it.bytes = new Uint8Array(await it.file.arrayBuffer()))
+    const track = library.get(it.editId)
+    let res = null
+    try { res = await fetch(await player.resolveSrc(track)) } catch {}
+    if (!res?.ok) res = await fetch(track.url)
+    if (!res.ok) throw new Error(t('trimDownloadFailed'))
+    return (it.bytes = new Uint8Array(await res.arrayBuffer()))
+  }
+
+  async function itemCoverTag(it) {
+    let blob = it.cover
+    if (!blob && it.editId) {
+      const track = library.get(it.editId)
+      try { const r = await fetch(coverSrc(track) || track.cover); if (r.ok) blob = await r.blob() } catch {}
+    }
+    if (!blob) return null
+    try { return await jpegCover(blob) } catch { return null }
+  }
+
+  // MP3s are rewritten without any tag but title, artists and cover (plus the
+  // Xing frame that keeps the duration right), with the cuts applied.
+  async function prepareAudio(it) {
+    if (!it.mp3) return { file: it.file, duration: it.duration }
+    const bytes = await itemBytes(it)
+    const info = parseMp3(bytes)
+    if (!info) return { file: it.file, duration: it.duration }
+    const keep = keepRanges(it.cuts || [], info.duration).keep
+    const out = buildMp3(info, { keep, tag: { title: it.title, artists: artistList(it.artist), cover: await itemCoverTag(it) } })
+    const name = `${it.title || 'audio'}.mp3`
+    return { file: new File([out.bytes], name, { type: 'audio/mpeg' }), duration: out.duration }
+  }
+
+  async function trimItem(i) {
+    const it = upload?.items[i]
+    if (!it) return
+    try {
+      upload.statusText = t('trimLoading')
+      const bytes = await itemBytes(it)
+      const cuts = await openTrimmer({ root, bytes, title: it.title, cuts: it.cuts || [], t, icon })
+      if (cuts && upload?.items[i] === it) it.cuts = cuts
+    } catch (err) {
+      toast(err?.message || String(err))
+    }
+    if (upload) { upload.statusText = ''; renderUpload() }
+  }
+
+  function trimLabel(it) {
+    if (!it.cuts?.length) return t('trimOpen')
+    const removed = it.cuts.reduce((s, [a, b]) => s + b - a, 0)
+    return t('trimDone', { n: it.cuts.length, s: Math.round(removed) })
   }
 
   function itemIssues(item, i) {
@@ -1042,6 +1100,7 @@ export function mountMusic(root, opts) {
           <label><span>${t('fieldArtist')}</span><input class="mu-input${artistList(item.artist).length ? '' : ' is-missing'}" data-up-field="artist" value="${esc(item.artist)}" placeholder="${t('fieldArtistHint')}" ${busy ? 'disabled' : ''} autocomplete="off" list="mu-artists" /></label>
           <label><span>${t('fieldAlbum')}</span><input class="mu-input" data-up-field="album" value="${esc(item.album)}" ${busy ? 'disabled' : ''} autocomplete="off" /></label>
           ${fromFile.length && item.file ? `<p class="mu-up__meta"><b>${t('fromFile')}:</b> ${fromFile.map(esc).join(' · ')}</p>` : ''}
+          ${item.mp3 && !busy ? `<div class="mu-up__trim"><button type="button" class="nt-btn${item.cuts?.length ? ' nt-btn--primary' : ''}" data-up-act="trim">${icon('scissors')}<span>${trimLabel(item)}</span></button>${item.file ? `<small>${t('cleanNote')}</small>` : ''}</div>` : ''}
           ${item.titleFixed && !item.editId ? `<p class="mu-up__note">${icon('check')}${t('titleFixed')}</p>` : ''}
           <div data-up-issues>${issues.map(x => `<p class="mu-up__${x.kind}">${esc(x.text)}</p>`).join('')}</div>
           ${item.status === 'uploading' || item.status === 'done' ? `<div class="mu-up__progress"><span style="width:${Math.round(item.progress * 100)}%"></span></div>` : ''}
@@ -1124,10 +1183,20 @@ export function mountMusic(root, opts) {
     upload = {
       edit: true,
       running: false,
-      items: [{ editId: track.id, file: null, title: track.title, artist: track.artists.join('; '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
+      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
     }
     renderUpload()
     els.dialog.addEventListener('close', () => { upload = null }, { once: true })
+  }
+
+  // The edit dialog is replaced by the confirmation, so the form state is restored afterwards.
+  async function confirmTrim() {
+    const saved = upload
+    const ok = await confirmDialog(t('trimConfirm'), t('trimConfirmOk'))
+    upload = saved
+    renderUpload()
+    els.dialog.addEventListener('close', () => { upload = null }, { once: true })
+    return ok
   }
 
   async function runUpload() {
@@ -1137,7 +1206,15 @@ export function mountMusic(root, opts) {
     if (upload.edit) {
       const it = items[0]
       try {
+        if (it.cuts?.length && !(await confirmTrim())) { upload.running = false; return }
         await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), album: it.album, cover: it.cover })
+        if (it.cuts?.length) {
+          upload.statusText = t('trimSaving')
+          renderUpload()
+          const out = await prepareAudio(it)
+          await library.replaceAudio(it.editId, out.file, out.duration)
+          toast(t('trimSaved'))
+        }
         els.dialog.close()
       } catch (err) {
         upload.running = false
@@ -1157,7 +1234,9 @@ export function mountMusic(root, opts) {
       renderUpload()
       const idx = upload.items.indexOf(it)
       try {
-        await library.addTrack({ file: it.file, title: it.title, artists: artistList(it.artist), album: it.album, year: it.year, duration: it.duration, cover: it.cover }, p => {
+        const out = await prepareAudio(it)
+        it.bytes = null
+        await library.addTrack({ file: out.file, title: it.title, artists: artistList(it.artist), album: it.album, year: it.year, duration: out.duration, cover: it.cover }, p => {
           it.progress = p
           const bar = els.dialog.querySelector(`[data-up="${idx}"] .mu-up__progress span`)
           if (bar) bar.style.width = `${Math.round(p * 100)}%`
@@ -1204,6 +1283,7 @@ export function mountMusic(root, opts) {
       case 'remove': upload.items.splice(i, 1); renderUpload(); break
       case 'cover': coverTarget = i; els.fileCover.click(); break
       case 'go': runUpload(); break
+      case 'trim': trimItem(i); break
       case 'delete': {
         const id = upload.items[0].editId
         els.dialog.close()
