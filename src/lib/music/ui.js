@@ -59,10 +59,9 @@ export function mountMusic(root, opts) {
     gate: newGate(),
     authed: false,
     online: false,
-    tab: ['songs', 'artists', 'playlists', 'queue'].includes(saved.tab) ? saved.tab : 'songs',
+    tab: ['songs', 'artists', 'queue'].includes(saved.tab) ? saved.tab : 'songs',
     sort: SORTS.includes(saved.sort) ? saved.sort : 'title',
     artist: saved.artist || null,
-    playlist: saved.playlist || null,
     query: '',
     selecting: false,
     selected: new Set(),
@@ -110,7 +109,6 @@ export function mountMusic(root, opts) {
         <nav class="mu-tabs" role="tablist">
           <button role="tab" data-tab="songs" data-t="songs"></button>
           <button role="tab" data-tab="artists" data-t="artists"></button>
-          <button role="tab" data-tab="playlists" data-t="playlists"></button>
           <button role="tab" data-tab="queue" data-t="queue"></button>
         </nav>
       </header>
@@ -120,7 +118,6 @@ export function mountMusic(root, opts) {
         <span class="mu-selbar__count" data-sel-count></span>
         <button class="nt-icon" data-act="sel-all" data-t-title="selectAll">${icon('checkCircle')}</button>
         <button class="nt-icon" data-act="sel-queue" data-t-title="addToQueue">${icon('queue')}</button>
-        <button class="nt-icon" data-act="sel-save" data-t-title="saveAsPlaylist">${icon('addList')}</button>
         <button class="nt-icon" data-act="sel-delete" data-t-title="delete">${icon('trash')}</button>
         <button class="nt-btn nt-btn--primary mu-selbar__play" data-act="sel-play" data-t-title="playSelection">${icon('play')}<span data-t="playSelection"></span></button>
       </div>
@@ -154,7 +151,7 @@ export function mountMusic(root, opts) {
         <div class="mu-full__art" data-full-art><span class="mu-cover mu-cover--xl" data-full-cover></span></div>
         <div class="mu-full__meta">
           <h2 data-full-title></h2>
-          <button class="mu-full__artist" data-act="full-artist" data-full-artist></button>
+          <p class="mu-full__by"><button class="mu-full__artist" data-act="full-artist" data-full-artist></button><span data-full-score></span></p>
         </div>
         <div class="mu-full__seek">
           <input type="range" class="mu-range" min="0" max="1000" value="0" data-full-seek data-t-aria-label="play" />
@@ -170,7 +167,7 @@ export function mountMusic(root, opts) {
         <div class="mu-full__extra">
           <button class="nt-icon" data-act="sleep" data-t-title="sleep">${icon('moon')}</button>
           <span class="mu-full__sleep" data-full-sleep></span>
-          <button class="nt-icon" data-act="current-playlist" data-t-title="addToPlaylist">${icon('addList')}</button>
+          <button class="mu-upnext" data-act="full-queue" data-full-next hidden></button>
           <button class="nt-icon" data-act="full-queue" data-t-title="queue">${icon('queue')}</button>
         </div>
       </div>
@@ -210,7 +207,7 @@ export function mountMusic(root, opts) {
   }
 
   function saveUI() {
-    try { localStorage.setItem(LS.ui, JSON.stringify({ tab: state.tab, sort: state.sort, artist: state.artist, playlist: state.playlist })) } catch {}
+    try { localStorage.setItem(LS.ui, JSON.stringify({ tab: state.tab, sort: state.sort, artist: state.artist })) } catch {}
   }
 
   let toastTimer = 0
@@ -245,7 +242,7 @@ export function mountMusic(root, opts) {
         ${cover(track)}
         <span class="mu-row__text">
           <b>${esc(track.title)}</b>
-          <small>${esc(track.artist || '')}${track.album ? ` · ${esc(track.album)}` : ''}</small>
+          <small>${esc(track.artist || '')}</small>
         </span>
         <span class="mu-time">${fmtTime(track.duration)}${scoreTag(track.id)}</span>
         ${removable ? `<button class="nt-icon" data-act="row-remove" data-t-title="remove">${icon('x')}</button>` : ''}
@@ -325,41 +322,6 @@ export function mountMusic(root, opts) {
       <div class="mu-list">${rows(a.tracks)}</div>`
   }
 
-  function renderPlaylists() {
-    if (state.playlist) return renderPlaylist(state.playlist)
-    visibleIds = []
-    const list = library.playlists
-    return `
-      <div class="mu-bar"><button class="nt-btn" data-act="new-playlist">${icon('plus')}<span>${t('newPlaylist')}</span></button></div>
-      ${list.length ? `<div class="mu-list">${list.map(p => {
-        const tracks = p.tracks.map(id => library.get(id)).filter(Boolean)
-        return `
-          <button class="mu-row mu-row--artist" data-playlist="${p.id}">
-            ${cover(tracks.find(x => coverSrc(x)) || tracks[0])}
-            <span class="mu-row__text"><b>${esc(p.name)}</b><small>${count(tracks.length, 'songCount', 'songsCount')}</small></span>
-            ${icon('chevronRight')}
-          </button>`
-      }).join('')}</div>` : `<p class="mu-empty">${t('noPlaylists')}</p>`}`
-  }
-
-  function renderPlaylist(id) {
-    const p = library.playlists.find(x => x.id === id)
-    if (!p) { state.playlist = null; return renderPlaylists() }
-    const tracks = p.tracks.map(x => library.get(x)).filter(Boolean)
-    visibleIds = tracks.map(x => x.id)
-    visibleLabel = p.name
-    const covers = [...new Set(tracks.map(coverSrc).filter(Boolean))].slice(0, 4)
-    return `
-      <div class="mu-hero">
-        <button class="nt-icon" data-act="back" data-t-title="back">${icon('chevronLeft')}</button>
-        <span class="mu-mosaic mu-mosaic--${Math.max(1, covers.length)}">${covers.length ? covers.map(c => `<img src="${esc(c)}" alt="" loading="lazy">`).join('') : `<span class="mu-cover mu-cover--md"><i>${icon('playlist')}</i></span>`}</span>
-        <div class="mu-hero__text"><h2>${esc(p.name)}</h2><p class="mu-sub">${count(tracks.length, 'songCount', 'songsCount')} · ${fmtTime(tracks.reduce((s, x) => s + (x.duration || 0), 0))}</p></div>
-        <button class="nt-icon" data-act="menu-playlist" data-t-title="more">${icon('more')}</button>
-      </div>
-      ${tracks.length ? headerActions() : ''}
-      ${tracks.length ? `<div class="mu-list" data-reorder="playlist">${rows(tracks, { grip: true, removable: true })}</div>` : `<p class="mu-empty">${t('emptyPlaylist')}</p>`}`
-  }
-
   function renderQueue() {
     const cur = player.current
     visibleIds = []
@@ -371,8 +333,7 @@ export function mountMusic(root, opts) {
       <div class="mu-list">${row(cur, player.index, { current: true })}</div>
       <div class="mu-bar mu-bar--queue">
         <h3 class="mu-group">${t('upNext')} <span class="mu-muted">${upcoming.length ? count(upcoming.length, 'songCount', 'songsCount') : ''}</span></h3>
-        ${upcoming.length ? `<button class="nt-btn nt-btn--ghost" data-act="save-queue">${icon('addList')}<span>${t('saveQueue')}</span></button>
-        <button class="nt-btn nt-btn--ghost" data-act="clear-queue">${icon('trash')}<span>${t('clearQueue')}</span></button>` : ''}
+        ${upcoming.length ? `<button class="nt-btn nt-btn--ghost" data-act="clear-queue">${icon('trash')}<span>${t('clearQueue')}</span></button>` : ''}
       </div>
       <div class="mu-list" data-reorder="queue">${upcoming.map((tr, k) => row(tr, base + k, { grip: true, removable: true })).join('')}</div>`
   }
@@ -404,7 +365,6 @@ export function mountMusic(root, opts) {
     let html
     if (state.query) html = renderSearch()
     else if (state.tab === 'artists') html = renderArtists()
-    else if (state.tab === 'playlists') html = renderPlaylists()
     else if (state.tab === 'queue') html = renderQueue()
     else html = renderSongs()
     els.main.innerHTML = html
@@ -457,12 +417,36 @@ export function mountMusic(root, opts) {
       root.querySelectorAll(`.mu-row[data-id="${tr.id}"]`).forEach(r => r.classList.add('is-current'))
     }
     $('[data-full-from]').textContent = player.label ? t('playingFrom', { name: player.label }) : ''
+    $('[data-full-score]').innerHTML = scoreTag(tr.id)
+    renderUpNext()
     const sl = $('[data-full-sleep]')
     sl.textContent = player.sleepEndOfTrack ? t('sleepAtEnd') : player.sleepAt ? t('sleepIn', { n: Math.max(1, Math.round((player.sleepAt - Date.now()) / 60000)) }) : ''
     root.querySelector('[data-act="sleep"]').classList.toggle('is-on', !!(player.sleepAt || player.sleepEndOfTrack))
     renderTime()
+    if (!autoOpened && !els.shell.hidden) { autoOpened = true; openFull(true) }
   }
 
+  // The song that will play after the current one, if any.
+  function upNextTrack() {
+    const q = player.queue
+    if (player.repeat === 'one') return player.current
+    const id = player.index < q.length - 1 ? q[player.index + 1] : player.repeat === 'all' && !player.shuffle ? q[0] : null
+    return id ? library.get(id) : null
+  }
+
+  function renderUpNext() {
+    const box = $('[data-full-next]')
+    const nx = upNextTrack()
+    box.hidden = !nx
+    if (!nx) { box.dataset.id = ''; return }
+    if (box.dataset.id === nx.id) return
+    box.dataset.id = nx.id
+    box.title = `${t('upNext')}: ${nx.title}`
+    box.setAttribute('aria-label', box.title)
+    box.innerHTML = `${cover(nx, 'xs')}<span class="mu-upnext__text"><small>${t('upNext')}</small><b>${esc(nx.title)}</b></span>`
+  }
+
+  let autoOpened = false
   let seeking = false
   function renderTime() {
     const d = player.duration
@@ -478,10 +462,15 @@ export function mountMusic(root, opts) {
     $('[data-mini-dur]').textContent = fmtTime(d)
   }
 
-  function openFull() {
+  function openFull(instant = false) {
     if (!player.current) return
     state.fullOpen = true
     els.full.hidden = false
+    if (instant) {
+      els.full.classList.add('is-instant', 'is-open')
+      requestAnimationFrame(() => requestAnimationFrame(() => els.full.classList.remove('is-instant')))
+      return
+    }
     requestAnimationFrame(() => els.full.classList.add('is-open'))
   }
 
@@ -583,13 +572,11 @@ export function mountMusic(root, opts) {
   })
   els.scrim.addEventListener('click', closeMenu)
 
-  function trackMenu(anchor, track, { playlistId = null, queueIndex = null } = {}) {
+  function trackMenu(anchor, track, { queueIndex = null } = {}) {
     openMenu(anchor, [
       { icon: 'playNext', label: t('playNext'), run: () => { player.playNext(track.id); toast(t('addedNext')) } },
       { icon: 'queue', label: t('addToQueue'), run: () => { player.addToQueue(track.id); toast(t('addedToQueue')) } },
-      { icon: 'addList', label: t('addToPlaylist'), run: () => pickPlaylist([track.id]) },
       track.artists[0] && { icon: 'user', label: t('goToArtist'), run: () => { closeFull(); clearSearch(false); navigate({ tab: 'artists', artist: pickArtist(track) }) } },
-      playlistId && { icon: 'x', label: t('removeFromPlaylist'), run: () => removeFromPlaylist(playlistId, track.id) },
       queueIndex != null && queueIndex !== player.index && { icon: 'x', label: t('remove'), run: () => player.removeAt(queueIndex) },
       { icon: 'checkCircle', label: t('select'), run: () => startSelect(track.id) },
       '-',
@@ -613,6 +600,7 @@ export function mountMusic(root, opts) {
       { icon: 'sliders', label: t('settings'), run: openSettings },
       { icon: 'trash', label: library.trash.length ? t('trashCount', { n: library.trash.length }) : t('trash'), run: openTrash },
       { icon: 'info', label: t('info'), run: openInfo },
+      { icon: 'help', label: t('about'), run: openAbout },
       '-',
       { icon: 'logout', label: `${t('signOut')}${user?.email ? ` (${user.email})` : ''}`, run: doSignOut },
     ])
@@ -624,21 +612,6 @@ export function mountMusic(root, opts) {
       { label: t('sleepOff'), on: cur === 'off', run: () => player.setSleep(0) },
       ...[15, 30, 45, 60].map(n => ({ label: t('sleepMinutes', { n }), run: () => player.setSleep(n) })),
       { label: t('sleepTrack'), on: cur === 'track', run: () => player.setSleep('track') },
-    ])
-  }
-
-  function playlistMenu(anchor, p) {
-    openMenu(anchor, [
-      { icon: 'edit', label: t('renamePlaylist'), run: async () => {
-        const name = await promptText(t('renamePlaylist'), p.name)
-        if (name) library.renamePlaylist(p.id, name)
-      } },
-      { icon: 'trash', label: t('deletePlaylist'), danger: true, run: async () => {
-        if (await confirmDialog(t('confirmDeletePlaylist', { name: p.name }), t('deleteOk'))) {
-          await library.deletePlaylist(p.id)
-          navigate({ playlist: null })
-        }
-      } },
     ])
   }
 
@@ -685,16 +658,21 @@ export function mountMusic(root, opts) {
     })
   }
 
-  function openHelp() {
-    const guide = t('helpGuide')
+  function openAbout() {
+    const sec = (title, body) => `<section class="mu-doc__sec"><h4>${esc(title)}</h4>${body}</section>`
+    const paras = list => list.map(x => `<p class="mu-about__p">${esc(x)}</p>`).join('')
+    const bullets = list => `<ul class="mu-help">${list.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`
+    const guide = t('helpGuide').filter(([, , app]) => !app || offline || hardKeys)
     showDialog(`
       <form method="dialog" class="mu-form mu-doc">
-        <h3>${t('help')}</h3>
-        ${guide.filter(([, , app]) => !app || offline || hardKeys).map(([title, items]) => `
-          <section class="mu-doc__sec">
-            <h4>${esc(title)}</h4>
-            <ul class="mu-help">${items.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>
-          </section>`).join('')}
+        <h3>${t('about')}</h3>
+        ${sec(t('aboutWhatTitle'), paras(t('aboutWhat')))}
+        ${sec(t('aboutIdeasTitle'), bullets(t('aboutIdeas')))}
+        <h3 class="mu-about__part">${t('aboutUseTitle')}</h3>
+        ${guide.map(([title, items]) => sec(title, bullets(items))).join('')}
+        ${sec(t('aboutBuiltTitle'), bullets(t('aboutBuilt')))}
+        ${sec(t('aboutWhoTitle'), paras(t('aboutWho')))}
+        ${sec(t('aboutHistoryTitle'), `<ol class="mu-history">${t('aboutHistory').map(([d, x]) => `<li><time>${esc(d)}</time><span>${esc(x)}</span></li>`).join('')}</ol>`)}
         <div class="mu-form__actions">
           <button type="button" class="nt-btn" data-open="info">${icon('info')}<span>${t('info')}</span></button>
           <span class="mu-grow"></span>
@@ -744,7 +722,6 @@ export function mountMusic(root, opts) {
       ['clock', t('infoAvgLength'), n ? fmtTime(total / n) : '0:00'],
       ['cloud', t('infoCloud'), fmtSize(bytes)],
       ['user', t('infoArtists'), String(library.artists.length)],
-      ['playlist', t('infoPlaylists'), String(library.playlists.length)],
     ]
     if (newest) items.push(['plus', t('infoNewest'), `${newest.title}${newest.added ? ` · ${new Date(newest.added).toLocaleDateString()}` : ''}`])
     if (offline) {
@@ -780,7 +757,7 @@ export function mountMusic(root, opts) {
         ${top(t('infoMost'), most, r => `<em class="mu-rank__v">${fmtLong(r.t)}</em>`)}
         ${top(t('infoWorst'), worst, sc)}
         <div class="mu-form__actions">
-          <button type="button" class="nt-btn" data-open="help">${icon('help')}<span>${t('help')}</span></button>
+          <button type="button" class="nt-btn" data-open="about">${icon('help')}<span>${t('about')}</span></button>
           <span class="mu-grow"></span>
           <button class="nt-btn nt-btn--primary" value="ok">${t('ok')}</button>
         </div>
@@ -812,7 +789,7 @@ export function mountMusic(root, opts) {
   els.dialog.addEventListener('click', e => {
     const b = e.target.closest('[data-open]')
     if (!b) return
-    if (b.dataset.open === 'help') openHelp()
+    if (b.dataset.open === 'about') openAbout()
     else if (b.dataset.open === 'info') openInfo()
   })
 
@@ -927,43 +904,6 @@ export function mountMusic(root, opts) {
     d.querySelector('[data-set-reset]').addEventListener('click', () => { resetSettings(); scheduleRender(); openSettings() })
   }
 
-  async function pickPlaylist(ids) {
-    const list = library.playlists
-    showDialog(`
-      <form method="dialog" class="mu-form">
-        <h3>${t('addToPlaylist').replace('…', '')}</h3>
-        <div class="mu-pick">
-          <button class="mu-row mu-row--artist" value="__new">${`<span class="mu-cover mu-cover--sm"><i>${icon('plus')}</i></span>`}<span class="mu-row__text"><b>${t('newPlaylist')}</b></span></button>
-          ${list.map(p => `<button class="mu-row mu-row--artist" value="${p.id}"><span class="mu-row__text"><b>${esc(p.name)}</b><small>${count(p.tracks.length, 'songCount', 'songsCount')}</small></span></button>`).join('')}
-        </div>
-        <div class="mu-form__actions"><button class="nt-btn" value="cancel">${t('cancel')}</button></div>
-      </form>`)
-    const choice = await new Promise(r => els.dialog.addEventListener('close', () => r(els.dialog.returnValue), { once: true }))
-    if (!choice || choice === 'cancel') return
-    if (choice === '__new') {
-      const name = await promptText(t('newPlaylist'))
-      if (!name) return
-      await library.savePlaylist(name, ids)
-      toast(t('playlistSaved', { name }))
-      return
-    }
-    await library.addToPlaylist(choice, ids)
-    toast(t('addedToPlaylist', { name: library.playlists.find(p => p.id === choice)?.name || '' }))
-  }
-
-  async function saveAsPlaylist(ids) {
-    const name = await promptText(t('saveAsPlaylist'))
-    if (!name) return null
-    const id = await library.savePlaylist(name, ids)
-    toast(t('playlistSaved', { name }))
-    return id
-  }
-
-  async function removeFromPlaylist(pid, tid) {
-    const p = library.playlists.find(x => x.id === pid)
-    if (p) await library.setPlaylistTracks(pid, p.tracks.filter(x => x !== tid))
-  }
-
   async function moveToTrash(ids, { skip = false } = {}) {
     if (skip && ids.includes(player.current?.id)) player.next()
     else if (ids.includes(player.current?.id)) player.pause()
@@ -995,18 +935,17 @@ export function mountMusic(root, opts) {
   }
 
   async function describeFile(file) {
-    const item = { file, title: '', artist: '', album: '', year: '', duration: 0, cover: null, coverUrl: '', fromFile: {}, status: 'ready', progress: 0, error: '' }
+    const item = { file, title: '', artist: '', year: '', duration: 0, cover: null, coverUrl: '', fromFile: {}, status: 'ready', progress: 0, error: '' }
     const audio = /^audio\//.test(file.type) || /\.(mp3|m4a|aac|ogg|flac|wav|webm|opus)$/i.test(file.name)
     if (!audio) { item.status = 'invalid'; item.error = t('notAudio'); return item }
     if (file.size > LIMITS.audioBytes) { item.status = 'invalid'; item.error = t('tooBig') }
     let tags = {}
     try { tags = await readFileTags(file) } catch {}
-    item.fromFile = { title: tags.title || '', artist: tags.artist || '', album: tags.album || '', year: tags.year || '' }
+    item.fromFile = { title: tags.title || '', artist: tags.artist || '', year: tags.year || '' }
     const base = file.name.replace(/\.[a-z0-9]+$/i, '')
     item.title = normalizeTitle(base)
     item.titleFixed = item.title !== base
     item.artist = artistList(splitTagArtists(tags.artists)).join('; ')
-    item.album = tags.album || ''
     item.year = tags.year || ''
     if (tags.picture) {
       item.cover = new Blob([tags.picture.data], { type: tags.picture.mime })
@@ -1089,7 +1028,7 @@ export function mountMusic(root, opts) {
     const issues = itemIssues(item, i)
     const busy = item.status === 'uploading' || item.status === 'done'
     const ff = item.fromFile || {}
-    const fromFile = [ff.title && `${t('fieldTitle')}: ${ff.title}`, ff.artist && `${t('fieldArtist')}: ${ff.artist}`, ff.album && `${t('fieldAlbum')}: ${ff.album}`, ff.year && `${t('fieldYear')}: ${ff.year}`, item.duration && fmtTime(item.duration), item.file && fmtSize(item.file.size)].filter(Boolean)
+    const fromFile = [ff.title && `${t('fieldTitle')}: ${ff.title}`, ff.artist && `${t('fieldArtist')}: ${ff.artist}`, ff.year && `${t('fieldYear')}: ${ff.year}`, item.duration && fmtTime(item.duration), item.file && fmtSize(item.file.size)].filter(Boolean)
     return `
       <div class="mu-up is-${item.status}" data-up="${i}">
         <button type="button" class="mu-up__cover" data-up-act="cover" ${busy ? 'disabled' : ''} title="${item.coverUrl ? t('coverChange') : t('coverAdd')}">
@@ -1098,7 +1037,6 @@ export function mountMusic(root, opts) {
         <div class="mu-up__fields">
           <label><span>${t('fieldTitle')}</span><input class="mu-input" data-up-field="title" value="${esc(item.title)}" ${busy ? 'disabled' : ''} autocomplete="off" spellcheck="false" /></label>
           <label><span>${t('fieldArtist')}</span><input class="mu-input${artistList(item.artist).length ? '' : ' is-missing'}" data-up-field="artist" value="${esc(item.artist)}" placeholder="${t('fieldArtistHint')}" ${busy ? 'disabled' : ''} autocomplete="off" list="mu-artists" /></label>
-          <label><span>${t('fieldAlbum')}</span><input class="mu-input" data-up-field="album" value="${esc(item.album)}" ${busy ? 'disabled' : ''} autocomplete="off" /></label>
           ${fromFile.length && item.file ? `<p class="mu-up__meta"><b>${t('fromFile')}:</b> ${fromFile.map(esc).join(' · ')}</p>` : ''}
           ${item.mp3 && !busy ? `<div class="mu-up__trim"><button type="button" class="nt-btn${item.cuts?.length ? ' nt-btn--primary' : ''}" data-up-act="trim">${icon('scissors')}<span>${trimLabel(item)}</span></button>${item.file ? `<small>${t('cleanNote')}</small>` : ''}</div>` : ''}
           ${item.titleFixed && !item.editId ? `<p class="mu-up__note">${icon('check')}${t('titleFixed')}</p>` : ''}
@@ -1161,7 +1099,7 @@ export function mountMusic(root, opts) {
     if (!upload) openUpload()
     const list = [...files]
     const start = upload.items.length
-    upload.items.push(...list.map(file => ({ file, title: file.name, artist: '', album: '', status: 'reading', fromFile: {} })))
+    upload.items.push(...list.map(file => ({ file, title: file.name, artist: '', status: 'reading', fromFile: {} })))
     renderUpload()
     for (let k = 0; k < list.length; k++) {
       upload.items[start + k] = await describeFile(list[k])
@@ -1183,7 +1121,7 @@ export function mountMusic(root, opts) {
     upload = {
       edit: true,
       running: false,
-      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), album: track.album || '', year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
+      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
     }
     renderUpload()
     els.dialog.addEventListener('close', () => { upload = null }, { once: true })
@@ -1207,7 +1145,7 @@ export function mountMusic(root, opts) {
       const it = items[0]
       try {
         if (it.cuts?.length && !(await confirmTrim())) { upload.running = false; return }
-        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), album: it.album, cover: it.cover })
+        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), cover: it.cover })
         if (it.cuts?.length) {
           upload.statusText = t('trimSaving')
           renderUpload()
@@ -1236,7 +1174,7 @@ export function mountMusic(root, opts) {
       try {
         const out = await prepareAudio(it)
         it.bytes = null
-        await library.addTrack({ file: out.file, title: it.title, artists: artistList(it.artist), album: it.album, year: it.year, duration: out.duration, cover: it.cover }, p => {
+        await library.addTrack({ file: out.file, title: it.title, artists: artistList(it.artist), year: it.year, duration: out.duration, cover: it.cover }, p => {
           it.progress = p
           const bar = els.dialog.querySelector(`[data-up="${idx}"] .mu-up__progress span`)
           if (bar) bar.style.width = `${Math.round(p * 100)}%`
@@ -1377,17 +1315,8 @@ export function mountMusic(root, opts) {
       rowsEls.forEach(r => { r.style.transform = '' })
       rowEl.classList.remove('is-dragging')
       if (to === from) return
-      if (list.dataset.reorder === 'queue') {
-        const base = player.index + 1
-        player.move(base + from, base + to)
-      } else if (list.dataset.reorder === 'playlist') {
-        const p = library.playlists.find(x => x.id === state.playlist)
-        if (!p) return
-        const ids = p.tracks.filter(id => library.get(id))
-        const [id] = ids.splice(from, 1)
-        ids.splice(to, 0, id)
-        library.setPlaylistTracks(p.id, ids)
-      }
+      const base = player.index + 1
+      player.move(base + from, base + to)
     }
     handle.addEventListener('pointermove', move)
     handle.addEventListener('pointerup', up)
@@ -1436,7 +1365,6 @@ export function mountMusic(root, opts) {
 
   function menuContext(r) {
     const list = r.closest('[data-reorder]')
-    if (list?.dataset.reorder === 'playlist') return { playlistId: state.playlist }
     if (list?.dataset.reorder === 'queue' || (state.tab === 'queue' && !state.query)) return { queueIndex: +r.dataset.i }
     return {}
   }
@@ -1473,7 +1401,7 @@ export function mountMusic(root, opts) {
       clearSearch(false)
       stopSelect()
       const same = tab.dataset.tab === state.tab
-      navigate({ tab: tab.dataset.tab, ...(same ? { artist: null, playlist: null } : {}) })
+      navigate({ tab: tab.dataset.tab, ...(same ? { artist: null } : {}) })
       return
     }
     const artist = e.target.closest('[data-artist]')
@@ -1482,8 +1410,6 @@ export function mountMusic(root, opts) {
       navigate({ tab: 'artists', artist: artist.dataset.artist })
       return
     }
-    const pl = e.target.closest('[data-playlist]')
-    if (pl && els.main.contains(pl)) { navigate({ playlist: pl.dataset.playlist }); return }
 
     const b = e.target.closest('[data-act]')
     const r = e.target.closest('[data-row]')
@@ -1512,7 +1438,7 @@ export function mountMusic(root, opts) {
       case 'menu-main': mainMenu(b); break
       case 'menu-sort': sortMenu(b); break
       case 'clear-search': clearSearch(); els.search.focus(); break
-      case 'back': navigate({ artist: null, playlist: null }); break
+      case 'back': navigate({ artist: null }); break
       case 'play-visible': player.playList(visibleIds, 0, { label: visibleLabel, shuffle: false }); break
       case 'shuffle-visible': player.playList(visibleIds, -1, { label: visibleLabel, shuffle: true }); break
       case 'row-menu': {
@@ -1521,21 +1447,9 @@ export function mountMusic(root, opts) {
         break
       }
       case 'row-remove': {
-        const list = r.closest('[data-reorder]')
-        if (list?.dataset.reorder === 'queue') player.removeAt(+r.dataset.i)
-        else if (list?.dataset.reorder === 'playlist') removeFromPlaylist(state.playlist, r.dataset.id)
+        if (r.closest('[data-reorder]')) player.removeAt(+r.dataset.i)
         break
       }
-      case 'new-playlist': {
-        promptText(t('newPlaylist')).then(name => name && library.savePlaylist(name, []).then(id => navigate({ playlist: id })))
-        break
-      }
-      case 'menu-playlist': {
-        const p = library.playlists.find(x => x.id === state.playlist)
-        if (p) playlistMenu(b, p)
-        break
-      }
-      case 'save-queue': saveAsPlaylist(player.queue.slice(player.index)); break
       case 'clear-queue': player.clearUpcoming(); break
       case 'toggle': player.toggle(); break
       case 'next': player.next(); break
@@ -1554,7 +1468,6 @@ export function mountMusic(root, opts) {
       }
       case 'full-queue': closeFull(); clearSearch(false); navigate({ tab: 'queue' }); break
       case 'menu-current': if (player.current) trackMenu(b, player.current, { queueIndex: player.index }); break
-      case 'current-playlist': if (player.current) pickPlaylist([player.current.id]); break
       case 'sleep': sleepMenu(b); break
       case 'sel-cancel': stopSelect(); break
       case 'sel-all': {
@@ -1573,11 +1486,6 @@ export function mountMusic(root, opts) {
         const ids = selectedIds()
         if (ids.length) { player.addToQueue(ids); toast(t('addedToQueue')) }
         stopSelect()
-        break
-      }
-      case 'sel-save': {
-        const ids = selectedIds()
-        if (ids.length) saveAsPlaylist(ids).then(id => { if (id) stopSelect() })
         break
       }
       case 'sel-delete': {
@@ -1689,7 +1597,7 @@ export function mountMusic(root, opts) {
       if (state.fullOpen) { closeFull(); return true }
       if (state.selecting) { stopSelect(); return true }
       if (state.query) { clearSearch(); return true }
-      if (state.artist || state.playlist) { navigate({ artist: null, playlist: null }); return true }
+      if (state.artist) { navigate({ artist: null }); return true }
       if (state.tab !== 'songs') { navigate({ tab: 'songs' }); return true }
       return false
     },

@@ -193,7 +193,6 @@ export class Player {
       this.ms.setMetadata({
         title: t.title,
         artist: t.artist,
-        album: t.album || '',
         artwork: cover ? [{ src: cover, sizes: '800x800', type: 'image/webp' }] : [],
       })
     } catch {}

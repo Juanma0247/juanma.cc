@@ -1,9 +1,9 @@
-import { ref, push, set, update, remove, onValue, serverTimestamp, increment } from 'firebase/database'
+import { ref, push, set, update, onValue, serverTimestamp, increment } from 'firebase/database'
 import { ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage'
 import { PATHS, LIMITS, RATING } from './config.js'
 import { splitArtists } from './names.js'
 
-const CACHE = { tracks: 'jm-music-tracks', playlists: 'jm-music-playlists', stats: 'jm-music-stats', trash: 'jm-music-trash' }
+const CACHE = { tracks: 'jm-music-tracks', stats: 'jm-music-stats', trash: 'jm-music-trash' }
 export const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
 
 function readCache(key, fallback) {
@@ -65,7 +65,6 @@ export class Library {
     this.db = db
     this.storage = storage
     this.raw = readCache(CACHE.tracks, {})
-    this.playlistsRaw = readCache(CACHE.playlists, {})
     this.stats = readCache(CACHE.stats, {})
     this.trashRaw = readCache(CACHE.trash, {})
     this.listeners = new Set()
@@ -80,7 +79,6 @@ export class Library {
       if (this.stopped) return
       const listen = (path, apply) => this.unsubs.push(onValue(ref(this.db, path), s => { apply(s.val() || {}); this.emit() }, err => console.warn('[music]', path, err)))
       listen(PATHS.tracks, v => { this.raw = v; this.loaded = true; writeCache(CACHE.tracks, v); this.rebuild() })
-      listen(PATHS.playlists, v => { this.playlistsRaw = v; writeCache(CACHE.playlists, v); this.rebuild() })
       listen(PATHS.stats, v => { this.stats = v; writeCache(CACHE.stats, v) })
       listen(PATHS.trash, v => { this.trashRaw = v; writeCache(CACHE.trash, v); this.rebuild() })
     })
@@ -96,12 +94,6 @@ export class Library {
   rebuild() {
     this.tracks = Object.entries(this.raw).map(([id, v]) => normalizeTrack(id, v))
     this.byId = new Map(this.tracks.map(t => [t.id, t]))
-    this.playlists = Object.entries(this.playlistsRaw).map(([id, v]) => ({
-      id,
-      name: v.name || '',
-      tracks: (Array.isArray(v.tracks) ? v.tracks : Object.values(v.tracks || {})).filter(Boolean),
-      updated: v.updated || 0,
-    })).sort((a, b) => b.updated - a.updated)
     const map = new Map()
     for (const t of this.tracks) {
       for (const name of t.artists) {
@@ -176,7 +168,7 @@ export class Library {
     return getDownloadURL(task.snapshot.ref)
   }
 
-  async addTrack({ file, title, artists, album = '', year = '', duration = 0, cover = null }, onProgress = () => {}) {
+  async addTrack({ file, title, artists, year = '', duration = 0, cover = null }, onProgress = () => {}) {
     if (file.size > LIMITS.audioBytes) throw new Error('too-big')
     const id = this.newId()
     const ext = audioExt(file)
@@ -196,7 +188,6 @@ export class Library {
       title,
       artist: artists.join(', '),
       artists,
-      album: album || '',
       year: String(year || ''),
       duration: Math.round(duration || 0),
       size: file.size,
@@ -212,11 +203,10 @@ export class Library {
     return id
   }
 
-  async editTrack(id, { title, artists, album, year, cover }) {
+  async editTrack(id, { title, artists, year, cover }) {
     const patch = {}
     if (title != null) patch.title = title
     if (artists) { patch.artists = artists; patch.artist = artists.join(', ') }
-    if (album != null) patch.album = album
     if (year != null) patch.year = String(year)
     if (cover) {
       const c = await prepareCover(cover)
@@ -242,30 +232,18 @@ export class Library {
     if (old && old !== audioPath) await deleteObject(sref(this.storage, old)).catch(() => {})
   }
 
-  // The trash keeps the record and its files, plus the playlists it was in,
-  // so a restore puts everything back.
+  // The trash keeps the record and its files, so a restore puts it back.
   async trashTrack(id) {
     const raw = this.raw[id]
     if (!raw) return
-    const inPlaylists = this.playlists.filter(p => p.tracks.includes(id))
-    const updates = {
-      [`${PATHS.tracks}/${id}`]: null,
-      [`${PATHS.trash}/${id}`]: { ...raw, trashed: Date.now(), playlists: inPlaylists.map(p => p.id) },
-    }
-    for (const p of inPlaylists) updates[`${PATHS.playlists}/${p.id}/tracks`] = p.tracks.filter(x => x !== id)
-    await update(ref(this.db), updates)
+    await update(ref(this.db), { [`${PATHS.tracks}/${id}`]: null, [`${PATHS.trash}/${id}`]: { ...raw, trashed: Date.now() } })
   }
 
   async restoreTrack(id) {
     const raw = this.trashRaw[id]
     if (!raw) return
-    const { trashed, playlists = [], ...track } = raw
-    const updates = { [`${PATHS.trash}/${id}`]: null, [`${PATHS.tracks}/${id}`]: track }
-    for (const pid of playlists) {
-      const p = this.playlists.find(x => x.id === pid)
-      if (p && !p.tracks.includes(id)) updates[`${PATHS.playlists}/${pid}/tracks`] = [...p.tracks, id]
-    }
-    await update(ref(this.db), updates)
+    const { trashed, playlists, album, ...track } = raw
+    await update(ref(this.db), { [`${PATHS.trash}/${id}`]: null, [`${PATHS.tracks}/${id}`]: track })
   }
 
   async purgeTrack(id) {
@@ -292,31 +270,5 @@ export class Library {
 
   countPlay(id) {
     update(ref(this.db, `${PATHS.stats}/${id}`), { n: increment(1), last: Date.now() }).catch(() => {})
-  }
-
-  // ---------- playlists ----------
-  async savePlaylist(name, tracks, id = null) {
-    const key = id || push(ref(this.db, PATHS.playlists)).key
-    await set(ref(this.db, `${PATHS.playlists}/${key}`), { name, tracks, updated: Date.now() })
-    return key
-  }
-
-  async addToPlaylist(id, trackIds) {
-    const p = this.playlists.find(x => x.id === id)
-    if (!p) return
-    const next = [...p.tracks, ...trackIds.filter(t => !p.tracks.includes(t))]
-    await update(ref(this.db, `${PATHS.playlists}/${id}`), { tracks: next, updated: Date.now() })
-  }
-
-  async renamePlaylist(id, name) {
-    await update(ref(this.db, `${PATHS.playlists}/${id}`), { name, updated: Date.now() })
-  }
-
-  async setPlaylistTracks(id, tracks) {
-    await update(ref(this.db, `${PATHS.playlists}/${id}`), { tracks, updated: Date.now() })
-  }
-
-  async deletePlaylist(id) {
-    await remove(ref(this.db, `${PATHS.playlists}/${id}`))
   }
 }

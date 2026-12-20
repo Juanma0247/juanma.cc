@@ -65,7 +65,7 @@ function fieldScore(q, field, compact = true) {
   return best
 }
 
-const FIELD_WEIGHT = { title: 1, artist: 0.9, album: 0.45 }
+const FIELD_WEIGHT = { title: 1, artist: 0.9 }
 
 function prepField(text) {
   const f = fold(text)
@@ -78,11 +78,10 @@ export function buildIndex(tracks) {
     t,
     title: prepField(t.title),
     artist: prepField((t.artists || [t.artist]).join(' ')),
-    album: prepField(t.album),
   }))
 }
 
-// Supports "exact phrase", -exclude, artist:/a:, title:/t:, album:/al: and /regex/.
+// Supports "exact phrase", -exclude, artist:/a:, title:/t: and /regex/.
 export function parseQuery(raw, digits = false) {
   const out = { terms: [], phrases: [], exclude: [], fields: [], regex: null }
   let s = String(raw || '')
@@ -91,9 +90,9 @@ export function parseQuery(raw, digits = false) {
     try { out.regex = new RegExp(re[1], re[2].includes('i') ? re[2] : re[2] + 'i') } catch {}
     s = s.replace(re[0], ' ')
   }
-  s = s.replace(/(\b(?:artist|a|title|t|album|al):)\s*"([^"]+)"|(\b(?:artist|a|title|t|album|al):)(\S+)/gi, (_, k1, v1, k2, v2) => {
+  s = s.replace(/(\b(?:artist|a|title|t):)\s*"([^"]+)"|(\b(?:artist|a|title|t):)(\S+)/gi, (_, k1, v1, k2, v2) => {
     const key = (k1 || k2).toLowerCase().replace(':', '')
-    const field = key === 'a' || key === 'artist' ? 'artist' : key === 't' || key === 'title' ? 'title' : 'album'
+    const field = key === 'a' || key === 'artist' ? 'artist' : 'title'
     out.fields.push({ field, value: fold(v1 || v2, digits) })
     return ' '
   })
@@ -120,18 +119,18 @@ function searchOnce(index, raw, { limit = 200 } = {}, digits = false) {
   const compactQuery = q.terms.join('')
   const results = []
   for (const e of index) {
-    const all = `${e.title.text} ${e.artist.text} ${e.album.text}`
+    const all = `${e.title.text} ${e.artist.text}`
     if (q.exclude.some(x => x && all.includes(x))) continue
     if (q.phrases.some(p => !all.includes(p))) continue
     if (q.fields.some(f => !f.value.split(' ').every(v => fieldScore(v, e[f.field], false) >= 0.6))) continue
-    if (q.regex && !q.regex.test(`${e.t.title} ${(e.t.artists || []).join(' ')} ${e.t.album || ''}`)) continue
+    if (q.regex && !q.regex.test(`${e.t.title} ${(e.t.artists || []).join(' ')}`)) continue
     let score = q.phrases.length || q.fields.length || q.regex ? 0.6 : 0
     if (q.terms.length) {
       let sum = 0
       let missing = 0
       for (const term of q.terms) {
         let best = 0
-        for (const f of ['title', 'artist', 'album']) {
+        for (const f of ['title', 'artist']) {
           const s = fieldScore(term, e[f]) * FIELD_WEIGHT[f]
           if (s > best) best = s
         }
