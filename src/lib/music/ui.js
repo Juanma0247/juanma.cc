@@ -940,7 +940,7 @@ export function mountMusic(root, opts) {
     if (file.size > LIMITS.audioBytes) { item.status = 'invalid'; item.error = t('tooBig') }
     let tags = {}
     try { tags = await readFileTags(file) } catch {}
-    item.fromFile = { title: tags.title || '', artist: tags.artist || '', year: tags.year || '' }
+    item.fromFile = { artist: tags.artist || '', year: tags.year || '' }
     const base = file.name.replace(/\.[a-z0-9]+$/i, '')
     item.title = normalizeTitle(base)
     item.titleFixed = item.title !== base
@@ -1014,6 +1014,7 @@ export function mountMusic(root, opts) {
     const issues = []
     if (!isValidTitle(item.title)) issues.push({ kind: 'error', text: t('titleRule') })
     if (!artistList(item.artist).length) issues.push({ kind: 'error', text: t('artistMissing') })
+    if (item.missing?.includes('cover') && !item.cover && !item.coverUrl) issues.push({ kind: 'warn', text: t('coverMissing') })
     const dupLib = library.titleTaken(item.title, item.editId || null)
     const dupBatch = upload?.items.some((x, k) => k !== i && x.status !== 'invalid' && x.title.toLowerCase() === item.title.toLowerCase())
     if (item.title && (dupLib || dupBatch)) issues.push({ kind: 'warn', text: t('duplicate', { name: item.title }) })
@@ -1027,7 +1028,7 @@ export function mountMusic(root, opts) {
     const issues = itemIssues(item, i)
     const busy = item.status === 'uploading' || item.status === 'done'
     const ff = item.fromFile || {}
-    const fromFile = [ff.title && `${t('fieldTitle')}: ${ff.title}`, ff.artist && `${t('fieldArtist')}: ${ff.artist}`, ff.year && `${t('fieldYear')}: ${ff.year}`, item.duration && fmtTime(item.duration), item.file && fmtSize(item.file.size)].filter(Boolean)
+    const fromFile = [ff.artist && `${t('fieldArtist')}: ${ff.artist}`, ff.year && `${t('fieldYear')}: ${ff.year}`, item.duration && fmtTime(item.duration), item.file && fmtSize(item.file.size)].filter(Boolean)
     return `
       <div class="mu-up is-${item.status}" data-up="${i}">
         <button type="button" class="mu-up__cover" data-up-act="cover" ${busy ? 'disabled' : ''} title="${item.coverUrl ? t('coverChange') : t('coverAdd')}">
@@ -1039,6 +1040,7 @@ export function mountMusic(root, opts) {
           ${fromFile.length && item.file ? `<p class="mu-up__meta"><b>${t('fromFile')}:</b> ${fromFile.map(esc).join(' · ')}</p>` : ''}
           ${item.mp3 && !busy ? `<div class="mu-up__trim"><button type="button" class="nt-btn${item.cuts?.length ? ' nt-btn--primary' : ''}" data-up-act="trim">${icon('scissors')}<span>${trimLabel(item)}</span></button>${item.file ? `<small>${t('cleanNote')}</small>` : ''}</div>` : ''}
           ${item.titleFixed && !item.editId ? `<p class="mu-up__note">${icon('check')}${t('titleFixed')}</p>` : ''}
+          ${item.missing?.length ? `<p class="mu-up__warn">${esc(t('completeNote', { list: item.missing.map(k => t('missing_' + k)).join(', ') }))}</p>` : ''}
           <div data-up-issues>${issues.map(x => `<p class="mu-up__${x.kind}">${esc(x.text)}</p>`).join('')}</div>
           ${item.status === 'uploading' || item.status === 'done' ? `<div class="mu-up__progress"><span style="width:${Math.round(item.progress * 100)}%"></span></div>` : ''}
           ${item.status === 'error' ? `<p class="mu-up__error">${esc(item.error)}</p>` : ''}
@@ -1061,7 +1063,7 @@ export function mountMusic(root, opts) {
     const keep = list?.scrollTop || 0
     showDialog(`
       <form method="dialog" class="mu-form mu-form--upload" data-up-form>
-        <h3>${editing ? t('editTitle') : t('uploadTitle')}</h3>
+        <h3>${editing ? t(upload.items[0]?.missing ? 'completeTitle' : 'editTitle') : t('uploadTitle')}</h3>
         ${editing ? '' : `<div class="mu-drop" data-drop>
           <button type="button" class="nt-btn" data-up-act="pick">${icon('upload')}<span>${t('uploadPick')}</span></button>
           <small>${t('uploadDrop')}</small>
@@ -1120,7 +1122,7 @@ export function mountMusic(root, opts) {
     upload = {
       edit: true,
       running: false,
-      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0 }],
+      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0, missing: track.missing?.length ? track.missing : null }],
     }
     renderUpload()
     els.dialog.addEventListener('close', () => { upload = null }, { once: true })
@@ -1144,7 +1146,7 @@ export function mountMusic(root, opts) {
       const it = items[0]
       try {
         if (it.cuts?.length && !(await confirmTrim())) { upload.running = false; return }
-        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), cover: it.cover })
+        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), cover: it.cover, complete: !!it.missing })
         if (it.cuts?.length) {
           upload.statusText = t('trimSaving')
           renderUpload()
@@ -1515,7 +1517,8 @@ export function mountMusic(root, opts) {
   // ---------- data wiring ----------
   library.subscribe(() => {
     player.prime()
-    offline?.sync(library.tracks)
+    offline?.sync(library.tracks, { fresh: library.fresh, trash: library.trash })
+    setTimeout(askMissing, 400)
     scheduleRender()
     renderPlayer()
     refreshDialog('info')
@@ -1529,6 +1532,57 @@ export function mountMusic(root, opts) {
     if (kind === 'track' || state.tab === 'queue') scheduleRender()
   })
   offline?.subscribe(() => refreshDialog('info'))
+
+  // ---------- folder sync (desktop) and songs to complete ----------
+  const dialogFree = () => els.dialog.open
+    ? new Promise(r => els.dialog.addEventListener('close', () => setTimeout(r, 50), { once: true })).then(dialogFree)
+    : Promise.resolve()
+
+  // A song dropped in the synced folder is uploaded like the upload dialog
+  // would (title from the file name, artists and cover from its tags); what
+  // is missing is saved in `missing` and asked for on every device.
+  async function importLocal(file) {
+    const item = await describeFile(file)
+    if (item.status === 'invalid') throw new Error(item.error)
+    const base = file.name.replace(/\.[a-z0-9]+$/i, '')
+    const title = item.title || base
+    const artists = artistList(item.artist)
+    const missing = []
+    if (item.titleFixed || !isValidTitle(title) || library.titleTaken(title)) missing.push('title')
+    if (!artists.length) missing.push('artists')
+    if (!item.cover) missing.push('cover')
+    const out = await prepareAudio({ ...item, title })
+    const res = await library.addTrack({ file: out.file, title, artists, year: item.year, duration: out.duration, cover: item.cover, missing })
+    if (item.coverUrl) URL.revokeObjectURL(item.coverUrl)
+    toast(t('folderAdded', { name: title }))
+    return res
+  }
+
+  offline?.attach?.({
+    upload: importLocal,
+    async trash(ids) {
+      if (ids.includes(player.current?.id)) player.pause()
+      for (const id of ids) await library.trashTrack(id).catch(err => console.warn('[music] trash', err))
+      toast(t('folderTrashed', { n: ids.length }))
+    },
+    async confirm(kind, names) {
+      await dialogFree()
+      const list = names.slice(0, 8).join(', ') + (names.length > 8 ? '…' : '')
+      return confirmDialog(t(kind === 'add' ? 'folderConfirmAdd' : 'folderConfirmDelete', { n: names.length, list }), t(kind === 'add' ? 'folderUpload' : 'folderTrash'))
+    },
+  })
+
+  const asked = new Set()
+  function askMissing() {
+    if (!state.authed || !library.fresh || els.dialog.open || upload || els.shell.hidden || root.closest('[hidden]')) return
+    const track = library.tracks.find(x => x.missing?.length && !asked.has(x.id))
+    if (!track) return
+    asked.add(track.id)
+    openEdit(track)
+    els.dialog.addEventListener('close', () => setTimeout(askMissing, 300), { once: true })
+  }
+  // The apps keep Music mounted while hidden: ask when it becomes visible.
+  new ResizeObserver(() => askMissing()).observe(root)
 
   function renderStatus() {
     root.dataset.status = state.online ? 'synced' : state.authed ? 'offline' : 'loading'
@@ -1554,7 +1608,7 @@ export function mountMusic(root, opts) {
     started = true
     library.start(state.gate)
     unsubConn = onValue(ref(db, '.info/connected'), snap => { state.online = snap.val() === true; renderStatus() })
-    if (library.loaded) { player.prime(); offline?.sync(library.tracks) }
+    if (library.loaded) { player.prime(); offline?.sync(library.tracks, { fresh: library.fresh, trash: library.trash }) }
     render()
     renderPlayer()
     renderStatus()

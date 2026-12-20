@@ -70,6 +70,8 @@ export class Library {
     this.listeners = new Set()
     this.unsubs = []
     this.loaded = Object.keys(this.raw).length > 0
+    // True once the server answered (the cache may be stale until then).
+    this.fresh = false
     this.stopped = false
     this.rebuild()
   }
@@ -78,7 +80,7 @@ export class Library {
     gate.then(() => {
       if (this.stopped) return
       const listen = (path, apply) => this.unsubs.push(onValue(ref(this.db, path), s => { apply(s.val() || {}); this.emit() }, err => console.warn('[music]', path, err)))
-      listen(PATHS.tracks, v => { this.raw = v; this.loaded = true; writeCache(CACHE.tracks, v); this.rebuild() })
+      listen(PATHS.tracks, v => { this.raw = v; this.loaded = true; this.fresh = true; writeCache(CACHE.tracks, v); this.rebuild() })
       listen(PATHS.stats, v => { this.stats = v; writeCache(CACHE.stats, v) })
       listen(PATHS.trash, v => { this.trashRaw = v; writeCache(CACHE.trash, v); this.rebuild() })
     })
@@ -168,7 +170,9 @@ export class Library {
     return getDownloadURL(task.snapshot.ref)
   }
 
-  async addTrack({ file, title, artists, year = '', duration = 0, cover = null }, onProgress = () => {}) {
+  // `missing` lists what the song still needs (title, artists, cover): it was
+  // saved anyway and every device asks for it when Music opens.
+  async addTrack({ file, title, artists, year = '', duration = 0, cover = null, missing = [] }, onProgress = () => {}) {
     if (file.size > LIMITS.audioBytes) throw new Error('too-big')
     const id = this.newId()
     const ext = audioExt(file)
@@ -198,13 +202,15 @@ export class Library {
       cover: coverUrl,
       color,
       added: serverTimestamp(),
+      ...(missing.length ? { missing } : {}),
     }
     await set(ref(this.db, `${PATHS.tracks}/${id}`), data)
-    return id
+    return { id, url }
   }
 
-  async editTrack(id, { title, artists, year, cover }) {
+  async editTrack(id, { title, artists, year, cover, complete = false }) {
     const patch = {}
+    if (complete) patch.missing = null
     if (title != null) patch.title = title
     if (artists) { patch.artists = artists; patch.artist = artists.join(', ') }
     if (year != null) patch.year = String(year)
