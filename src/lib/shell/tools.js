@@ -1,0 +1,33 @@
+// Single catalogue of the tools of the juanma.cc environment. Every host
+// (web, Android app, desktop app) reads it, so a tool's name, icon and
+// availability are defined once. `platforms` lists where it runs; `web` is the
+// page that hosts it on the site.
+export const TOOLS = [
+  {
+    id: 'notes',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space',
+    name: { en: 'Notes', es: 'Notas' },
+    desc: { en: 'Markdown, LaTeX and images in real time', es: 'Markdown, LaTeX e imágenes en tiempo real' },
+    icon: '<path d="M5.5 2A1.5 1.5 0 0 0 4 3.5v13A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V7.12a1.5 1.5 0 0 0-.44-1.06l-3.62-3.62A1.5 1.5 0 0 0 10.88 2H5.5Zm1.25 8h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5Zm0 3h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5Z"/>',
+  },
+  {
+    id: 'music',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/music',
+    name: { en: 'Music', es: 'Música' },
+    desc: { en: 'Your songs, online and offline', es: 'Tus canciones, con y sin conexión' },
+    icon: '<path d="M16.5 2.4a.75.75 0 0 1 .9.73v10.12a2.75 2.75 0 1 1-1.5-2.45V6.07L8 7.64v7.61a2.75 2.75 0 1 1-1.5-2.45V4.75a.75.75 0 0 1 .6-.73l9.4-1.62Z"/>',
+  },
+  {
+    id: 'routine',
+    platforms: ['android'],
+    name: { en: 'Routine', es: 'Rutina' },
+    desc: { en: 'Home workout with guided timer', es: 'Entrenamiento en casa con temporizador guiado' },
+    icon: '<path d="M1.5 8.25h2v3.5h-2zM4.5 5.5h2.5v9H4.5zM13 5.5h2.5v9H13zM16.5 8.25h2v3.5h-2zM7 9.25h6v1.5H7z"/>',
+  },
+]
+
+export const SOON_ICON = '<path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>'
+
+export const toolsFor = platform => TOOLS.filter(tool => tool.platforms.includes(platform))

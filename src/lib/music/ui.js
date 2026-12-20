@@ -661,7 +661,7 @@ export function mountMusic(root, opts) {
     const sec = (title, body) => `<section class="mu-doc__sec"><h4>${esc(title)}</h4>${body}</section>`
     const paras = list => list.map(x => `<p class="mu-about__p">${esc(x)}</p>`).join('')
     const bullets = list => `<ul class="mu-help">${list.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`
-    const guide = t('helpGuide').filter(([, , app]) => !app || offline || hardKeys)
+    const guide = t('helpGuide').filter(([, , need]) => !need || (need === 'keys' ? hardKeys : offline))
     showDialog(`
       <form method="dialog" class="mu-form mu-doc">
         <h3>${t('about')}</h3>
@@ -853,7 +853,7 @@ export function mountMusic(root, opts) {
         <input type="checkbox" ${attr} ${on ? 'checked' : ''} />
       </label>`
     const quick = [
-      offline && check('data-set-wifi', offline.wifiOnly, t('wifiOnly'), t('wifiOnlyHint')),
+      offline?.setWifiOnly && check('data-set-wifi', offline.wifiOnly, t('wifiOnly'), t('wifiOnlyHint')),
       hardKeys && check('data-keys-toggle', keysOn(), t('keysOn'), `${t('keysNext')} ${t('keysPrev')} ${t('keysHold')} ${t('keysTrash')}`),
       hardKeys && `<button type="button" class="nt-btn mu-set__btn" data-keys-settings>${icon('buttons')}<span>${t('keysOpenSettings')}</span></button>`,
     ].filter(Boolean).join('')
@@ -1496,7 +1496,7 @@ export function mountMusic(root, opts) {
   })
 
   function onKey(e) {
-    if (els.shell.hidden || els.dialog.open) return
+    if (els.shell.hidden || root.closest('[hidden]') || els.dialog.open) return
     const typing = e.target.closest?.('input, textarea, [contenteditable]')
     if (e.key === '/' && !typing) { e.preventDefault(); els.search.focus(); return }
     if (typing) return
