@@ -1,4 +1,5 @@
 ---
+import { mailHref } from '../lib/core/mail'
 import MainLayout from '../layouts/MainLayout.astro'
 import { inlineSvg } from '../lib/core/inlineSvg'
 
@@ -20,7 +21,7 @@ const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
 const gmailTo = 'juanmanueldiazgomez247@gmail.com'
 const gmailSubject = 'Contacto desde juanma.cc'
 const gmailBody = 'Hola Juan Manuel,\n\nTe escribo desde tu página juanma.cc.\n\n\nSaludos.'
-const gmailHref = `https://mail.google.com/mail/u/0/?fs=1&to=${encodeURIComponent(gmailTo)}&su=${encodeURIComponent(gmailSubject)}&body=${encodeURIComponent(gmailBody)}&tf=cm`
+const gmailHref = mailHref(gmailSubject, gmailBody, gmailTo)
 
 const links: SocialLink[] = [
   { id: 'whatsapp', name: 'WhatsApp', handle: '+57 322 913 0427', color: '#25D366', icon: '/img/whatsapp.svg', href: whatsappHref },

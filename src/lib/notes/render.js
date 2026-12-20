@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it'
 import katex from 'katex'
 import { imageSize } from './upload.js'
+import { fixMailLink } from '../core/mail.js'
 
 const cache = new Map()
 
@@ -136,6 +137,7 @@ export function createRenderer({ resolveNote }) {
   }
   const defaultLink = md.renderer.rules.link_open || ((t, i, o, e, s) => s.renderToken(t, i, o))
   md.renderer.rules.link_open = (tokens, i, o, e, s) => {
+    tokens[i].attrSet('href', fixMailLink(tokens[i].attrGet('href') || ''))
     tokens[i].attrSet('target', '_blank')
     tokens[i].attrSet('rel', 'noopener')
     return defaultLink(tokens, i, o, e, s)

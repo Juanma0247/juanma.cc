@@ -1,6 +1,9 @@
 // WiFi UNAL app page and its legal documents (pd.autowifiunal), merged per page via i18nExtra.
 
-const CONTACT = '<a href="mailto:juanma@juanma.cc">juanma@juanma.cc</a>'
+import { mailLink } from '../../lib/core/mail'
+
+const CONTACT_EN = mailLink('WiFi UNAL', 'Hi Juan Manuel,\n\nI am writing about the WiFi UNAL app:\n\n\nThanks.')
+const CONTACT_ES = mailLink('WiFi UNAL', 'Hola Juan Manuel,\n\nTe escribo sobre la app WiFi UNAL:\n\n\nGracias.')
 
 const en = {
   common: {
@@ -70,13 +73,13 @@ const en = {
     req3: 'The EstudiantesUN network, at any campus that uses the same portal.',
     legalTitle: 'Legal',
     legalIntro: 'Using the app means accepting its terms. These documents explain, in detail, what the app does with your information and who is responsible for it.',
-    contactText: 'Suggestions or bug reports are welcome at ' + CONTACT + '.',
+    contactText: 'Suggestions or bug reports are welcome at ' + CONTACT_EN + '.',
   },
   terms: {
     title: 'Terms of use',
     lead: 'These terms govern the use of the WiFi UNAL mobile application (the "App"). By installing or using the App you accept them. If you do not agree, do not use it.',
     sections: [
-      { t: '1. Who provides the App', b: '<p>The App is developed and maintained by Juan Manuel Díaz Gómez, an independent developer based in Colombia (the "Developer"), contactable at ' + CONTACT + '. The App is offered through <a href="https://juanma.cc">juanma.cc</a> and, when available, Google Play.</p>' },
+      { t: '1. Who provides the App', b: '<p>The App is developed and maintained by Juan Manuel Díaz Gómez, an independent developer based in Colombia (the "Developer"), contactable at ' + CONTACT_EN + '. The App is offered through <a href="https://juanma.cc">juanma.cc</a> and, when available, Google Play.</p>' },
       { t: '2. What the App does', b: '<p>The App automates the login to the captive portal of the EstudiantesUN Wi-Fi network of the Universidad Nacional de Colombia using the credentials you provide. It detects the portal, accepts its terms page and submits your username and password, and it watches the connection while you are on that network.</p>' },
       { t: '3. License', b: '<p>The Developer grants you a free, personal, non-exclusive, non-transferable and revocable license to install and use the App on devices you own or control. You may not sell, rent or redistribute the App, decompile it for the purpose of creating a competing product, or remove its notices.</p>' },
       { t: '4. Your responsibilities', b: '<ul><li>Use only your own institutional credentials. Do not use the App to access the network with someone else\'s account.</li><li>Comply with the network use policies of the Universidad Nacional de Colombia. The App does not change or bypass those rules; it only performs the same login you would do by hand.</li><li>Keep your phone protected with a screen lock and keep your password confidential.</li><li>Do not use the App for any unlawful purpose or in a way that could harm the university network or other users.</li></ul>' },
@@ -89,14 +92,14 @@ const en = {
       { t: '11. Termination', b: '<p>You may stop using the App at any time by uninstalling it. The license ends automatically if you breach these terms.</p>' },
       { t: '12. Changes to these terms', b: '<p>These terms may be updated. The date at the top shows the latest version. Continuing to use the App after a change means accepting the new version.</p>' },
       { t: '13. Applicable law', b: '<p>These terms are governed by the laws of the Republic of Colombia. Any dispute will be submitted to the competent courts of Colombia, without prejudice to any mandatory consumer protection rules.</p>' },
-      { t: '14. Contact', b: '<p>Questions about these terms: ' + CONTACT + '.</p>' },
+      { t: '14. Contact', b: '<p>Questions about these terms: ' + CONTACT_EN + '.</p>' },
     ],
   },
   privacy: {
     title: 'Privacy and data handling policy',
     lead: 'This policy explains what information the WiFi UNAL App handles, where it is kept, who can see it and how you can delete it. In short: the Developer does not collect, receive or store any of your data. Everything stays on your phone.',
     sections: [
-      { t: '1. Data controller', b: '<p>Juan Manuel Díaz Gómez, independent developer, Colombia. Contact: ' + CONTACT + '. This policy is issued in accordance with Colombian Law 1581 of 2012 and Decree 1377 of 2013 on personal data protection, to the extent they apply.</p>' },
+      { t: '1. Data controller', b: '<p>Juan Manuel Díaz Gómez, independent developer, Colombia. Contact: ' + CONTACT_EN + '. This policy is issued in accordance with Colombian Law 1581 of 2012 and Decree 1377 of 2013 on personal data protection, to the extent they apply.</p>' },
       { t: '2. Information the App handles', b: '<p>Only on your device:</p><ul><li><b>Credentials:</b> your institutional username and password, which you type in the App.</li><li><b>Activity log:</b> dates, times and technical events of the connection (network changes, login results, errors). It contains neither your password nor the content of your browsing.</li><li><b>Network fingerprints:</b> the private DNS address and domain of the UNAL network, used to recognize it without reading the Wi-Fi name or your location.</li><li><b>Settings:</b> your choices inside the App (automatic connection, Turbo mode, etc.).</li><li><b>Diagnostic reports</b> (optional, advanced): technical reports of the login process, only if you enable or run the diagnostic laboratory.</li></ul>' },
       { t: '3. What is sent and to whom', b: '<ul><li>Your username and password are sent <b>only</b> to the official portal of the Universidad Nacional de Colombia (domains <code>*.unal.edu.co</code>), over HTTPS, and only after verifying the portal\'s domain and certificate. The university processes them under its own policies.</li><li>To check whether there is internet, the App requests <code>connectivitycheck.gstatic.com/generate_204</code>, the same address Android uses for that purpose. That request carries none of your data.</li><li>Nothing is sent to the Developer or to any other third party. The App has no servers, accounts, analytics, advertising or tracking SDKs.</li></ul>' },
       { t: '4. Purpose', b: '<p>The information is used only to sign you in to the EstudiantesUN network, keep the connection working and show you what the App did. It is not used for profiling, advertising or any other purpose.</p>' },
@@ -104,7 +107,7 @@ const en = {
       { t: '6. Retention', b: '<ul><li>Credentials: until you change them or uninstall the App.</li><li>Activity log: rotating, at most about 512 KB; older entries are discarded automatically.</li><li>Diagnostic reports: at most the latest 80.</li><li>All App data is deleted when you uninstall it.</li></ul>' },
       { t: '7. Sharing at your request', b: '<p>The App can share the activity log or a diagnostic report, or open an email to the Developer, only when you press the corresponding button. In that case the content travels through the app you choose (for example Gmail) and is governed by that service\'s policy. Review it before sending: the log does not include your password, but it does include dates, times and network details.</p>' },
       { t: '8. How to delete your data', b: '<ul><li>Edit or replace your credentials in Settings, Account.</li><li>Delete everything: Android Settings, Apps, WiFi UNAL, Storage, Clear data.</li><li>Or simply uninstall the App.</li></ul><p>Because the Developer holds none of your data, there is nothing to request from the Developer; you control it directly on your phone.</p>' },
-      { t: '9. Your rights', b: '<p>Under Law 1581 of 2012 you have the right to know, update, rectify and delete your personal data and to revoke authorization. Since all the information is stored only on your device, you can exercise these rights directly as described above. For any question or complaint you can write to ' + CONTACT + ', and you may also go to the Superintendencia de Industria y Comercio.</p>' },
+      { t: '9. Your rights', b: '<p>Under Law 1581 of 2012 you have the right to know, update, rectify and delete your personal data and to revoke authorization. Since all the information is stored only on your device, you can exercise these rights directly as described above. For any question or complaint you can write to ' + CONTACT_EN + ', and you may also go to the Superintendencia de Industria y Comercio.</p>' },
       { t: '10. Permissions', b: '<p>The permissions the App requests and the reason for each are listed on the <a href="/tools/autowifiunal#permissions">App page</a>. It does not show notifications and does not use location, contacts, camera, microphone or files.</p>' },
       { t: '11. Minors', b: '<p>The App is intended for members of the university community. It does not knowingly collect information from anyone, including minors, because it collects no information at all.</p>' },
       { t: '12. Changes', b: '<p>If this policy changes, the new version will be published on this page with its date. Material changes will be reflected in an App update.</p>' },
@@ -114,7 +117,7 @@ const en = {
     title: 'Legal notice',
     lead: 'Identification of the owner of the App and information about ownership, trademarks and responsibility.',
     sections: [
-      { t: '1. Owner', b: '<p>WiFi UNAL is developed by Juan Manuel Díaz Gómez, independent developer, Colombia. Website: <a href="https://juanma.cc">juanma.cc</a>. Email: ' + CONTACT + '.</p>' },
+      { t: '1. Owner', b: '<p>WiFi UNAL is developed by Juan Manuel Díaz Gómez, independent developer, Colombia. Website: <a href="https://juanma.cc">juanma.cc</a>. Email: ' + CONTACT_EN + '.</p>' },
       { t: '2. Independence', b: '<p>WiFi UNAL is a personal, independent and non-commercial project. It is not an official application of the Universidad Nacional de Colombia, it has no agreement with it and it does not act on its behalf. For problems with your institutional account or the network, contact the university\'s official support channels.</p>' },
       { t: '3. Trademarks', b: '<p>"Universidad Nacional de Colombia", "UNAL", "EstudiantesUN" and the "UN" logo are the property of the Universidad Nacional de Colombia. They are mentioned only to identify the network the App works with; their use does not imply endorsement. If the university requests it, the reference will be modified or removed. Android and Google Play are trademarks of Google LLC.</p>' },
       { t: '4. Intellectual property', b: '<p>The source code, design, texts and icon of the App and of this website, except third party marks, are the property of the Developer. Reproduction or redistribution without permission is not allowed, except as provided in the <a href="/tools/autowifiunal/terms">terms of use</a>.</p>' },
@@ -193,13 +196,13 @@ const es: typeof en = {
     req3: 'La red EstudiantesUN, en cualquier sede que use el mismo portal.',
     legalTitle: 'Legal',
     legalIntro: 'Usar la app implica aceptar sus términos. Estos documentos explican en detalle qué hace la app con tu información y quién es el responsable.',
-    contactText: 'Sugerencias o reportes de errores son bienvenidos en ' + CONTACT + '.',
+    contactText: 'Sugerencias o reportes de errores son bienvenidos en ' + CONTACT_ES + '.',
   },
   terms: {
     title: 'Términos de uso',
     lead: 'Estos términos regulan el uso de la aplicación móvil WiFi UNAL (la "App"). Al instalarla o usarla los aceptas. Si no estás de acuerdo, no la uses.',
     sections: [
-      { t: '1. Quién ofrece la App', b: '<p>La App es desarrollada y mantenida por Juan Manuel Díaz Gómez, desarrollador independiente con domicilio en Colombia (el "Desarrollador"), contactable en ' + CONTACT + '. Se ofrece a través de <a href="https://juanma.cc">juanma.cc</a> y, cuando esté disponible, de Google Play.</p>' },
+      { t: '1. Quién ofrece la App', b: '<p>La App es desarrollada y mantenida por Juan Manuel Díaz Gómez, desarrollador independiente con domicilio en Colombia (el "Desarrollador"), contactable en ' + CONTACT_ES + '. Se ofrece a través de <a href="https://juanma.cc">juanma.cc</a> y, cuando esté disponible, de Google Play.</p>' },
       { t: '2. Qué hace la App', b: '<p>La App automatiza el inicio de sesión en el portal cautivo de la red Wi-Fi EstudiantesUN de la Universidad Nacional de Colombia con las credenciales que tú proporcionas. Detecta el portal, acepta su página de condiciones, envía tu usuario y contraseña, y vigila la conexión mientras estás en esa red.</p>' },
       { t: '3. Licencia', b: '<p>El Desarrollador te otorga una licencia gratuita, personal, no exclusiva, intransferible y revocable para instalar y usar la App en dispositivos de tu propiedad o bajo tu control. No puedes vender, alquilar ni redistribuir la App, descompilarla para crear un producto competidor ni retirar sus avisos.</p>' },
       { t: '4. Tus responsabilidades', b: '<ul><li>Usa solo tus propias credenciales institucionales. No uses la App para acceder a la red con la cuenta de otra persona.</li><li>Cumple las políticas de uso de la red de la Universidad Nacional de Colombia. La App no cambia ni elude esas reglas: solo hace el mismo inicio de sesión que harías a mano.</li><li>Protege tu teléfono con un bloqueo de pantalla y mantén tu contraseña en reserva.</li><li>No uses la App con fines ilícitos ni de forma que pueda afectar la red de la universidad o a otros usuarios.</li></ul>' },
@@ -212,14 +215,14 @@ const es: typeof en = {
       { t: '11. Terminación', b: '<p>Puedes dejar de usar la App en cualquier momento desinstalándola. La licencia termina automáticamente si incumples estos términos.</p>' },
       { t: '12. Cambios en estos términos', b: '<p>Estos términos pueden actualizarse. La fecha de arriba indica la versión vigente. Seguir usando la App después de un cambio implica aceptar la nueva versión.</p>' },
       { t: '13. Ley aplicable', b: '<p>Estos términos se rigen por las leyes de la República de Colombia. Cualquier controversia se someterá a los jueces competentes de Colombia, sin perjuicio de las normas imperativas de protección al consumidor.</p>' },
-      { t: '14. Contacto', b: '<p>Preguntas sobre estos términos: ' + CONTACT + '.</p>' },
+      { t: '14. Contacto', b: '<p>Preguntas sobre estos términos: ' + CONTACT_ES + '.</p>' },
     ],
   },
   privacy: {
     title: 'Política de privacidad y manejo de datos',
     lead: 'Esta política explica qué información maneja la App WiFi UNAL, dónde se guarda, quién puede verla y cómo puedes borrarla. En resumen: el Desarrollador no recopila, recibe ni almacena ninguno de tus datos. Todo se queda en tu teléfono.',
     sections: [
-      { t: '1. Responsable del tratamiento', b: '<p>Juan Manuel Díaz Gómez, desarrollador independiente, Colombia. Contacto: ' + CONTACT + '. Esta política se expide conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de protección de datos personales, en lo que resulten aplicables.</p>' },
+      { t: '1. Responsable del tratamiento', b: '<p>Juan Manuel Díaz Gómez, desarrollador independiente, Colombia. Contacto: ' + CONTACT_ES + '. Esta política se expide conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de protección de datos personales, en lo que resulten aplicables.</p>' },
       { t: '2. Información que maneja la App', b: '<p>Solo en tu dispositivo:</p><ul><li><b>Credenciales:</b> tu usuario y contraseña institucional, que escribes en la App.</li><li><b>Registro de actividad:</b> fechas, horas y eventos técnicos de la conexión (cambios de red, resultados del inicio de sesión, errores). No contiene tu contraseña ni el contenido de tu navegación.</li><li><b>Huellas de red:</b> la dirección DNS privada y el dominio de la red UNAL, usados para reconocerla sin leer el nombre del Wi-Fi ni tu ubicación.</li><li><b>Ajustes:</b> tus preferencias dentro de la App (conexión automática, modo Turbo, etc.).</li><li><b>Informes de diagnóstico</b> (opcional, avanzado): informes técnicos del proceso de inicio de sesión, solo si activas o ejecutas el laboratorio de diagnóstico.</li></ul>' },
       { t: '3. Qué se envía y a quién', b: '<ul><li>Tu usuario y contraseña se envían <b>únicamente</b> al portal oficial de la Universidad Nacional de Colombia (dominios <code>*.unal.edu.co</code>), por HTTPS, y solo después de verificar el dominio y el certificado del portal. La universidad los trata según sus propias políticas.</li><li>Para saber si hay internet, la App consulta <code>connectivitycheck.gstatic.com/generate_204</code>, la misma dirección que usa Android con ese fin. Esa consulta no lleva ninguno de tus datos.</li><li>No se envía nada al Desarrollador ni a ningún otro tercero. La App no tiene servidores, cuentas, analítica, publicidad ni SDK de seguimiento.</li></ul>' },
       { t: '4. Finalidad', b: '<p>La información se usa solo para iniciar sesión en la red EstudiantesUN, mantener la conexión funcionando y mostrarte lo que hizo la App. No se usa para perfilarte, para publicidad ni para ningún otro fin.</p>' },
@@ -227,7 +230,7 @@ const es: typeof en = {
       { t: '6. Conservación', b: '<ul><li>Credenciales: hasta que las cambies o desinstales la App.</li><li>Registro de actividad: rotativo, de unos 512 KB como máximo; las entradas antiguas se descartan solas.</li><li>Informes de diagnóstico: como máximo los 80 más recientes.</li><li>Todos los datos de la App se borran al desinstalarla.</li></ul>' },
       { t: '7. Compartir a tu pedido', b: '<p>La App puede compartir el registro de actividad o un informe de diagnóstico, o abrir un correo al Desarrollador, solo cuando pulsas el botón correspondiente. En ese caso el contenido viaja por la app que elijas (por ejemplo Gmail) y se rige por la política de ese servicio. Revísalo antes de enviarlo: el registro no incluye tu contraseña, pero sí fechas, horas y detalles de la red.</p>' },
       { t: '8. Cómo borrar tus datos', b: '<ul><li>Edita o reemplaza tus credenciales en Ajustes, Cuenta.</li><li>Borra todo: Ajustes de Android, Aplicaciones, WiFi UNAL, Almacenamiento, Borrar datos.</li><li>O simplemente desinstala la App.</li></ul><p>Como el Desarrollador no tiene ninguno de tus datos, no hay nada que solicitarle: tú los controlas directamente en tu teléfono.</p>' },
-      { t: '9. Tus derechos', b: '<p>Según la Ley 1581 de 2012 tienes derecho a conocer, actualizar, rectificar y suprimir tus datos personales y a revocar la autorización. Como toda la información se guarda solo en tu dispositivo, puedes ejercer esos derechos directamente como se describe arriba. Para cualquier consulta o reclamo puedes escribir a ' + CONTACT + ', y también puedes acudir a la Superintendencia de Industria y Comercio.</p>' },
+      { t: '9. Tus derechos', b: '<p>Según la Ley 1581 de 2012 tienes derecho a conocer, actualizar, rectificar y suprimir tus datos personales y a revocar la autorización. Como toda la información se guarda solo en tu dispositivo, puedes ejercer esos derechos directamente como se describe arriba. Para cualquier consulta o reclamo puedes escribir a ' + CONTACT_ES + ', y también puedes acudir a la Superintendencia de Industria y Comercio.</p>' },
       { t: '10. Permisos', b: '<p>Los permisos que pide la App y el motivo de cada uno están en la <a href="/tools/autowifiunal#permissions">página de la App</a>. No muestra notificaciones ni usa ubicación, contactos, cámara, micrófono o archivos.</p>' },
       { t: '11. Menores de edad', b: '<p>La App está pensada para la comunidad universitaria. No recopila a sabiendas información de nadie, incluidos menores de edad, porque no recopila información en absoluto.</p>' },
       { t: '12. Cambios', b: '<p>Si esta política cambia, la nueva versión se publicará en esta página con su fecha. Los cambios importantes se reflejarán en una actualización de la App.</p>' },
@@ -237,7 +240,7 @@ const es: typeof en = {
     title: 'Aviso legal',
     lead: 'Identificación del titular de la App e información sobre propiedad, marcas y responsabilidad.',
     sections: [
-      { t: '1. Titular', b: '<p>WiFi UNAL es desarrollada por Juan Manuel Díaz Gómez, desarrollador independiente, Colombia. Sitio web: <a href="https://juanma.cc">juanma.cc</a>. Correo: ' + CONTACT + '.</p>' },
+      { t: '1. Titular', b: '<p>WiFi UNAL es desarrollada por Juan Manuel Díaz Gómez, desarrollador independiente, Colombia. Sitio web: <a href="https://juanma.cc">juanma.cc</a>. Correo: ' + CONTACT_ES + '.</p>' },
       { t: '2. Independencia', b: '<p>WiFi UNAL es un proyecto personal, independiente y sin ánimo de lucro. No es una aplicación oficial de la Universidad Nacional de Colombia, no tiene convenio con ella ni actúa en su nombre. Para problemas con tu cuenta institucional o con la red, acude a los canales oficiales de soporte de la universidad.</p>' },
       { t: '3. Marcas', b: '<p>"Universidad Nacional de Colombia", "UNAL", "EstudiantesUN" y el logotipo "UN" son propiedad de la Universidad Nacional de Colombia. Se mencionan solo para identificar la red con la que funciona la App; su uso no implica aval. Si la universidad lo solicita, la referencia se modificará o retirará. Android y Google Play son marcas de Google LLC.</p>' },
       { t: '4. Propiedad intelectual', b: '<p>El código fuente, el diseño, los textos y el ícono de la App y de este sitio web, salvo las marcas de terceros, son propiedad del Desarrollador. No se permite su reproducción o redistribución sin autorización, salvo lo previsto en los <a href="/tools/autowifiunal/terms">términos de uso</a>.</p>' },

@@ -1,6 +1,10 @@
 // Brand page (/brand), merged under pd.brand via i18nExtra.
 
+import { mailLink } from '../../lib/core/mail'
+
 const SUP = '2<sup>x</sup>'
+const ASK_EN = mailLink('Using the juanma.cc brand', 'Hi Juan Manuel,\n\nI would like to use the juanma.cc brand for:\n\n\nThanks.')
+const ASK_ES = mailLink('Uso de la marca juanma.cc', 'Hola Juan Manuel,\n\nMe gustaría usar la marca juanma.cc para:\n\n\nGracias.')
 
 const en = {
   page: {
@@ -235,7 +239,7 @@ const en = {
     cxPrintText: 'Always vector files (SVG or the master file). One-ink printing: use the mono version. Embroidery or very small sizes: isotype only.',
     cxPress: 'Press and mentions',
     cxPressText: 'Mention it as "Juan Manuel Díaz · juanma.cc". Do not translate or abbreviate the name and do not use the mark as if it were your own.',
-    ask: 'For any use not covered here, write to <a href="mailto:juanma@juanma.cc">juanma@juanma.cc</a>.',
+    ask: 'For any use not covered here, write to ' + ASK_EN + '.',
   },
   downloads: {
     title: 'Downloads',
@@ -493,7 +497,7 @@ export const es: typeof en = {
     cxPrintText: 'Siempre archivos vectoriales (SVG o el archivo maestro). Impresión a una tinta: versión mono. Bordados o tamaños muy pequeños: solo el isotipo.',
     cxPress: 'Prensa y menciones',
     cxPressText: 'Menciónala como "Juan Manuel Díaz · juanma.cc". No traduzcas ni abrevies el nombre y no uses la marca como si fuera propia.',
-    ask: 'Para cualquier uso que no esté aquí, escribe a <a href="mailto:juanma@juanma.cc">juanma@juanma.cc</a>.',
+    ask: 'Para cualquier uso que no esté aquí, escribe a ' + ASK_ES + '.',
   },
   downloads: {
     title: 'Descargas',

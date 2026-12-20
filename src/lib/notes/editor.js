@@ -9,6 +9,7 @@ import { searchKeymap, highlightSelectionMatches } from '@codemirror/search'
 import { tags } from '@lezer/highlight'
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next'
 import { tex, imageHtml } from './render.js'
+import { fixMailLink } from '../core/mail.js'
 
 const refresh = StateEffect.define()
 
@@ -331,7 +332,7 @@ function clickHandlers(ctx) {
         ctx.openNote(el.getAttribute('data-note'))
         return true
       }
-      const href = el.getAttribute('data-href')
+      const href = fixMailLink(el.getAttribute('data-href') || '')
       if (!href) return false
       e.preventDefault()
       window.open(/^[a-z][\w+.-]*:/i.test(href) ? href : 'https://' + href, '_blank', 'noopener')
