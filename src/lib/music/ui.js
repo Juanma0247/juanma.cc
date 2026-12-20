@@ -224,6 +224,11 @@ export function mountMusic(root, opts) {
     return `<span class="mu-cover mu-cover--${size}"${bg}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<i>${letter}</i></span>`
   }
 
+  function scoreTag(id) {
+    const v = library.score(id)
+    return `<em class="mu-score" style="--s:${Math.round(v * 100)}%">${v.toFixed(2)}</em>`
+  }
+
   function row(track, i, { removable = false, grip = false, current = false } = {}) {
     const sel = state.selecting
     const on = state.selected.has(track.id)
@@ -236,7 +241,7 @@ export function mountMusic(root, opts) {
           <b>${esc(track.title)}</b>
           <small>${esc(track.artist || '')}${track.album ? ` · ${esc(track.album)}` : ''}</small>
         </span>
-        <span class="mu-time">${fmtTime(track.duration)}</span>
+        <span class="mu-time">${fmtTime(track.duration)}${scoreTag(track.id)}</span>
         ${removable ? `<button class="nt-icon" data-act="row-remove" data-t-title="remove">${icon('x')}</button>` : ''}
         ${sel ? '' : `<button class="nt-icon mu-row__more" data-act="row-menu" data-t-title="more">${icon('more')}</button>`}
       </div>`

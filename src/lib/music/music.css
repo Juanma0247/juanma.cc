@@ -114,7 +114,8 @@
 .mu-row > .nt-ic { color: var(--nt-muted); }
 .mu-row .nt-icon { width: 2.5rem; height: 2.5rem; }
 .mu-row__more { opacity: 0.7; }
-.mu-time { font-size: 0.8rem; color: var(--nt-muted); font-variant-numeric: tabular-nums; }
+.mu-time { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.8rem; color: var(--nt-muted); font-variant-numeric: tabular-nums; }
+.mu-score { font-size: 0.66rem; font-style: normal; font-weight: 700; line-height: 1.2; color: color-mix(in srgb, #2f7bff var(--s), color-mix(in srgb, var(--nt-muted) 45%, transparent)); }
 .mu-check { color: var(--nt-primary); display: grid; }
 .mu-grip { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; color: var(--nt-muted); cursor: grab; touch-action: none; margin-right: -0.4rem; }
 
