@@ -80,4 +80,5 @@ html, body {
 .tile__desc { font-size: 0.8rem; color: var(--color-muted); line-height: 1.35; }
 
 .tool { height: 100%; }
-.tool .nt { --nt-height: 100%; height: 100%; }
+/* The tools mount on the section itself (.tool.nt), not inside it. */
+.tool.nt { --nt-height: 100%; height: 100%; }

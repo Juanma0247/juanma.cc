@@ -122,7 +122,7 @@ Cómo funciona:
 ## Lanzador y piezas compartidas con las apps (`src/lib/shell/`, `src/lib/platform/`)
 
 - `shell/tools.js`: **catálogo único** de herramientas del entorno (id, nombre y descripción es/en, ícono, `platforms`: `web`, `android`, `desktop`, y su página en la web).
-- `shell/shell.js` (`createShell`): lanzador de las apps nativas (pantalla de inicio con las herramientas de la plataforma, una sección por herramienta montada al abrirla, `back()`, `flush()`, `ensure(id)` y última herramienta en `jm-app-tool`). `shell/shell.css`: tokens, tipografía y tarjetas comunes.
+- `shell/shell.js` (`createShell`): lanzador de las apps nativas (pantalla de inicio con las herramientas de la plataforma, una sección por herramienta montada al abrirla, `back()`, `flush()`, `ensure(id)` y última herramienta en `jm-app-tool`). `shell/shell.css`: tokens, tipografía y tarjetas comunes. Notas y Música se montan sobre la propia sección (`section.tool.nt`), así que sus reglas usan `.tool.nt` y no `.tool .nt` (con el selector de descendiente se aplicaba la altura de la web, `100dvh - 3.5rem`, y quedaba una franja vacía abajo en las apps).
 - `platform/vite.mjs` (`sharedConfig`): alias `@notes`, `@music`, `@shell`, `@lib`, deduplicación de Firebase, Yjs y CodeMirror y comprobación de que cada app tenga instaladas las dependencias de `SHARED_DEPS`.
 - Nada de esto lo usa todavía el sitio Astro; cambiarlo afecta a `app/` y `desktop/`. Guía completa: `../ENTORNO.md`.
 
