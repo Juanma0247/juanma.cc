@@ -503,6 +503,7 @@ span.cm-img-widget { display: inline-block; max-width: 100%; vertical-align: mid
 .nt-menu button.is-danger, .nt-menu button.is-danger .nt-ic { color: var(--nt-error); }
 
 .nt-dialog {
+  margin: auto;
   width: min(26rem, calc(100vw - 2rem));
   padding: 1.25rem;
   border: 1px solid var(--nt-line);

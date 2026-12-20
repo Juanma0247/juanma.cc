@@ -11,6 +11,11 @@ html {
   font-family: var(--font-ui);
 }
 
+/* The reset above removes the auto margin that centers modal dialogs. */
+dialog {
+  margin: auto;
+}
+
 /* The `hidden` attribute must always win over component `display` rules. */
 [hidden] {
   display: none !important;
