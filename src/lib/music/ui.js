@@ -168,7 +168,6 @@ export function mountMusic(root, opts) {
           <button class="nt-icon" data-act="sleep" data-t-title="sleep">${icon('moon')}</button>
           <span class="mu-full__sleep" data-full-sleep></span>
           <button class="mu-upnext" data-act="full-queue" data-full-next hidden></button>
-          <button class="nt-icon" data-act="full-queue" data-t-title="queue">${icon('queue')}</button>
         </div>
       </div>
     </section>
