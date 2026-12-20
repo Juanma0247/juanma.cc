@@ -28,6 +28,8 @@ const P = {
   chevronDown: '<path d="m6 9.5 6 6 6-6"/>',
   moon: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/>',
   volume: '<path d="M4.5 9.5v5h3.5l4.5 4V5.5L8 9.5Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  volumeLow: '<path d="M4.5 9.5v5h3.5l4.5 4V5.5L8 9.5Z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>',
+  volumeMute: '<path d="M4.5 9.5v5h3.5l4.5 4V5.5L8 9.5Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
   device: '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M11 17.5h2"/>',
   wifiOff: '<path d="M4 4l16 16M8.5 16a5 5 0 0 1 6.5-.5M5 12.5a10 10 0 0 1 4-2.2M19 12.5a10 10 0 0 0-3.5-2.1M2 9a15 15 0 0 1 4.3-2.6M22 9a15 15 0 0 0-11.3-3.4M12 19.5h.01"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',

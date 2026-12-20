@@ -202,6 +202,10 @@
 .mu-mini__play { color: var(--nt-fg) !important; }
 .mu-mini__play .nt-ic, .mu-mini [data-act="next"] .nt-ic { width: 1.5rem; height: 1.5rem; }
 .mu-mini__wide, .mu-only-wide { display: none !important; }
+.mu-volume { display: flex; align-items: center; gap: 0.15rem; color: var(--nt-soft); }
+.mu-volume .nt-icon { width: 2.25rem; height: 2.25rem; }
+.mu-volume .mu-range { flex: 1; min-width: 0; }
+.mu-full__volume { display: none; }
 
 .mu .mu-range {
   -webkit-appearance: none;
@@ -212,7 +216,7 @@
   cursor: pointer;
   --p: 0%;
 }
-.mu .mu-range::-webkit-slider-runnable-track { height: 0.25rem; border-radius: 1rem; background: color-mix(in srgb, var(--nt-fg) 18%, transparent); }
+.mu .mu-range::-webkit-slider-runnable-track { height: 0.25rem; border-radius: 1rem; background: linear-gradient(to right, var(--nt-fg) var(--p), color-mix(in srgb, var(--nt-fg) 18%, transparent) var(--p)); }
 .mu .mu-range::-moz-range-track { height: 0.25rem; border-radius: 1rem; background: color-mix(in srgb, var(--nt-fg) 18%, transparent); }
 .mu .mu-range::-moz-range-progress { height: 0.25rem; border-radius: 1rem; background: var(--nt-fg); }
 .mu .mu-range::-webkit-slider-thumb { -webkit-appearance: none; width: 0.85rem; height: 0.85rem; margin-top: -0.3rem; border-radius: 50%; background: var(--nt-fg); border: 0; }
@@ -224,7 +228,7 @@
   .mu-mini__open { flex: 0 1 18rem; }
   .mu-mini__wide { display: flex !important; align-items: center; gap: 0.6rem; flex: 1; min-width: 10rem; padding: 0 0.75rem; }
   .mu-only-wide { display: inline-grid !important; }
-  .mu-volume.mu-only-wide { display: flex !important; align-items: center; gap: 0.4rem; width: 8.5rem; color: var(--nt-soft); }
+  .mu-volume.mu-only-wide { display: flex !important; width: 10rem; }
   .mu-mini__bar { display: none; }
 }
 
@@ -351,6 +355,7 @@
   .mu-full__seek { grid-area: seek; }
   .mu-full__controls { grid-area: controls; }
   .mu-full__extra { grid-area: extra; }
+  .mu-full__volume { display: flex; flex: 0 0 11rem; margin-left: 0.5rem; }
   .mu-full__meta h2 { font-size: clamp(1.75rem, 2.6vw, 2.6rem); }
   .mu-full__artist { font-size: 1.15rem; }
   .mu-cover--xl { border-radius: 1.25rem; font-size: 8rem; }

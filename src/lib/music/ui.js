@@ -137,7 +137,7 @@ export function mountMusic(root, opts) {
         <button class="nt-icon mu-mini__play" data-act="toggle" data-t-title="play">${icon('play')}</button>
         <button class="nt-icon" data-act="next" data-t-title="next">${icon('next')}</button>
         <button class="nt-icon mu-only-wide" data-act="repeat" data-t-title="repeat">${icon('repeat')}</button>
-        <label class="mu-volume mu-only-wide">${icon('volume')}<input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></label>
+        <div class="mu-volume mu-only-wide"><button class="nt-icon" data-act="mute" data-t-title="mute" data-vol-icon>${icon('volume')}</button><input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></div>
       </div>
     </div>
     <section class="mu-full" data-full hidden aria-modal="true" role="dialog">
@@ -168,6 +168,7 @@ export function mountMusic(root, opts) {
           <button class="nt-icon" data-act="sleep" data-t-title="sleep">${icon('moon')}</button>
           <span class="mu-full__sleep" data-full-sleep></span>
           <button class="mu-upnext" data-act="full-queue" data-full-next hidden></button>
+          <div class="mu-volume mu-full__volume"><button class="nt-icon" data-act="mute" data-t-title="mute" data-vol-icon>${icon('volume')}</button><input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></div>
         </div>
       </div>
     </section>
@@ -445,6 +446,8 @@ export function mountMusic(root, opts) {
     box.innerHTML = `${cover(nx, 'xs')}<span class="mu-upnext__text"><small>${t('upNext')}</small><b>${esc(nx.title)}</b></span>`
   }
 
+  const fillRange = input => input.style.setProperty('--p', `${(input.value / (input.max || 100)) * 100}%`)
+
   let autoOpened = false
   let seeking = false
   function renderTime() {
@@ -453,8 +456,11 @@ export function mountMusic(root, opts) {
     const ratio = d ? p / d : 0
     $('[data-mini-progress]').style.width = `${ratio * 100}%`
     if (seeking) return
-    $('[data-full-seek]').value = Math.round(ratio * 1000)
-    $('[data-mini-seek]').value = Math.round(ratio * 1000)
+    for (const sel of ['[data-full-seek]', '[data-mini-seek]']) {
+      const input = $(sel)
+      input.value = Math.round(ratio * 1000)
+      fillRange(input)
+    }
     $('[data-full-pos]').textContent = fmtTime(p)
     $('[data-full-dur]').textContent = fmtTime(d)
     $('[data-mini-pos]').textContent = fmtTime(p)
@@ -485,6 +491,7 @@ export function mountMusic(root, opts) {
     const input = $(sel)
     input.addEventListener('input', () => {
       seeking = true
+      fillRange(input)
       const sec = (input.value / 1000) * player.duration
       $('[data-full-pos]').textContent = fmtTime(sec)
       $('[data-mini-pos]').textContent = fmtTime(sec)
@@ -494,13 +501,34 @@ export function mountMusic(root, opts) {
       player.seek((input.value / 1000) * player.duration)
     })
   }
-  const volume = $('[data-volume]')
-  volume.value = Math.round((readJSON('jm-music-volume', 1)) * 100)
-  player.audio.volume = volume.value / 100
-  volume.addEventListener('input', () => {
-    player.audio.volume = volume.value / 100
-    try { localStorage.setItem('jm-music-volume', String(player.audio.volume)) } catch {}
-  })
+  // Every volume control (bottom bar and full player) shares one level; mute
+  // remembers the level to restore.
+  const volumes = [...root.querySelectorAll('[data-volume]')]
+  let unmuted = readJSON('jm-music-volume-restore', 1)
+  function setVolume(v) {
+    v = Math.min(1, Math.max(0, Math.round(v * 100) / 100))
+    player.audio.volume = v
+    if (v > 0) unmuted = v
+    const name = v === 0 ? 'volumeMute' : v < 0.5 ? 'volumeLow' : 'volume'
+    for (const input of volumes) { input.value = Math.round(v * 100); fillRange(input) }
+    root.querySelectorAll('[data-vol-icon]').forEach(b => {
+      if (b.dataset.volIcon !== name) { b.dataset.volIcon = name; b.innerHTML = icon(name) }
+      b.title = t(v === 0 ? 'unmute' : 'mute')
+    })
+    try {
+      localStorage.setItem('jm-music-volume', String(v))
+      localStorage.setItem('jm-music-volume-restore', String(unmuted))
+    } catch {}
+  }
+  for (const input of volumes) {
+    input.addEventListener('input', () => setVolume(input.value / 100))
+    input.closest('.mu-volume').addEventListener('wheel', e => {
+      e.preventDefault()
+      setVolume(player.audio.volume + (e.deltaY < 0 ? 0.05 : -0.05))
+    }, { passive: false })
+  }
+  setVolume(readJSON('jm-music-volume', 1))
+  const toggleMute = () => setVolume(player.audio.volume > 0 ? 0 : (unmuted || 1))
 
   // Swipe down closes the full player; sideways on the cover changes song.
   {
@@ -1469,6 +1497,7 @@ export function mountMusic(root, opts) {
       }
       case 'full-queue': closeFull(); clearSearch(false); navigate({ tab: 'queue' }); break
       case 'menu-current': if (player.current) trackMenu(b, player.current, { queueIndex: player.index }); break
+      case 'mute': toggleMute(); break
       case 'sleep': sleepMenu(b); break
       case 'sel-cancel': stopSelect(); break
       case 'sel-all': {
@@ -1507,11 +1536,13 @@ export function mountMusic(root, opts) {
     else if (e.key === 'ArrowLeft' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.prev() }
     else if (e.key === 'ArrowRight') player.seek(player.position + PLAYBACK.seekStep)
     else if (e.key === 'ArrowLeft') player.seek(player.position - PLAYBACK.seekStep)
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && state.fullOpen) { e.preventDefault(); setVolume(player.audio.volume + (e.key === 'ArrowUp' ? 0.05 : -0.05)) }
+    else if (e.key === 'm' || e.key === 'M') toggleMute()
     else if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (state.fullOpen) closeFull(); else stopSelect() }
   }
   window.addEventListener('keydown', onKey)
 
-  function onLang() { applyLabels(); render(); renderPlayer() }
+  function onLang() { applyLabels(); render(); renderPlayer(); setVolume(player.audio.volume) }
   window.addEventListener('langchanged', onLang)
 
   // ---------- data wiring ----------
