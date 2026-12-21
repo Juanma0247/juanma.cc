@@ -42,7 +42,11 @@
 .lb-editor { flex: 1; min-height: 0; }
 .lb-editor .cm-editor { height: 100%; font-size: 0.88rem; background: var(--nt-bg); color: var(--nt-fg); }
 .lb-editor .cm-editor.cm-focused { outline: none; }
-.lb .lb-editor .cm-scroller { font-family: var(--nt-mono); line-height: 1.55; overscroll-behavior: contain; }
+/* reset.css sets the UI font on every element, so inheriting it from the
+   scroller is not enough: each line, token and gutter number needs it. */
+.lb .lb-editor .cm-editor, .lb .lb-editor .cm-editor * { font-family: var(--nt-mono); }
+.lb .lb-editor .cm-scroller { line-height: 1.55; overscroll-behavior: contain; }
+.lb .lb-editor .cm-gutters { font-variant-numeric: tabular-nums; }
 .lb-editor .cm-content { padding: 0.75rem 0 40vh; caret-color: var(--nt-primary); }
 .lb-editor .cm-gutters { background: var(--nt-panel); border-right: 1px solid var(--nt-line); color: var(--nt-muted); }
 .lb-editor .cm-activeLine { background: var(--nt-hover); }
