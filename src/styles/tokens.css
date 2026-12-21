@@ -23,11 +23,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: CascadiaCode;
-  src: url('../assets/fonts/cascadiaCode.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
   font-family: ComputerModern;
   src: url('../assets/fonts/cmunrm.woff2') format('woff2');
   font-display: swap;
@@ -53,7 +48,7 @@
 
   --font-ui:    'Plus Jakarta Sans';
   --font-bold:  'Plus Jakarta Sans Bold';
-  --font-mono:  JetBrainsMono, monospace;
+  --font-mono:  JetBrainsMono, ui-monospace, Consolas, monospace;
   --font-label: ComputerModern;
 
   --primary-05: color-mix(in srgb, var(--color-primary)  5%, transparent);

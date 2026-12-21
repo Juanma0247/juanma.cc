@@ -267,7 +267,7 @@
 
 .kiosk-lock__timer {
   margin: 0;
-  font-family: JetBrainsMono, monospace;
+  font-family: var(--font-mono);
   font-weight: bold;
   font-size: 1.05rem;
   color: #b3261e;

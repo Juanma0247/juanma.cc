@@ -394,7 +394,7 @@
 }
 
 .settings-custom__hex {
-  font-family: JetBrainsMono, monospace;
+  font-family: var(--font-mono);
   font-size: 0.65rem;
   color: var(--color-text);
   letter-spacing: -0.02em;

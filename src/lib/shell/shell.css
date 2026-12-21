@@ -7,7 +7,7 @@
   --color-bg: #ffffff;
   --color-muted: #888888;
   --font-ui: 'Plus Jakarta Sans';
-  --font-mono: JetBrainsMono, monospace;
+  --font-mono: JetBrainsMono, ui-monospace, Consolas, monospace;
   color-scheme: light dark;
 }
 

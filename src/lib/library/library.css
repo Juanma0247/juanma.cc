@@ -42,7 +42,7 @@
 .lb-editor { flex: 1; min-height: 0; }
 .lb-editor .cm-editor { height: 100%; font-size: 0.88rem; background: var(--nt-bg); color: var(--nt-fg); }
 .lb-editor .cm-editor.cm-focused { outline: none; }
-.lb-editor .cm-scroller { font-family: var(--nt-mono); line-height: 1.55; overscroll-behavior: contain; }
+.lb .lb-editor .cm-scroller { font-family: var(--nt-mono); line-height: 1.55; overscroll-behavior: contain; }
 .lb-editor .cm-content { padding: 0.75rem 0 40vh; caret-color: var(--nt-primary); }
 .lb-editor .cm-gutters { background: var(--nt-panel); border-right: 1px solid var(--nt-line); color: var(--nt-muted); }
 .lb-editor .cm-activeLine { background: var(--nt-hover); }

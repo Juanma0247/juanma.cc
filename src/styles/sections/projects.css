@@ -43,7 +43,7 @@
 
 .audioReproButton { margin-top: .5rem; }
 
-.inputFractions { font-family: CascadiaCode; }
+.inputFractions { font-family: var(--font-mono); }
 
 .inLine { display: inline-block; }
 

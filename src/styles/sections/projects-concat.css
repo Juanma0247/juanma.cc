@@ -232,7 +232,7 @@
 .p16-dot-color.p16-c-a     { background: var(--c-a); }
 .p16-dot-color.p16-c-beta  { background: var(--c-beta); }
 .p16-legend-val {
-  font-family: CascadiaCode, monospace;
+  font-family: var(--font-mono);
   font-size: .78rem;
   color: var(--color-text);
   background: var(--primary-05);
@@ -251,7 +251,7 @@
 .p16-sblock { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
 .p16-slabel { font-family: var(--font-mono); font-size: .68rem; color: var(--color-muted); }
 .p16-sval {
-  font-family: CascadiaCode, monospace;
+  font-family: var(--font-mono);
   font-size: 1.25rem;
   letter-spacing: .06em;
   color: var(--color-text);
