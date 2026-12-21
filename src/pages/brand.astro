@@ -48,7 +48,7 @@ const MEASURES = [
 ]
 
 const CONCEPTS = ['c1', 'c2', 'c3', 'c4', 'c5']
-const TIMELINE = ['t1', 't2', 't3', 't4', 't5', 't6']
+const TIMELINE = ['t1', 't2', 't3', 't4', 't5']
 
 function lum(hex: string) {
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -147,7 +147,6 @@ const SOCIAL = [
         <a class="btn is-solid" href="#build"><Icon name="play" /><T k="page.ctaBuild" /></a>
         <a class="btn" href="/brand/juanma-cc-marca.zip" download><Icon name="download" /><T k="page.ctaKit" /></a>
       </div>
-      <p class="br-status"><Icon name="info" /><T k="page.status" /></p>
     </header>
 
     <nav class="br-toc" aria-labelledby="br-toc-title">
@@ -172,7 +171,6 @@ const SOCIAL = [
               {t === 't3' && <img src="/brand/historia/boceto.webp" width="640" height="640" alt="" loading="lazy" decoding="async" />}
               {t === 't4' && <span class="br-numbers">154.36<br />308.69<br />0.7071…</span>}
               {t === 't5' && <svg viewBox="-60 -1060 1295 1120" class="br-tl-iso"><path class="br-acc" d={ISO} /></svg>}
-              {t === 't6' && <span class="br-next"><Icon name="arrow-up-right" /></span>}
             </div>
             <div class="br-tl-body">
               <T k={`story.${t}Date`} as="span" class="br-tl-date" />
