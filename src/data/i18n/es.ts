@@ -1077,6 +1077,7 @@ export const es: I18n = {
   space: {
     title: 'Space',
     music: 'Música',
+    library: 'Library',
     intro: 'Tu área personal — datos y herramientas privadas. Requiere una cuenta autorizada.',
     settingsTitle: 'Ajustes web',
     web: {

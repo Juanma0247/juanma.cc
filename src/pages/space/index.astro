@@ -50,6 +50,7 @@ import { en, es } from '../../lib/notes/i18n.js'
     signIn,
     settingsHref: '/space/settings',
     musicHref: '/space/music',
+    libraryHref: '/space/library',
     getRoute: () => new URLSearchParams(location.search).get('n'),
     setRoute: (id: string | null) => {
       const url = new URL(location.href)

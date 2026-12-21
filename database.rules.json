@@ -79,6 +79,35 @@
           }
         }
       }
+    },
+    "library": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      "files": {
+        ".read": true,
+        "$id": {
+          ".validate": "$id.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['content', 'updated'])",
+          "content": {
+            ".validate": "newData.isString() && newData.val().length <= 1500000"
+          },
+          "updated": {
+            ".validate": "newData.isNumber()"
+          },
+          "size": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "history": {
+        "$id": {
+          "$k": {
+            ".validate": "newData.hasChildren(['content', 'updated']) && newData.child('content').isString() && newData.child('updated').isNumber()"
+          }
+        }
+      }
     }
   }
 }

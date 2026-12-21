@@ -20,6 +20,14 @@ export const TOOLS = [
     icon: '<path d="M16.5 2.4a.75.75 0 0 1 .9.73v10.12a2.75 2.75 0 1 1-1.5-2.45V6.07L8 7.64v7.61a2.75 2.75 0 1 1-1.5-2.45V4.75a.75.75 0 0 1 .6-.73l9.4-1.62Z"/>',
   },
   {
+    id: 'library',
+    platforms: ['web'],
+    web: '/space/library',
+    name: { en: 'Library', es: 'Library' },
+    desc: { en: 'The Python files published on juanma.cc', es: 'Los archivos Python publicados en juanma.cc' },
+    icon: '<path d="M3.5 3.5A1 1 0 0 1 4.5 2.5h2.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-13ZM9 3.5a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1v-13ZM14.3 4.2a1 1 0 0 1 .7-1.22l1.7-.46a1 1 0 0 1 1.22.7l3.1 11.6a1 1 0 0 1-.7 1.22l-1.7.46a1 1 0 0 1-1.22-.7L14.3 4.2Z"/>',
+  },
+  {
     id: 'routine',
     platforms: ['android'],
     name: { en: 'Routine', es: 'Rutina' },

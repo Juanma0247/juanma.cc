@@ -1,0 +1,52 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+import { en, es } from '../../lib/library/i18n.js'
+---
+
+<MainLayout
+  title="Library"
+  section="Space"
+  titleKey="space.library"
+  titleHref="/space"
+  description="Espacio personal de Juan Manuel Díaz: editor de la biblioteca de Python publicada en juanma.cc."
+  i18nExtra={{ ns: 'library', en, es }}
+>
+  <div id="library-root"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#library-root), html:has(#library-root) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#library-root) { padding-top: 0; min-height: 0; }
+</style>
+
+<script>
+  import '../../lib/notes/notes.css'
+  import '../../lib/library/library.css'
+  import { getApps, initializeApp } from 'firebase/app'
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
+  import { FIREBASE_CONFIG } from '../../lib/library/config.js'
+  import { mountLibrary } from '../../lib/library/ui.js'
+
+  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
+  const auth = getAuth(app)
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+
+  async function signIn() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    try {
+      await signInWithPopup(auth, provider)
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+        await signInWithRedirect(auth, provider)
+      } else if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') {
+        throw err
+      }
+    }
+  }
+
+  const root = document.getElementById('library-root')!
+  const library = mountLibrary(root, { firebaseApp: app, signIn, notesHref: '/space', musicHref: '/space/music' })
+  window.addEventListener('pagehide', () => library.flush())
+  document.addEventListener('visibilitychange', () => { if (document.hidden) library.flush() })
+</script>

@@ -4,12 +4,13 @@
 //   (stale-while-revalidate), so the next visit shows the latest version.
 // - /_astro/* and /i18n/* (content-hashed): cache first, they never change.
 // - Other same-origin files (/img, /font, /js…): stale-while-revalidate.
-// - /space (Notes) and anything cross-origin are left to the network.
+// - /space (Notes), the Python library (*.py, edited live) and anything
+//   cross-origin are left to the network.
 //
 // Bump VERSION to drop every cache. To retire the worker, replace this file
 // with one that calls self.registration.unregister().
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const PAGES = `jm-pages-${VERSION}`
 const ASSETS = `jm-assets-${VERSION}`
 const STATIC = `jm-static-${VERSION}`
@@ -101,7 +102,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || request.headers.has('range')) return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  if (url.pathname === '/sw.js' || url.pathname.startsWith('/space')) return
+  if (url.pathname === '/sw.js' || url.pathname.startsWith('/space') || url.pathname.endsWith('.py')) return
 
   if (request.mode === 'navigate') return event.respondWith(page(event))
   if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/i18n/')) return event.respondWith(cacheFirst(event, ASSETS))

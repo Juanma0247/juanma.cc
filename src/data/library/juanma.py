@@ -112,7 +112,7 @@ def cmapPeriodicoJM(nombre="jmprdc", invertir=False):
 def initJM():
     """Download and register the custom serif font, then apply a unified blue color theme to matplotlib and seaborn."""
     with _silence():
-        url = "http://juamdg.web.app/font/matplotlib.otf"
+        url = "https://juanma.cc/font/matplotlib.otf"
         # Absolute path so the font is still found after the notebook changes directory.
         font_path = os.path.abspath("f.otf")
         open(font_path, "wb").write(requests.get(url).content)

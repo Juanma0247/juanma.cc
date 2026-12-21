@@ -3,12 +3,13 @@ import { Code } from 'astro:components'
 import MainLayout from '../layouts/MainLayout.astro'
 import { samples } from '../data/scripts'
 import { inlineSvg } from '../lib/core/inlineSvg'
+import { MAIN_ID, fileUrl, installLine } from '../lib/library/config.js'
 
 // Highlighted at build time (Shiki): the page ships the colored HTML and no
 // highlighter. Minecraft commands stay plain text.
 const SHIKI_LANG = { python: 'python', lua: 'lua', minecraft: 'plaintext' } as const
-const REPO_URL = 'https://juamdg.web.app/jm.py'
-const INSTALL = "exec(__import__('requests').get('https://juamdg.web.app/jm.py').text)"
+const REPO_URL = fileUrl(MAIN_ID)
+const INSTALL = installLine(MAIN_ID)
 const copyIcon = inlineSvg('/img/copy.svg')
 ---
 

@@ -186,6 +186,7 @@ export interface I18n {
   space: {
     title: string
     music: string
+    library: string
     intro: string
     settingsTitle: string
     web: {
@@ -1502,6 +1503,7 @@ export const en: I18n = {
   space: {
     title: 'Space',
     music: 'Music',
+    library: 'Library',
     intro: 'Your personal area — private data and tools. Requires an authorized account.',
     settingsTitle: 'Web settings',
     web: {
