@@ -290,6 +290,7 @@ export function mountNotes(root, opts) {
     entries.push(['rename', 'edit', 'rename'], ['move', 'folderMove', 'move'])
     if (note) entries.push(['help', 'help', 'help'])
     entries.push(['delete', 'trash', 'delete'])
+    els.menu.classList.remove('is-over')
     els.menu.innerHTML = entries.map(([act, ic, key]) => `<button data-menu-act="${act}" data-id="${id}" class="${act === 'delete' ? 'is-danger' : ''}">${icon(ic)}<span>${esc(t(key))}</span></button>`).join('')
     els.menu.hidden = false
     const r = anchor.getBoundingClientRect()
@@ -1065,6 +1066,108 @@ export function mountNotes(root, opts) {
     vZoomAt(p.x, p.y, V.s * Math.pow(1.0018, -e.deltaY))
   }, { passive: false })
   root.addEventListener('nt-image', e => openViewer(e.detail?.src))
+
+  // ---------- copy an image (long press on touch, right click with a mouse) ----------
+  const imageAt = el => el?.closest?.('.nt-read img, .cm-img-widget img, [data-viewer-img]')
+  const plainUrl = src => src.split('#')[0]
+
+  function openImageMenu(src, x, y) {
+    if (!src || src.startsWith('uploading://')) return
+    const entries = [['copy-image', 'copy', 'copyImage'], ['copy-image-link', 'link', 'copyImageLink']]
+    els.menu.innerHTML = entries.map(([act, ic, key]) => `<button data-img-act="${act}">${icon(ic)}<span>${esc(t(key))}</span></button>`).join('')
+    els.menu.dataset.src = src
+    els.menu.classList.toggle('is-over', !els.viewer.hidden)
+    els.menu.hidden = false
+    const host = root.getBoundingClientRect()
+    const mw = els.menu.offsetWidth
+    const mh = els.menu.offsetHeight
+    els.menu.style.left = `${Math.max(4, Math.min(x - host.left, host.width - mw - 4))}px`
+    els.menu.style.top = `${Math.max(4, Math.min(y - host.top, host.height - mh - 4))}px`
+  }
+
+  async function imagePng(src) {
+    const res = await fetch(plainUrl(src), { mode: 'cors' })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const blob = await res.blob()
+    if (blob.type === 'image/png') return blob
+    const bmp = await createImageBitmap(blob)
+    const canvas = document.createElement('canvas')
+    canvas.width = bmp.width
+    canvas.height = bmp.height
+    canvas.getContext('2d').drawImage(bmp, 0, 0)
+    bmp.close?.()
+    return new Promise((ok, fail) => canvas.toBlob(b => (b ? ok(b) : fail(new Error('png'))), 'image/png'))
+  }
+
+  async function copyImage(src) {
+    try {
+      if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('unsupported')
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagePng(src) })])
+      toast(t('imageCopied'), 1800)
+    } catch (err) {
+      console.warn(err)
+      try {
+        await navigator.clipboard.writeText(plainUrl(src))
+        toast(t('imageLinkInstead'))
+      } catch { toast(t('copyFailed')) }
+    }
+  }
+
+  async function copyImageLink(src) {
+    try {
+      await navigator.clipboard.writeText(plainUrl(src))
+      toast(t('imageLinkCopied'), 1800)
+    } catch { toast(t('copyFailed')) }
+  }
+
+  els.menu.addEventListener('click', e => {
+    const btn = e.target.closest('[data-img-act]')
+    if (!btn) return
+    const src = els.menu.dataset.src
+    closeMenu()
+    if (btn.dataset.imgAct === 'copy-image') copyImage(src)
+    else copyImageLink(src)
+  })
+
+  let hold = null
+  let held = 0
+  const cancelHold = () => { if (hold) { clearTimeout(hold.timer); hold = null } }
+  root.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return
+    if (hold) { cancelHold(); return }
+    const img = imageAt(e.target)
+    if (!img) return
+    const x = e.clientX
+    const y = e.clientY
+    hold = {
+      x, y,
+      timer: setTimeout(() => {
+        hold = null
+        held = Date.now()
+        if (img === els.vimg) { V.tap = null; V.pan = null }
+        navigator.vibrate?.(12)
+        openImageMenu(img.currentSrc || img.src, x, y)
+      }, 500),
+    }
+  }, true)
+  root.addEventListener('pointermove', e => {
+    if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) cancelHold()
+  }, true)
+  root.addEventListener('pointerup', cancelHold, true)
+  root.addEventListener('pointercancel', cancelHold, true)
+  // The tap that ends a long press must not also open the viewer.
+  root.addEventListener('click', e => {
+    if (held && Date.now() - held < 900 && imageAt(e.target)) { held = 0; e.preventDefault(); e.stopPropagation() }
+  }, true)
+  root.addEventListener('contextmenu', e => {
+    const img = imageAt(e.target)
+    if (!img) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if (Date.now() - held < 900) return
+    cancelHold()
+    openImageMenu(img.currentSrc || img.src, e.clientX, e.clientY)
+  }, true)
   window.addEventListener('resize', () => { if (!els.viewer.hidden) vFit() })
 
   // ---------- events ----------
