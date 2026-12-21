@@ -48,7 +48,6 @@ import { en, es } from '../../lib/notes/i18n.js'
   const notes = mountNotes(root, {
     firebaseApp: app,
     signIn,
-    settingsHref: '/space/settings',
     onHome: () => { notes.flush(); location.href = '/space/apps' },
     getRoute: () => new URLSearchParams(location.search).get('n'),
     setRoute: (id: string | null) => {

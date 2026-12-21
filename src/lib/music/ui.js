@@ -1,4 +1,4 @@
-import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
+import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase, ref, onValue } from 'firebase/database'
 import { getStorage } from 'firebase/storage'
 import { FIREBASE_CONFIG, isAllowed, LIMITS, RATING, PLAYBACK, saveSettings, resetSettings } from './config.js'
@@ -39,7 +39,6 @@ export function mountMusic(root, opts) {
   const {
     firebaseApp,
     signIn,
-    signOut,
     onHome = null,
     offline = null,
     mediaSession,
@@ -87,7 +86,7 @@ export function mountMusic(root, opts) {
         <p class="nt-gate__error" data-gate-error hidden data-t="unauthorized"></p>
         <p class="nt-gate__loading" data-gate-loading data-t="loading"></p>
         <button class="nt-btn nt-btn--light" data-act="signin" hidden>${GOOGLE}<span data-t="signIn"></span></button>
-        <button class="nt-btn" data-act="signout" data-gate-signout hidden><span data-t="signOut"></span></button>
+        ${onHome ? `<button class="nt-btn" data-act="home" data-gate-signout hidden>${icon('apps')}<span data-t="spaceMenu"></span></button>` : ''}
       </div>
     </div>
     <div class="mu-shell" hidden>
@@ -629,15 +628,12 @@ export function mountMusic(root, opts) {
   }
 
   function mainMenu(anchor) {
-    const user = auth.currentUser || readJSON(LS.user, null)
     openMenu(anchor, [
       { icon: 'upload', label: t('upload'), run: () => openUpload() },
       { icon: 'sliders', label: t('settings'), run: openSettings },
       { icon: 'trash', label: library.trash.length ? t('trashCount', { n: library.trash.length }) : t('trash'), run: openTrash },
       { icon: 'info', label: t('info'), run: openInfo },
       { icon: 'help', label: t('about'), run: openAbout },
-      '-',
-      { icon: 'logout', label: `${t('signOut')}${user?.email ? ` (${user.email})` : ''}`, run: doSignOut },
     ])
   }
 
@@ -1473,7 +1469,6 @@ export function mountMusic(root, opts) {
       case 'signin':
         Promise.resolve(signIn()).catch(err => { console.warn(err); toast(err?.message || String(err)) })
         break
-      case 'signout': doSignOut(); break
       case 'home': onHome?.(); break
       case 'upload': openUpload(); break
       case 'menu-main': mainMenu(b); break
@@ -1640,7 +1635,8 @@ export function mountMusic(root, opts) {
     root.querySelector('[data-gate-loading]').hidden = kind !== 'loading'
     root.querySelector('[data-act="signin"]').hidden = kind !== 'signedout'
     root.querySelector('[data-gate-error]').hidden = kind !== 'unauthorized'
-    root.querySelector('[data-gate-signout]').hidden = kind !== 'unauthorized'
+    const gateHome = root.querySelector('[data-gate-signout]')
+    if (gateHome) gateHome.hidden = kind !== 'unauthorized'
   }
 
   let unsubConn = null
@@ -1656,12 +1652,6 @@ export function mountMusic(root, opts) {
     render()
     renderPlayer()
     renderStatus()
-  }
-
-  async function doSignOut() {
-    player.pause()
-    if (signOut) await signOut()
-    else await fbSignOut(auth)
   }
 
   applyLabels()

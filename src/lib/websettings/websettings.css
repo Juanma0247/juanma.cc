@@ -1,0 +1,51 @@
+.ws-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.ws-head { display: flex; align-items: center; gap: 0.15rem; min-height: 3.25rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--nt-line); }
+.ws-title { margin: 0 0.25rem; font-size: 1.35rem; font-family: var(--font-bold, var(--nt-ui)); }
+
+.ws-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 60rem; margin: 0 auto; padding: 1.25rem 1rem calc(2rem + var(--inset-bottom, 0px)); align-content: start; }
+
+.ws-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.1rem; border: 1px solid var(--nt-line); border-radius: 1.25rem; background: var(--nt-panel); }
+.ws-card--wide { grid-column: 1 / -1; }
+.ws-card h2 { margin: 0; font-size: 1.05rem; font-family: var(--font-bold, var(--nt-ui)); }
+.ws-desc { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--nt-muted); }
+
+.ws-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.ws-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; color: var(--nt-soft); }
+.ws .ws-select { height: 2.6rem; padding: 0 0.6rem; font-size: 0.95rem; }
+
+.ws-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+.ws-feedback { margin: 0; font-size: 0.85rem; color: var(--nt-primary); }
+
+.ws-status { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.85rem; }
+.ws-status i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--nt-primary); flex-shrink: 0; }
+.ws-status b { margin-left: auto; padding: 0.1rem 0.55rem; border-radius: 2rem; font-family: var(--nt-mono); color: var(--nt-primary); background: var(--nt-accent); }
+.ws-status--warn i { background: var(--nt-error); }
+.ws-status--warn b { color: var(--nt-error); background: color-mix(in srgb, var(--nt-error) 14%, transparent); }
+
+.ws-custom { display: flex; flex-direction: column; gap: 0.75rem; }
+.ws-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.ws-color { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.6rem 0.4rem; border: 1px solid var(--nt-line); border-radius: 0.85rem; font-size: 0.82rem; cursor: pointer; }
+.ws-color input { width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--nt-line); border-radius: 50%; background: none; cursor: pointer; }
+.ws-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.ws-color input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.ws-color code { font-family: var(--nt-mono); font-size: 0.75rem; color: var(--nt-muted); }
+.ws-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 0.85rem; color: var(--nt-soft); }
+.ws-presets > span { margin-right: 0.25rem; }
+.ws .ws-chip { min-height: 2.1rem; padding: 0 0.8rem !important; font-size: 0.85rem; }
+
+.ws-preview { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.9rem 1rem; border-radius: 0.85rem; background: var(--pv-bg); color: var(--pv-text); border: 1px solid var(--nt-line); }
+.ws-preview small { color: var(--pv-muted); font-size: 0.75rem; }
+.ws-preview strong { color: var(--pv-primary); font-size: 1.05rem; }
+.ws-preview p { margin: 0; font-size: 0.9rem; }
+.ws-preview em { font-style: normal; color: var(--pv-muted); }
+.ws-preview__btn { padding: 0.35rem 0.9rem; border-radius: 2rem; background: var(--pv-primary); color: var(--pv-bg); font-size: 0.85rem; }
+.ws-warnings { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.82rem; color: var(--nt-saving); }
+.ws-warnings:empty { display: none; }
+
+@media (max-width: 47.99rem) {
+  .ws-grid { grid-template-columns: 1fr; padding: 1rem 0.75rem calc(2rem + var(--inset-bottom, 0px)); }
+  .ws-row { grid-template-columns: 1fr; }
+  .ws-colors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ws-title { font-size: 1.15rem; }
+}

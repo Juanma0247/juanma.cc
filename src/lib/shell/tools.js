@@ -28,6 +28,14 @@ export const TOOLS = [
     icon: '<path d="M3.5 3.5A1 1 0 0 1 4.5 2.5h2.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-13ZM9 3.5a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1v-13ZM14.3 4.2a1 1 0 0 1 .7-1.22l1.7-.46a1 1 0 0 1 1.22.7l3.1 11.6a1 1 0 0 1-.7 1.22l-1.7.46a1 1 0 0 1-1.22-.7L14.3 4.2Z"/>',
   },
   {
+    id: 'settings',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/settings',
+    name: { en: 'Web settings', es: 'Ajustes web' },
+    desc: { en: 'Landing page, live variables and kiosk mode of juanma.cc', es: 'Página de inicio, variables en vivo y modo kiosco de juanma.cc' },
+    icon: '<path d="M3 5.75h8M15 5.75h2M3 14.25h3M10 14.25h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="5.75" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="8" cy="14.25" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  },
+  {
     id: 'routine',
     platforms: ['android'],
     name: { en: 'Routine', es: 'Rutina' },

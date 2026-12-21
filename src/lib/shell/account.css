@@ -1,0 +1,8 @@
+.sp-account { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.6rem 0.75rem; border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); border-radius: 1rem; background: color-mix(in srgb, var(--color-text) 3%, var(--color-bg)); }
+.sp-account__avatar { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--color-primary) 15%, transparent); color: var(--color-primary); font-weight: 700; }
+.sp-account__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sp-account__text b, .sp-account__text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-account__text b { font-size: 0.95rem; }
+.sp-account__text small { font-size: 0.8rem; color: var(--color-muted); }
+.sp-account__btn { min-height: 2.5rem; padding: 0 1rem; border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); border-radius: 2rem; background: transparent; color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+.sp-account__btn:hover { background: color-mix(in srgb, var(--color-text) 6%, transparent); }

@@ -1,5 +1,6 @@
 import { toolsFor, SOON_ICON } from './tools.js'
 import { currentLang } from '../notes/i18n.js'
+import { mountAccount } from './account.js'
 
 const STR = {
   en: { tagline: 'Personal tools, synced with juanma.cc', soon: 'Coming soon', soonDesc: 'More connected tools' },
@@ -11,7 +12,9 @@ const LAST = 'jm-app-tool'
 // tools of the platform, one section per tool, lazy mounting, back handling
 // and the last open tool. Each host only supplies `mounts`, a map from tool id
 // to `(el, shell) => instance`; the instance may expose back() and flush().
-export function createShell({ root, platform, mounts, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
+// `account` ({ watch, signIn, signOut, isAllowed }) puts the session on the
+// home screen, the only place where it is opened or closed.
+export function createShell({ root, platform, mounts, account = null, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
   const lang = currentLang()
   const s = STR[lang] ?? STR.en
   const pick = v => v[lang] ?? v.en
@@ -31,9 +34,11 @@ export function createShell({ root, platform, mounts, initial = 'notes', icon = 
         <img class="home__logo" src="${icon}" alt="" />
         <div><h1>${title}</h1><p data-t="tagline"></p></div>
       </header>
-      <div class="home__grid" id="tools"></div>`
+      <div class="home__grid" id="tools"></div>
+      <div class="home__account" id="account"></div>`
     root.prepend(home)
   }
+  if (account) mountAccount(home.querySelector('#account'), account)
   home.querySelector('[data-t="tagline"]').textContent = s.tagline
 
   const tile = (id, name, desc, svg) => `

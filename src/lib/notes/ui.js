@@ -1,5 +1,5 @@
 import * as Y from 'yjs'
-import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
+import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase, ref, onValue } from 'firebase/database'
 import { getStorage } from 'firebase/storage'
 import { FIREBASE_CONFIG, ROOT_ID, isAllowed } from './config.js'
@@ -79,8 +79,6 @@ export function mountNotes(root, opts) {
   const {
     firebaseApp,
     signIn,
-    signOut,
-    settingsHref = '',
     onHome = null,
     getRoute = () => null,
     setRoute = () => {},
@@ -123,8 +121,7 @@ export function mountNotes(root, opts) {
         <p class="nt-gate__error" data-gate-error hidden data-t="unauthorized"></p>
         <p class="nt-gate__loading" data-gate-loading data-t="loading"></p>
         <button class="nt-btn nt-btn--light" data-act="signin" hidden>${GOOGLE}<span data-t="signIn"></span></button>
-        <button class="nt-btn" data-act="signout" data-gate-signout hidden><span data-t="signOut"></span></button>
-        ${settingsHref ? `<a class="nt-btn nt-btn--ghost" href="${settingsHref}">${icon('sliders')}<span data-t="webSettings"></span></a>` : ''}
+        ${onHome ? `<button class="nt-btn" data-act="home" data-gate-signout hidden>${icon('apps')}<span data-t="spaceMenu"></span></button>` : ''}
       </div>
     </div>
     <div class="nt-shell" hidden>
@@ -143,8 +140,6 @@ export function mountNotes(root, opts) {
         <div class="nt-side__foot">
           <img class="nt-avatar" data-avatar alt="" referrerpolicy="no-referrer">
           <span class="nt-user" data-user></span>
-          ${settingsHref ? `<a class="nt-icon" href="${settingsHref}" data-t-title="webSettings">${icon('sliders')}</a>` : ''}
-          <button class="nt-icon" data-act="signout" data-t-title="signOut">${icon('logout')}</button>
         </div>
       </aside>
       <section class="nt-main">
@@ -1122,10 +1117,6 @@ export function mountNotes(root, opts) {
       case 'signin':
         Promise.resolve(signIn()).catch(err => { console.warn(err); toast(err?.message || String(err)) })
         break
-      case 'signout':
-        closeNote()
-        Promise.resolve(signOut ? signOut() : fbSignOut(auth)).catch(() => fbSignOut(auth))
-        break
       case 'home': flush(); onHome?.(); break
       case 'close-viewer': closeViewer(); break
       case 'new-note': newNote(); break
@@ -1332,7 +1323,8 @@ export function mountNotes(root, opts) {
     root.querySelector('[data-gate-loading]').hidden = kind !== 'loading'
     root.querySelector('[data-act="signin"]').hidden = kind !== 'signedout'
     root.querySelector('[data-gate-error]').hidden = kind !== 'unauthorized'
-    root.querySelector('[data-gate-signout]').hidden = kind !== 'unauthorized'
+    const gateHome = root.querySelector('[data-gate-signout]')
+    if (gateHome) gateHome.hidden = kind !== 'unauthorized'
   }
 
   function showUser(user) {

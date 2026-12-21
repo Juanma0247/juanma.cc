@@ -25,6 +25,7 @@ export const ALIASES = {
   '@notes': join(LIB, 'notes'),
   '@music': join(LIB, 'music'),
   '@library': join(LIB, 'library'),
+  '@websettings': join(LIB, 'websettings'),
   '@shell': join(LIB, 'shell'),
 }
 
@@ -35,6 +36,6 @@ export function sharedConfig(hostDir) {
   }
   return {
     resolve: { alias: ALIASES, dedupe: DEDUPE },
-    server: { fs: { allow: [resolve(hostDir), LIB] } },
+    server: { fs: { allow: [resolve(hostDir), LIB, join(dirname(LIB), 'data')] } },
   }
 }

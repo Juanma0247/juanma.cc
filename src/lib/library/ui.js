@@ -1,4 +1,4 @@
-import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'firebase/auth'
+import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase, ref, onValue } from 'firebase/database'
 import { EditorState } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars } from '@codemirror/view'
@@ -44,7 +44,6 @@ export function mountLibrary(root, opts) {
   const {
     firebaseApp,
     signIn,
-    signOut,
     onHome = null,
     canDownload = true,
   } = opts
@@ -77,7 +76,7 @@ export function mountLibrary(root, opts) {
         <p class="nt-gate__error" data-gate-error hidden data-t="unauthorized"></p>
         <p class="nt-gate__loading" data-gate-loading data-t="loading"></p>
         <button class="nt-btn nt-btn--light" data-act="signin" hidden>${GOOGLE}<span data-t="signIn"></span></button>
-        <button class="nt-btn" data-act="signout" data-gate-signout hidden><span data-t="signOut"></span></button>
+        ${onHome ? `<button class="nt-btn" data-act="home" data-gate-signout hidden>${icon('apps')}<span data-t="spaceMenu"></span></button>` : ''}
       </div>
     </div>
     <div class="lb-shell" hidden>
@@ -519,8 +518,6 @@ export function mountLibrary(root, opts) {
           toast(t('deleted'))
         } catch { toast(t('saveError')) }
       } },
-      '-',
-      { icon: 'logout', label: t('signOut'), run: doSignOut },
     ])
   }
 
@@ -532,7 +529,6 @@ export function mountLibrary(root, opts) {
     if (!b) return
     switch (b.dataset.act) {
       case 'signin': signIn?.(); break
-      case 'signout': doSignOut(); break
       case 'home': persistDraft(); onHome?.(); break
       case 'new': newFileDialog(); break
       case 'menu': mainMenu(b); break
@@ -581,7 +577,8 @@ export function mountLibrary(root, opts) {
     $('[data-gate-loading]').hidden = kind !== 'loading'
     $('[data-gate-error]').hidden = kind !== 'unauthorized'
     $('[data-act="signin"]').hidden = kind !== 'signedout'
-    $('[data-gate-signout]').hidden = kind !== 'unauthorized'
+    const gateHome = $('[data-gate-signout]')
+    if (gateHome) gateHome.hidden = kind !== 'unauthorized'
   }
 
   function startSession() {
@@ -600,12 +597,6 @@ export function mountLibrary(root, opts) {
     unsubFiles?.()
     unsubConn?.()
     started = false
-  }
-
-  async function doSignOut() {
-    persistDraft()
-    if (signOut) await signOut()
-    else await fbSignOut(auth)
   }
 
   applyLabels()
