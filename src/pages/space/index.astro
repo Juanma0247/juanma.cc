@@ -49,8 +49,7 @@ import { en, es } from '../../lib/notes/i18n.js'
     firebaseApp: app,
     signIn,
     settingsHref: '/space/settings',
-    musicHref: '/space/music',
-    libraryHref: '/space/library',
+    onHome: () => { notes.flush(); location.href = '/space/apps' },
     getRoute: () => new URLSearchParams(location.search).get('n'),
     setRoute: (id: string | null) => {
       const url = new URL(location.href)

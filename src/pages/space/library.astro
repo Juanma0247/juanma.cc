@@ -46,7 +46,7 @@ import { en, es } from '../../lib/library/i18n.js'
   }
 
   const root = document.getElementById('library-root')!
-  const library = mountLibrary(root, { firebaseApp: app, signIn, notesHref: '/space', musicHref: '/space/music' })
+  const library = mountLibrary(root, { firebaseApp: app, signIn, onHome: () => { location.href = '/space/apps' } })
   window.addEventListener('pagehide', () => library.flush())
   document.addEventListener('visibilitychange', () => { if (document.hidden) library.flush() })
 </script>

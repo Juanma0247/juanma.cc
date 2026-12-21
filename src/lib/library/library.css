@@ -71,7 +71,6 @@
 .lb-history .nt-btn { min-height: 2.25rem; }
 
 @media (max-width: 47.99rem) {
-  .lb .lb-wide { display: none; }
   .lb-title { font-size: 1.15rem; margin-right: 0.35rem; }
   .lb-meta { order: 5; flex-basis: 100%; padding: 0 0.25rem; }
   .lb-editor .cm-editor { font-size: 0.82rem; }

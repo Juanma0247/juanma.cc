@@ -41,7 +41,6 @@ export function mountMusic(root, opts) {
     signIn,
     signOut,
     onHome = null,
-    notesHref = '',
     offline = null,
     mediaSession,
     hardKeys = null,
@@ -97,7 +96,6 @@ export function mountMusic(root, opts) {
           ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
           <h1 class="mu-title nt-status-text" data-t="title"></h1>
           <span class="mu-grow"></span>
-          ${notesHref ? `<a class="nt-icon" href="${notesHref}" data-t-title="notes">${icon('note')}</a>` : ''}
           <button class="nt-icon" data-act="upload" data-t-title="upload">${icon('upload')}</button>
           <button class="nt-icon" data-act="menu-main" data-t-title="more">${icon('more')}</button>
         </div>

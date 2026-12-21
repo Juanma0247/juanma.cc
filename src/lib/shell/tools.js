@@ -21,7 +21,7 @@ export const TOOLS = [
   },
   {
     id: 'library',
-    platforms: ['web'],
+    platforms: ['web', 'android', 'desktop'],
     web: '/space/library',
     name: { en: 'Library', es: 'Library' },
     desc: { en: 'The Python files published on juanma.cc', es: 'Los archivos Python publicados en juanma.cc' },

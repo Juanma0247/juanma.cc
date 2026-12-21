@@ -9,7 +9,7 @@ const LIB = dirname(dirname(fileURLToPath(import.meta.url)))
 
 export const SHARED_DEPS = [
   'firebase', 'yjs', 'lib0', 'y-indexeddb', 'y-codemirror.next', 'katex', 'markdown-it',
-  '@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-markdown', '@codemirror/language',
+  '@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-markdown', '@codemirror/lang-python', '@codemirror/language',
   '@codemirror/language-data', '@codemirror/search', '@codemirror/state', '@codemirror/view',
   '@lezer/highlight', '@lezer/markdown',
 ]
@@ -24,6 +24,7 @@ export const ALIASES = {
   '@lib': LIB,
   '@notes': join(LIB, 'notes'),
   '@music': join(LIB, 'music'),
+  '@library': join(LIB, 'library'),
   '@shell': join(LIB, 'shell'),
 }
 

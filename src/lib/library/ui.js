@@ -46,8 +46,7 @@ export function mountLibrary(root, opts) {
     signIn,
     signOut,
     onHome = null,
-    notesHref = '',
-    musicHref = '',
+    canDownload = true,
   } = opts
 
   const auth = getAuth(firebaseApp)
@@ -88,8 +87,6 @@ export function mountLibrary(root, opts) {
           <h1 class="lb-title nt-status-text" data-t="title"></h1>
           <nav class="lb-files" role="tablist" data-t-aria-label="files" data-files></nav>
           <button class="nt-icon" data-act="new" data-t-title="newFile">${icon('plus')}</button>
-          ${notesHref ? `<a class="nt-icon lb-wide" href="${notesHref}" data-t-title="notes">${icon('note')}</a>` : ''}
-          ${musicHref ? `<a class="nt-icon lb-wide" href="${musicHref}" data-t-title="music">${icon('music')}</a>` : ''}
           <button class="nt-icon" data-act="menu" data-t-title="more">${icon('more')}</button>
         </div>
         <div class="lb-info">
@@ -499,7 +496,7 @@ export function mountLibrary(root, opts) {
     openMenu(anchor, [
       { icon: 'external', label: t('openRaw'), run: () => window.open(fileUrl(id), '_blank', 'noopener') },
       { icon: 'history', label: t('history'), run: historyDialog },
-      { icon: 'download', label: t('download'), run: download },
+      canDownload && { icon: 'download', label: t('download'), run: download },
       isDirty(id) && { icon: 'undo', label: t('revert'), run: async () => {
         if (await confirmDialog(t('revertConfirm'), t('discard'), true)) {
           known.set(id, savedOf(id))
@@ -510,8 +507,6 @@ export function mountLibrary(root, opts) {
           render()
         }
       } },
-      notesHref && !wide.matches && { icon: 'note', label: t('notes'), run: () => { location.href = notesHref } },
-      musicHref && !wide.matches && { icon: 'music', label: t('music'), run: () => { location.href = musicHref } },
       { icon: 'help', label: t('help'), run: helpDialog },
       id !== MAIN_ID && '-',
       id !== MAIN_ID && { icon: 'trash', label: t('delete'), danger: true, run: async () => {

@@ -46,6 +46,6 @@ import { en, es } from '../../lib/music/i18n.js'
   }
 
   const root = document.getElementById('music-root')!
-  const music = mountMusic(root, { firebaseApp: app, signIn, notesHref: '/space' })
+  const music = mountMusic(root, { firebaseApp: app, signIn, onHome: () => { location.href = '/space/apps' } })
   window.addEventListener('pagehide', () => music.flush())
 </script>

@@ -1,0 +1,73 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+import { toolsFor, SOON_ICON } from '../../lib/shell/tools.js'
+
+const tools = toolsFor('web')
+const dict = (lang: 'en' | 'es') => ({
+  tagline: lang === 'es' ? 'Herramientas personales, sincronizadas con las apps' : 'Personal tools, synced with the apps',
+  soon: lang === 'es' ? 'Próximamente' : 'Coming soon',
+  soonDesc: lang === 'es' ? 'Más herramientas conectadas' : 'More connected tools',
+  settings: lang === 'es' ? 'Ajustes web' : 'Web settings',
+  settingsDesc: lang === 'es' ? 'Tema, variables en vivo y modo kiosco' : 'Theme, live variables and kiosk mode',
+  ...Object.fromEntries(tools.flatMap(tool => [[`${tool.id}Name`, tool.name[lang]], [`${tool.id}Desc`, tool.desc[lang]]])),
+})
+const SETTINGS_ICON = '<path d="M3.5 5.75h7.25M14.75 5.75h1.75M3.5 14.25h2.75M10.25 14.25h6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="12.75" cy="5.75" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="8.25" cy="14.25" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/>'
+---
+
+<MainLayout
+  title="Space"
+  section="Space"
+  titleKey="space.title"
+  description="Espacio personal de Juan Manuel Díaz: herramientas conectadas con las apps."
+  i18nExtra={{ ns: 'apps', en: dict('en'), es: dict('es') }}
+>
+  <div class="sp-home">
+    <p class="sp-home__tagline" data-i18n="pd.apps.tagline">{dict('en').tagline}</p>
+    <div class="sp-home__grid">
+      {tools.map(tool => (
+        <a class="sp-tile" href={tool.web} data-tool={tool.id}>
+          <span class="sp-tile__icon"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" set:html={tool.icon} /></span>
+          <span class="sp-tile__name" data-i18n={`pd.apps.${tool.id}Name`}>{tool.name.en}</span>
+          <span class="sp-tile__desc" data-i18n={`pd.apps.${tool.id}Desc`}>{tool.desc.en}</span>
+        </a>
+      ))}
+      <a class="sp-tile" href="/space/settings">
+        <span class="sp-tile__icon"><svg viewBox="0 0 20 20" aria-hidden="true" set:html={SETTINGS_ICON} /></span>
+        <span class="sp-tile__name" data-i18n="pd.apps.settings">{dict('en').settings}</span>
+        <span class="sp-tile__desc" data-i18n="pd.apps.settingsDesc">{dict('en').settingsDesc}</span>
+      </a>
+      <span class="sp-tile is-soon" aria-disabled="true">
+        <span class="sp-tile__icon"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" set:html={SOON_ICON} /></span>
+        <span class="sp-tile__name" data-i18n="pd.apps.soon">{dict('en').soon}</span>
+        <span class="sp-tile__desc" data-i18n="pd.apps.soonDesc">{dict('en').soonDesc}</span>
+      </span>
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .sp-home { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .sp-home__tagline { margin: 0 0 1.5rem; color: var(--color-muted); }
+  .sp-home__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.85rem; }
+  .sp-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-height: 8.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  a.sp-tile:hover { background: var(--color-card); border-color: var(--color-line-strong); }
+  a.sp-tile:active { transform: scale(0.98); }
+  .sp-tile.is-soon { opacity: 0.45; }
+  .sp-tile__icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--color-tint); color: var(--color-primary); }
+  .sp-tile__icon svg { width: 1.3rem; height: 1.3rem; }
+  .sp-tile__name { font-family: var(--font-bold); font-size: 1.05rem; }
+  .sp-tile__desc { font-size: 0.85rem; color: var(--color-muted); line-height: 1.35; }
+</style>
