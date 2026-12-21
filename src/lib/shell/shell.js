@@ -32,13 +32,22 @@ export function createShell({ root, platform, mounts, account = null, initial = 
     home.innerHTML = `
       <header class="home__head">
         <img class="home__logo" src="${icon}" alt="" />
-        <div><h1>${title}</h1><p data-t="tagline"></p></div>
+        <div class="home__title"><h1>${title}</h1><p data-t="tagline"></p></div>
+        <div class="home__account" id="account"></div>
       </header>
       <div class="home__grid" id="tools"></div>
-      <div class="home__account" id="account"></div>`
+      <div class="home__login" id="login"></div>`
     root.prepend(home)
   }
-  if (account) mountAccount(home.querySelector('#account'), account)
+  if (account) {
+    mountAccount({
+      chip: home.querySelector('#account'),
+      login: home.querySelector('#login'),
+      logo: icon,
+      ...account,
+      onUser: user => home.classList.toggle('is-out', !user),
+    })
+  }
   home.querySelector('[data-t="tagline"]').textContent = s.tagline
 
   const tile = (id, name, desc, svg) => `

@@ -26,6 +26,7 @@ export const ALIASES = {
   '@music': join(LIB, 'music'),
   '@library': join(LIB, 'library'),
   '@websettings': join(LIB, 'websettings'),
+  '@routine': join(LIB, 'routine'),
   '@shell': join(LIB, 'shell'),
 }
 

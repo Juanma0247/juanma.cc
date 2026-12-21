@@ -1,0 +1,49 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+---
+
+<MainLayout
+  title="Routine"
+  section="Space"
+  titleKey="space.routine"
+  titleHref="/space/apps"
+  description="Espacio personal de Juan Manuel Díaz: rutina de entrenamiento con temporizador guiado."
+>
+  <div id="routine-root"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#routine-root), html:has(#routine-root) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#routine-root) { padding-top: 0; min-height: 0; }
+  #routine-root { height: calc(100dvh - 3.5rem); }
+</style>
+
+<script>
+  import '../../lib/notes/notes.css'
+  import '../../lib/routine/routine.css'
+  import { getApps, initializeApp } from 'firebase/app'
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
+  import { FIREBASE_CONFIG } from '../../lib/notes/config.js'
+  import { mountRoutine } from '../../lib/routine/ui.js'
+
+  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
+  const auth = getAuth(app)
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+
+  async function signIn() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    try {
+      await signInWithPopup(auth, provider)
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') await signInWithRedirect(auth, provider)
+      else if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') throw err
+    }
+  }
+
+  mountRoutine(document.getElementById('routine-root')!, {
+    firebaseApp: app,
+    signIn,
+    onHome: () => { location.href = '/space/apps' },
+  })
+</script>

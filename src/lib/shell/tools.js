@@ -37,7 +37,8 @@ export const TOOLS = [
   },
   {
     id: 'routine',
-    platforms: ['android'],
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/routine',
     name: { en: 'Routine', es: 'Rutina' },
     desc: { en: 'Home workout with guided timer', es: 'Entrenamiento en casa con temporizador guiado' },
     icon: '<path d="M1.5 8.25h2v3.5h-2zM4.5 5.5h2.5v9H4.5zM13 5.5h2.5v9H13zM16.5 8.25h2v3.5h-2zM7 9.25h6v1.5H7z"/>',
