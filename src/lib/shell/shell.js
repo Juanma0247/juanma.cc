@@ -39,6 +39,12 @@ export function createShell({ root, platform, mounts, account = null, initial = 
       <div class="home__login" id="login"></div>`
     root.prepend(home)
   }
+  // A host may ship its own home markup (app/index.html paints it before the
+  // bundle loads): add the account slots it lacks.
+  const head = home.querySelector('.home__head')
+  head.querySelector('h1')?.parentElement.classList.add('home__title')
+  if (!home.querySelector('#account')) head.insertAdjacentHTML('beforeend', '<div class="home__account" id="account"></div>')
+  if (!home.querySelector('#login')) home.insertAdjacentHTML('beforeend', '<div class="home__login" id="login"></div>')
   if (account) {
     mountAccount({
       chip: home.querySelector('#account'),
