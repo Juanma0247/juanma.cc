@@ -22,6 +22,8 @@ export interface Props {
   // dictionary even in Spanish. Static pages set it to false and, in Spanish,
   // download no dictionary at all (the HTML is already rendered in Spanish).
   i18nRuntime?: boolean
+  // Space pages are a work environment: no site navbar.
+  workspace?: boolean
 }
 
 const SITE_URL = 'https://juanma.cc'
@@ -38,6 +40,7 @@ const {
   i18nExtra,
   math = false,
   i18nRuntime = true,
+  workspace = false,
 } = Astro.props
 
 // Dictionaries are served as /i18n/<lang>.js; the content hash in the URL lets
@@ -266,12 +269,14 @@ const personLd = {
     <noscript><style>img.fade-in { opacity: 1; } .skel::after { display: none; }</style></noscript>
     <slot name="head" />
   </head>
-  <body>
-    <Navbar
-      navTitle={resolvedNavTitle}
-      titleHref={titleHref}
-      titleKey={titleKey}
-    />
+  <body class:list={{ 'is-workspace': workspace }}>
+    {!workspace && (
+      <Navbar
+        navTitle={resolvedNavTitle}
+        titleHref={titleHref}
+        titleKey={titleKey}
+      />
+    )}
 
     <main class="contenedor">
       <slot />
@@ -464,6 +469,8 @@ const personLd = {
     padding-top: 1rem;
     min-height: calc(100vh - 3.375rem);
   }
+  body.is-workspace { --topbar-h: 0px; }
+  body.is-workspace .contenedor { padding-top: 0; min-height: 100dvh; }
 
   /* Shared horizontal gutter for Projects/Tools/Games pages — see ProjectLayout,
      ToolLayout and GameLayout. Individual pages should not add their own side

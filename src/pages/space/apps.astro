@@ -1,10 +1,12 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro'
+import Isotype from '../../components/Isotype.astro'
 import { toolsFor, SOON_ICON } from '../../lib/shell/tools.js'
 
 const tools = toolsFor('web')
 const dict = (lang: 'en' | 'es') => ({
   tagline: lang === 'es' ? 'Herramientas personales, sincronizadas con las apps' : 'Personal tools, synced with the apps',
+  goSite: lang === 'es' ? 'Ir a juanma.cc' : 'Go to juanma.cc',
   soon: lang === 'es' ? 'Próximamente' : 'Coming soon',
   soonDesc: lang === 'es' ? 'Más herramientas conectadas' : 'More connected tools',
   ...Object.fromEntries(tools.flatMap(tool => [[`${tool.id}Name`, tool.name[lang]], [`${tool.id}Desc`, tool.desc[lang]]])),
@@ -12,12 +14,17 @@ const dict = (lang: 'en' | 'es') => ({
 ---
 
 <MainLayout
+  workspace
   title="Space"
   section="Space"
   titleKey="space.title"
   description="Espacio personal de Juan Manuel Díaz: herramientas conectadas con las apps."
   i18nExtra={{ ns: 'apps', en: dict('en'), es: dict('es') }}
 >
+  <header class="sp-bar">
+    <a class="sp-bar__brand" href="/" aria-label={dict('en').goSite} title={dict('en').goSite} data-i18n-aria-label="pd.apps.goSite" data-i18n-title="pd.apps.goSite"><Isotype class="sp-bar__iso" /></a>
+    <h1 class="sp-bar__title">Space</h1>
+  </header>
   <div class="sp-home" id="space-home">
     <div class="sp-home__top">
       <p class="sp-home__tagline" data-i18n="pd.apps.tagline">{dict('en').tagline}</p>
@@ -42,11 +49,16 @@ const dict = (lang: 'en' | 'es') => ({
 </MainLayout>
 
 <style>
+  .sp-bar { display: flex; align-items: center; gap: 0.75rem; max-width: 56rem; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
+  .sp-bar__brand { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius-md); color: var(--color-primary); }
+  .sp-bar__brand:hover { background: var(--color-hover); }
+  .sp-bar__iso { width: 1.9rem; height: auto; }
+  .sp-bar__title { margin: 0; font-size: 1.5rem; font-family: var(--font-bold); }
   .sp-home { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   .sp-home__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
   .sp-home__tagline { margin: 0; color: var(--color-muted); }
   .sp-home[hidden] { display: none; }
-  .sp-home__login:not([hidden]) { min-height: calc(100dvh - 3.5rem); display: grid; }
+  .sp-home__login:not([hidden]) { min-height: calc(100dvh - 4.25rem); display: grid; }
   .sp-home__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.85rem; }
   .sp-tile {
     display: flex;
@@ -67,7 +79,7 @@ const dict = (lang: 'en' | 'es') => ({
   .sp-tile.is-soon { opacity: 0.45; }
   .sp-tile__icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--color-tint); color: var(--color-primary); }
   .sp-tile__icon svg { width: 1.3rem; height: 1.3rem; }
-  .sp-tile__name { font-family: var(--font-bold); font-size: 1.05rem; }
+  .sp-tile__name { font-family: var(--font-bold); font-size: 1.05rem; color: var(--color-text); }
   .sp-tile__desc { font-size: 0.85rem; color: var(--color-muted); line-height: 1.35; }
 </style>
 

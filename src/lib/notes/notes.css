@@ -23,7 +23,7 @@
   --nt-radius: 0.75rem;
 
   position: relative;
-  height: var(--nt-height, calc(100dvh - 3.5rem));
+  height: var(--nt-height, calc(100dvh - var(--topbar-h, 3.5rem)));
   font-family: var(--nt-ui);
   color: var(--nt-fg);
   background: var(--nt-bg);

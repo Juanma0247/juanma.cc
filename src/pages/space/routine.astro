@@ -3,10 +3,10 @@ import MainLayout from '../../layouts/MainLayout.astro'
 ---
 
 <MainLayout
+  workspace
   title="Routine"
   section="Space"
   titleKey="space.routine"
-  titleHref="/space/apps"
   description="Espacio personal de Juan Manuel Díaz: rutina de entrenamiento con temporizador guiado."
 >
   <div id="routine-root"></div>
@@ -15,7 +15,7 @@ import MainLayout from '../../layouts/MainLayout.astro'
 <style is:global>
   html:has(#routine-root), html:has(#routine-root) body { overflow: hidden; overscroll-behavior: none; }
   .contenedor:has(#routine-root) { padding-top: 0; min-height: 0; }
-  #routine-root { height: calc(100dvh - 3.5rem); }
+  #routine-root { height: calc(100dvh - var(--topbar-h, 3.5rem)); }
 </style>
 
 <script>
