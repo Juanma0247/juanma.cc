@@ -176,7 +176,7 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
 .br-ring { width: 70%; }
 .br-tl-iso { width: 72%; }
 .br-formula { font-family: var(--br-font); font-weight: 700; font-size: 2.8rem; color: var(--br-teal); }
-.br-numbers { font-family: var(--font-mono); font-size: 0.78rem; color: var(--br-red); text-decoration: line-through; text-align: center; line-height: 1.6; }
+.br-numbers { font-family: var(--font-mono); font-size: 0.78rem; color: currentColor; opacity: 0.6; text-align: center; line-height: 1.6; }
 .br-tl-date { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--color-primary); font-family: var(--font-bold); }
 .br-tl-body { max-width: 42rem; padding-top: 0.25rem; }
 .br-tl--t3 .br-tl-media { background: #fff; }
