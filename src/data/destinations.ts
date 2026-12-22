@@ -12,6 +12,8 @@ export interface Destination {
 const SECTIONS: Destination[] = [
   { label: 'Home',     value: '/',         group: 'Sections' },
   { label: 'Projects', value: '/projects', group: 'Sections' },
+  { label: 'Tools',    value: '/tools',    group: 'Sections' },
+  { label: 'Games',    value: '/games',    group: 'Sections' },
   { label: 'Scripts',  value: '/scripts',  group: 'Sections' },
   { label: 'Contact',  value: '/contact',  group: 'Sections' },
   { label: 'About me', value: '/about',    group: 'Sections' },
@@ -27,17 +29,17 @@ const INTERACTIVE: Destination[] = (
   .sort((a, b) => a.order - b.order)
   .map(p => ({ label: p.navTitle, value: `/projects/${p.slug}`, group: 'Projects' }))
 
-// Games and tools now live as part of the Projects section. Add new ones here.
+// Games and tools. Add new ones here.
 const GAMES: Destination[] = [
-  { label: 'Tic-Tac-Toe', value: '/games/tic-tac-toe', group: 'Projects' },
-  { label: 'Minesweeper', value: '/games/minesweeper', group: 'Projects' },
-  { label: 'Sudoku',      value: '/games/sudoku',      group: 'Projects' },
+  { label: 'Tic-Tac-Toe', value: '/games/tic-tac-toe', group: 'Games' },
+  { label: 'Minesweeper', value: '/games/minesweeper', group: 'Games' },
+  { label: 'Sudoku',      value: '/games/sudoku', group: 'Games' },
 ]
 
 const TOOLS: Destination[] = [
-  { label: 'Minecraft Coords', value: '/tools/minecraft-coords', group: 'Projects' },
-  { label: 'String Tool',      value: '/tools/string-tool',      group: 'Projects' },
-  { label: 'WiFi UNAL',        value: '/tools/autowifiunal',     group: 'Projects' },
+  { label: 'Minecraft Coords', value: '/tools/minecraft-coords', group: 'Tools' },
+  { label: 'String Tool',      value: '/tools/string-tool', group: 'Tools' },
+  { label: 'WiFi UNAL',        value: '/tools/autowifiunal', group: 'Tools' },
 ]
 
 // Topic pages of Física Mecánica — derived from mechanics.ts.

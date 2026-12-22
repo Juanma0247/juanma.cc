@@ -15,8 +15,6 @@ export default defineConfig({
     mode: 'middleware'
   }),
   redirects: {
-    '/tools': '/projects#tools',
-    '/games': '/projects#games',
     '/settings': '/accessibility',
     '/projects/fractal': '/projects/fanctal',
     '/projects/cantor-sets': '/projects/cantor-pairing',

@@ -1,0 +1,12 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+import Mosaic from '../../components/cards/Mosaic.astro'
+---
+
+<MainLayout title="Games" titleKey="sections.games" i18nRuntime={false}>
+  <Mosaic categories={['g']} />
+</MainLayout>
+
+<style is:global>
+  @import '../../styles/sections/projects-index.css';
+</style>

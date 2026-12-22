@@ -25,8 +25,8 @@ const icons: Record<string, string> = {
 // Same order as the boxes, clockwise, so Tab follows the arrangement.
 const links = [
   { id: 'projects', href: '/projects', label: 'Projects', key: 'collage.projects' },
-  { id: 'tools', href: '/projects#tools', label: 'Tools', key: 'collage.tools' },
-  { id: 'games', href: '/projects#games', label: 'Games', key: 'collage.games' },
+  { id: 'tools', href: '/tools', label: 'Tools', key: 'collage.tools' },
+  { id: 'games', href: '/games', label: 'Games', key: 'collage.games' },
   { id: 'scripts', href: '/scripts', label: 'Scripts', key: '' },
   { id: 'contact', href: '/contact', label: 'Contact', key: 'collage.contact' },
   { id: 'about', href: '/about', label: 'About me', key: 'collage.about' },
@@ -95,20 +95,6 @@ const links = [
 <script>
   const w = window as any
 
-  // Marks the box being opened for the transition to its section
-  // (styles/transitions.css). New-tab clicks and disabled animations skip it.
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('a.cg-node')) {
-    a.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      if (localStorage.getItem('collage-motion') === 'off') return
-      a.classList.add('is-going')
-      document.documentElement.classList.add('vt-go')
-    })
-  }
-  window.addEventListener('pageshow', () => {
-    document.documentElement.classList.remove('vt-go')
-    for (const a of document.querySelectorAll('.cg-node.is-going')) a.classList.remove('is-going')
-  })
   const stage = document.querySelector<HTMLElement>('.cg-stage')!
   const library = JSON.parse(document.getElementById('cg-library')!.textContent!)
   const settings = {

@@ -184,7 +184,3 @@ html[lang="es"] .mosaic-card__eyebrow [data-lang="en"] { display: none; }
   .mosaic-card[data-size="wide"],
   .mosaic-card[data-size="feature"] { grid-column: span 1; }
 }
-
-/* Home links /projects#tools and #games land on the first card of each kind. */
-.mosaic-card[id] { scroll-margin-top: 4.5rem; }
-.mosaic-card:target { border-color: var(--color-primary); }

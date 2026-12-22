@@ -10,10 +10,10 @@ export interface Crumb {
 
 export const CRUMBS: Record<string, Crumb> = {
   '/projects': { label: 'Projects', key: 'nav.projects' },
-  '/projects#tools': { label: 'Tools', key: 'nav.tools' },
-  '/projects#games': { label: 'Games', key: 'nav.games' },
+  '/tools': { label: 'Tools', key: 'nav.tools' },
+  '/games': { label: 'Games', key: 'nav.games' },
   [MECHANICS_BASE]: { label: 'Classical Mechanics', key: 'pageNames.fisica-mecanica', parent: '/projects' },
-  '/tools/autowifiunal': { label: 'WiFi UNAL', key: 'pageNames.autowifiunal', parent: '/projects#tools' },
+  '/tools/autowifiunal': { label: 'WiFi UNAL', key: 'pageNames.autowifiunal', parent: '/tools' },
 }
 
 export function trailFor(parent: string): Array<Crumb & { href: string }> {
