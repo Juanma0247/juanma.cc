@@ -101,6 +101,9 @@ const personLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- View Transitions opt-in (styles/transitions.css). Inline: Chrome can check it
+         before external stylesheets apply, and then aborts the transition. -->
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <title data-i18n={titleKey || undefined}>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg?v=2x" />
     <link rel="apple-touch-icon" href="/brand/favicon/apple-touch-icon.png?v=2x" />
@@ -123,10 +126,34 @@ const personLd = {
           if (document.readyState === 'complete') go()
           else window.addEventListener('load', go, { once: true })
         }
-        // The home → section transition (styles/transitions.css) runs only when
-        // the home page marked it; any other navigation skips it.
+        // Collage transitions (styles/transitions.css): home → section when the
+        // home page marked it (html.vt-go), section → home when the section
+        // maps to a collage box. Any other navigation skips them.
+        var vtNode = function (href) {
+          var u = new URL(href, location.href), p = u.pathname.replace(/\/+$/, '')
+          if (p === '/projects' && (u.hash === '#tools' || u.hash === '#games')) return u.hash.slice(1)
+          var m = /^\/(projects|tools|games|scripts|contact|about)(\/|$)/.exec(p + '/')
+          return m && m[1]
+        }
         window.addEventListener('pageswap', function (e) {
-          if (e.viewTransition && !document.documentElement.classList.contains('vt-go')) e.viewTransition.skipTransition()
+          if (!e.viewTransition || document.documentElement.classList.contains('vt-go')) return
+          var to = e.activation && e.activation.entry && e.activation.entry.url
+          var back = to && new URL(to).pathname === '/' && document.querySelector('.topbar') &&
+            localStorage.getItem('collage-motion') !== 'off' && vtNode(location.href)
+          if (!back) e.viewTransition.skipTransition()
+        })
+        window.addEventListener('pagereveal', function (e) {
+          var from = e.viewTransition && window.navigation && navigation.activation && navigation.activation.from
+          if (!from || location.pathname !== '/') return
+          var node = document.querySelector('a.cg-node[data-node="' + vtNode(from.url) + '"]')
+          if (!node) return
+          var html = document.documentElement
+          html.classList.add('vt-back')
+          node.classList.add('is-back')
+          e.viewTransition.finished.finally(function () {
+            html.classList.remove('vt-back')
+            node.classList.remove('is-back')
+          })
         })
       })()
     </script>
