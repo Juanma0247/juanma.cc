@@ -94,6 +94,21 @@ const links = [
 
 <script>
   const w = window as any
+
+  // Marks the box being opened for the transition to its section
+  // (styles/transitions.css). New-tab clicks and disabled animations skip it.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a.cg-node')) {
+    a.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      if (localStorage.getItem('collage-motion') === 'off') return
+      a.classList.add('is-going')
+      document.documentElement.classList.add('vt-go')
+    })
+  }
+  window.addEventListener('pageshow', () => {
+    document.documentElement.classList.remove('vt-go')
+    for (const a of document.querySelectorAll('.cg-node.is-going')) a.classList.remove('is-going')
+  })
   const stage = document.querySelector<HTMLElement>('.cg-stage')!
   const library = JSON.parse(document.getElementById('cg-library')!.textContent!)
   const settings = {

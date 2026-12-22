@@ -1,0 +1,47 @@
+/* Home → section transition (cross-document View Transitions, ~260 ms).
+   The clicked collage box grows to cover the screen while the collage fades;
+   the 2ˣ and the section name glide to their place in the navbar; then the
+   box fades and the page shows. It only runs when leaving the home page
+   through a collage section (html.vt-go, set in Collage.astro); every other
+   navigation skips it in the pageswap handler of MainLayout. Browsers
+   without support just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+.vt-target { position: fixed; inset: 0; pointer-events: none; view-transition-name: vt-box; }
+.topbar__logo { view-transition-name: vt-logo; }
+.topbar__title { view-transition-name: vt-label; }
+html.vt-go .cg-node.is-going { view-transition-name: vt-box; }
+html.vt-go .cg-node.is-going > span { view-transition-name: vt-label; }
+html.vt-go .cg-brand__logo svg { view-transition-name: vt-logo; }
+/* Layers stack in the home page's paint order: the chip must paint above the
+   boxes so the 2ˣ stays on top of the growing box. */
+html.vt-go .cg-core { z-index: 5; }
+
+::view-transition-group(*) { animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+::view-transition-old(root) { animation: vt-fade-out 160ms ease-in both; }
+::view-transition-new(root) { animation: vt-show 1ms 160ms both; }
+
+/* The box is drawn by the transition itself (not a stretched snapshot), so
+   its border stays thin while it grows. */
+::view-transition-group(vt-box) { animation-duration: 160ms; }
+::view-transition-image-pair(vt-box) {
+  background: var(--color-bg);
+  border: 1px solid var(--color-primary);
+  animation: vt-box 250ms linear both;
+}
+::view-transition-old(vt-box),
+::view-transition-new(vt-box) { display: none; }
+
+::view-transition-group(vt-logo),
+::view-transition-group(vt-label) { animation-duration: 210ms; animation-delay: 50ms; }
+
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-box {
+  0% { border-radius: 0.6rem; opacity: 1; }
+  64% { border-radius: 0; opacity: 1; }
+  100% { border-radius: 0; opacity: 0; }
+}
