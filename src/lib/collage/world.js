@@ -14,7 +14,8 @@ function factory(root) {
   const SPINE_CLEAR = 0.9
   const PORT_STUB = 3
   const VIA_CLEAR = 1.5
-  const GROUPS = 5
+  // Vector slots per square unit: about 13 per chunk before collisions.
+  const SLOT_DENSITY = 13 / (48 * 48)
   const PORT_NODE_GAP = 8
   const FILLET = 0.5
   const SEED_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz'
@@ -87,7 +88,6 @@ function factory(root) {
       id: v.id,
       w: v.w * k,
       h: v.h * k,
-      weight: v.weight == null ? 1 : v.weight,
       flip: !!v.flip,
       pins: v.anchors.map(([x, y]) => {
         const [nx, ny] = normalOf(x, y, v.w, v.h)
@@ -199,28 +199,96 @@ function factory(root) {
     return out
   }
 
-  function vectorGroups(seed, n) {
-    const r = makeRng(seed, 'groups')
-    const order = Array.from({ length: n }, (_, i) => i)
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1))
-      ;[order[i], order[j]] = [order[j], order[i]]
+  // Vector slots. Slots sit on a jittered grid; each picks the vector whose
+  // nearest copy is farthest away (unused vectors first, ties at random), so
+  // every vector is used and copies stay far apart without any regular
+  // pattern. The grid is split into blocks of at most one copy of each vector,
+  // and blocks are labelled in four phases (a 2×2 colouring) that only look at
+  // already labelled neighbours: each block depends on a bounded area, and
+  // neighbouring chunks agree without seeing each other. The grid is shifted
+  // half a block so the screen centre falls inside one block, where all
+  // vectors are different: repeats only appear towards the edges.
+  const slotCache = new Map()
+
+  function slotPlan(seed, n) {
+    const key = `${seed}|${n}`
+    let plan = slotCache.get(key)
+    if (!plan) {
+      const B = Math.max(1, Math.floor(Math.sqrt(n)))
+      const a = 1 / Math.sqrt(SLOT_DENSITY)
+      plan = { n, B, a, L: B * a, cap: 2 * B * a, blocks: new Map() }
+      slotCache.set(key, plan)
     }
-    const groups = new Array(n)
-    order.forEach((idx, k) => { groups[idx] = k % GROUPS })
-    return groups
+    return plan
   }
 
-  function pickWeighted(r, weights) {
-    let total = 0
-    for (const w of weights) total += w
-    let x = r() * total
-    for (let i = 0; i < weights.length; i++) {
-      x -= weights[i]
-      if (x < 0) return i
+  function blockSlots(seed, p, I, J) {
+    const key = `${I}:${J}`
+    let out = p.blocks.get(key)
+    if (out) return out
+    const phase = (I & 1) + 2 * (J & 1)
+    const known = []
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue
+        const np = ((I + di) & 1) + 2 * ((J + dj) & 1)
+        if (np < phase) for (const s of blockSlots(seed, p, I + di, J + dj)) known.push(s)
+      }
     }
-    return weights.length - 1
+    const r = makeRng(seed, 'block', I, J)
+    const cells = []
+    for (let j = 0; j < p.B; j++) {
+      for (let i = 0; i < p.B; i++) {
+        const ci = I * p.B + i
+        const cj = J * p.B + j
+        const jr = makeRng(seed, 'slot', ci, cj)
+        cells.push({ x: (ci + 0.15 + 0.7 * jr()) * p.a - p.L / 2, y: (cj + 0.15 + 0.7 * jr()) * p.a - p.L / 2 })
+      }
+    }
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1))
+      ;[cells[i], cells[j]] = [cells[j], cells[i]]
+    }
+    out = []
+    const near = new Float64Array(p.n)
+    for (const c of cells) {
+      near.fill(p.cap)
+      for (const list of [known, out]) {
+        for (const s of list) {
+          const d = Math.hypot(s.x - c.x, s.y - c.y)
+          if (d < near[s.vi]) near[s.vi] = d
+        }
+      }
+      let best = -1
+      let vi = 0
+      for (let k = 0; k < p.n; k++) {
+        const score = near[k] + r() * 1e-3
+        if (score > best) { best = score; vi = k }
+      }
+      out.push({ x: c.x, y: c.y, vi })
+    }
+    p.blocks.set(key, out)
+    return out
   }
+
+  function slotsIn(seed, n, area) {
+    const p = slotPlan(seed, n)
+    const out = []
+    const h = p.L / 2
+    for (let J = Math.floor((area.y + h) / p.L); J <= Math.floor((area.y + area.h + h) / p.L); J++) {
+      for (let I = Math.floor((area.x + h) / p.L); I <= Math.floor((area.x + area.w + h) / p.L); I++) {
+        for (const s of blockSlots(seed, p, I, J)) {
+          if (s.x >= area.x && s.x < area.x + area.w && s.y >= area.y && s.y < area.y + area.h) out.push(s)
+        }
+      }
+    }
+    return out
+  }
+
+  // Grid offsets around a slot, nearest first, tried until the vector fits.
+  const NUDGES = []
+  for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) NUDGES.push([i, j])
+  NUDGES.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]))
 
   // ---- Lane router -------------------------------------------------------
   // Every chunk is a grid of lanes LANE units apart. Traces run only along
@@ -482,22 +550,26 @@ function factory(root) {
       blocked.push(inflate({ x: Math.min(p.x, sx), y: Math.min(p.y, sy), w: Math.abs(sx - p.x), h: Math.abs(sy - p.y) }, VIA_CLEAR))
     }
 
-    const prefer = (((cx + 2 * cy) % GROUPS) + GROUPS) % GROUPS
-    const groups = vectorGroups(seed, lib.length)
-    const weights = lib.map((v, i) => v.weight * (groups[i] === prefer ? 1 : 0.25))
-    const target = 9 + Math.floor(r() * 5)
+    // Big vectors first: they are the hardest to fit.
+    const slots = slotsIn(seed, lib.length, area)
+      .sort((a, b) => lib[b.vi].w * lib[b.vi].h - lib[a.vi].w * lib[a.vi].h || a.y - b.y || a.x - b.x)
     let placed = 0
-    for (let attempt = 0; attempt < 200 && placed < target; attempt++) {
-      if (!weights.some(w => w > 0)) break
-      const vi = pickWeighted(r, weights)
-      const v = lib[vi]
+    for (const slot of slots) {
+      const v = lib[slot.vi]
       const flip = v.flip && r() < 0.5
       const nx = Math.floor((CHUNK - 2 * MARGIN - v.w) / GRID) + 1
       const ny = Math.floor((CHUNK - 2 * MARGIN - v.h) / GRID) + 1
-      const box = { x: x0 + MARGIN + GRID * Math.floor(r() * nx), y: y0 + MARGIN + GRID * Math.floor(r() * ny), w: v.w, h: v.h }
-      if (blocked.some(b => overlaps(box, b))) continue
+      const bi = Math.round((slot.x - v.w / 2 - x0 - MARGIN) / GRID)
+      const bj = Math.round((slot.y - v.h / 2 - y0 - MARGIN) / GRID)
+      let box = null
+      for (const [di, dj] of NUDGES) {
+        const i = Math.min(nx - 1, Math.max(0, bi + di))
+        const j = Math.min(ny - 1, Math.max(0, bj + dj))
+        const b = { x: x0 + MARGIN + GRID * i, y: y0 + MARGIN + GRID * j, w: v.w, h: v.h }
+        if (!blocked.some(o => overlaps(b, o))) { box = b; break }
+      }
+      if (!box) continue
       blocked.push(inflate(box, GAP))
-      weights[vi] = 0
       verts.push({
         id: `i:${key}:${placed++}`,
         kind: 'item',

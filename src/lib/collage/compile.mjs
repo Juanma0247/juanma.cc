@@ -163,7 +163,6 @@ export function compile(id, source) {
       w,
       h,
       anchors: pins,
-      weight: attrs['data-weight'] ? Number(attrs['data-weight']) : 1,
       flip: attrs['data-flip'] === 'x',
       title: { es: attrs['data-title-es'] || id, en: attrs['data-title-en'] || id },
       body,
