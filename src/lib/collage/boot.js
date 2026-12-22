@@ -405,7 +405,6 @@ self.onmessage = ({ data }) => {
   }
 
   panelBtn.addEventListener('click', () => setPanel(panel.hidden))
-  panel.querySelector('[data-act="new"]').addEventListener('click', () => build(W.randomSeed()))
   document.addEventListener('pointerdown', e => {
     if (!panel.hidden && !e.target.closest('.cg-a11y, [data-act="a11y"]')) setPanel(false)
   })

@@ -162,6 +162,12 @@ export interface I18n {
       title: string
       desc: string
     }
+    reopen: {
+      title: string
+      desc: string
+      home: string
+      last: string
+    }
     page: {
       title: string
       desc: string
@@ -235,7 +241,6 @@ export interface I18n {
     dark: string
     language: string
     animations: string
-    newBackground: string
     more: string
     goSpace: string
   }
@@ -1504,6 +1509,12 @@ export const en: I18n = {
       title: 'Language',
       desc: 'Switch the interface language.',
     },
+    reopen: {
+      title: 'When returning',
+      desc: 'What opens when you come back to juanma.cc.',
+      home: 'Home',
+      last: 'Last page',
+    },
     page: {
       title: 'Page Settings',
       desc: 'Customize site behavior. Requires an authorized account.',
@@ -1577,8 +1588,7 @@ export const en: I18n = {
     dark: 'Dark',
     language: 'Language',
     animations: 'Animations',
-    newBackground: 'New background',
-    more: 'More settings (font and colors) →',
+    more: 'More settings (font and colors)',
     goSpace: 'Open Space',
   },
   home: {

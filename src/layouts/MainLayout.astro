@@ -146,9 +146,12 @@ const personLd = {
         if (path !== '/') localStorage.setItem('site-last-page', path)
 
         if (path === '/' && !sessionStorage.getItem('landing-done')) {
+          // The last page reopens only if the visitor chose it in Accessibility;
+          // otherwise only a default landing page set in Ajustes web redirects.
+          var reopen   = localStorage.getItem('site-reopen-last') === '1'
           var lastPage = localStorage.getItem('site-last-page')
           var cached   = localStorage.getItem('site-default-landing')
-          if (lastPage && lastPage !== '/') {
+          if (reopen && lastPage && lastPage !== '/') {
             sessionStorage.setItem('landing-done', '1')
             window.__redirecting = true
             window.location.replace(lastPage)
@@ -351,6 +354,7 @@ const personLd = {
                   if (us.customColors) localStorage.setItem(S.LS.custom, JSON.stringify(us.customColors))
                   if (us.font)         localStorage.setItem(S.LS.font, us.font)
                   if (us.lang)         localStorage.setItem(S.LS.lang, us.lang)
+                  if (us.reopenLast != null) us.reopenLast ? localStorage.setItem(S.LS.reopen, '1') : localStorage.removeItem(S.LS.reopen)
                 }
               } catch (e) {}
               refresh()

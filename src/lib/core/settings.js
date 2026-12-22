@@ -35,6 +35,7 @@ export const LS = {
   lang:    'site-lang',
   lastPage:'site-last-page',
   landing: 'site-default-landing',
+  reopen:  'site-reopen-last', // '1': return visits reopen the last page (Accessibility)
   web:     'site-web',        // cached settings/web doc
   optout:  'site-web-optout', // appliedAt of the broadcast the user dismissed
   admin:   'site-is-admin',   // '1' when an authorized account is signed in

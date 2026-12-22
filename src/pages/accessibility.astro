@@ -145,6 +145,26 @@ import MainLayout from '../layouts/MainLayout.astro'
         </div>
       </section>
 
+
+      <!-- Return visits -->
+      <section class="settings-card" id="settings-reopen">
+        <div class="settings-card__head">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M15.31 4.69a7.5 7.5 0 1 0 2.19 5.81.75.75 0 0 0-1.5-.1 6 6 0 1 1-1.76-4.65l-1.43 1.43a.5.5 0 0 0 .35.85h3.59a.5.5 0 0 0 .5-.5V3.94a.5.5 0 0 0-.85-.35l-1.09 1.1Z" clip-rule="evenodd"/>
+          </svg>
+          <h3 data-i18n="settings.reopen.title">When returning</h3>
+        </div>
+        <p class="settings-card__desc" data-i18n="settings.reopen.desc">What opens when you come back to juanma.cc.</p>
+        <div class="settings-lang__options">
+          <button class="settings-lang__btn settings-reopen__btn settings-lang__btn--active" data-reopen="">
+            <span data-i18n="settings.reopen.home">Home</span>
+          </button>
+          <button class="settings-lang__btn settings-reopen__btn" data-reopen="1">
+            <span data-i18n="settings.reopen.last">Last page</span>
+          </button>
+        </div>
+      </section>
+
     </div>
 
     <div class="settings-reset">
@@ -581,20 +601,40 @@ import MainLayout from '../layouts/MainLayout.astro'
   const LANG_KEY = 'site-lang'
 
   function syncLangButtons(lang: string) {
-    document.querySelectorAll<HTMLButtonElement>('.settings-lang__btn').forEach(btn => {
+    document.querySelectorAll<HTMLButtonElement>('.settings-lang__btn[data-lang]').forEach(btn => {
       btn.classList.toggle('settings-lang__btn--active', btn.dataset.lang === lang)
     })
   }
 
   syncLangButtons(localStorage.getItem(LANG_KEY) || S.DEFAULT_LANG)
 
-  document.querySelectorAll<HTMLButtonElement>('.settings-lang__btn').forEach(btn => {
+  document.querySelectorAll<HTMLButtonElement>('.settings-lang__btn[data-lang]').forEach(btn => {
     btn.addEventListener('click', () => {
       const lang = btn.dataset.lang!
       localStorage.setItem(LANG_KEY, lang)
       syncLangButtons(lang)
       S.reapply()
       persistUser({ lang })
+    })
+  })
+
+  // ── Return visits: home (default) or the last page visited ──────────────────
+
+  function syncReopenButtons(value: string) {
+    document.querySelectorAll<HTMLButtonElement>('.settings-reopen__btn').forEach(btn => {
+      btn.classList.toggle('settings-lang__btn--active', btn.dataset.reopen === value)
+    })
+  }
+
+  syncReopenButtons(localStorage.getItem(S.LS.reopen) || '')
+
+  document.querySelectorAll<HTMLButtonElement>('.settings-reopen__btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.reopen!
+      if (value) localStorage.setItem(S.LS.reopen, value)
+      else localStorage.removeItem(S.LS.reopen)
+      syncReopenButtons(value)
+      persistUser({ reopenLast: !!value })
     })
   })
 
@@ -608,6 +648,7 @@ import MainLayout from '../layouts/MainLayout.astro'
     fontSelect.value = localStorage.getItem('site-font') || ''
     syncSelectFont()
     syncLangButtons(localStorage.getItem(LANG_KEY) || S.DEFAULT_LANG)
+    syncReopenButtons(localStorage.getItem(S.LS.reopen) || '')
   }
 
   // ── Web broadcast banner + countdown ──────────────────────────────────────────
@@ -646,11 +687,12 @@ import MainLayout from '../layouts/MainLayout.astro'
     localStorage.removeItem(CUSTOM_KEY)
     localStorage.removeItem('site-font')
     localStorage.removeItem(LANG_KEY)
+    localStorage.removeItem(S.LS.reopen)
     S.optOutOfBroadcast()
     S.reapply()
     refreshControls()
     updateWebBanner()
-    persistUser({ theme: '', customColors: null, font: '', lang: '' })
+    persistUser({ theme: '', customColors: null, font: '', lang: '', reopenLast: false })
   })
 
   // ── Account (save preferences to the cloud, any Google account) ───────────────
@@ -697,6 +739,7 @@ import MainLayout from '../layouts/MainLayout.astro'
           if (us.customColors) localStorage.setItem(CUSTOM_KEY, JSON.stringify(us.customColors))
           if (us.font)         localStorage.setItem('site-font', us.font)
           if (us.lang)         localStorage.setItem(LANG_KEY, us.lang)
+          if (us.reopenLast != null) us.reopenLast ? localStorage.setItem(S.LS.reopen, '1') : localStorage.removeItem(S.LS.reopen)
           S.reapply()
           refreshControls()
         }

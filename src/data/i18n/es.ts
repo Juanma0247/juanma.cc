@@ -1053,6 +1053,12 @@ export const es: I18n = {
       title: 'Idioma',
       desc: 'Cambia el idioma de la interfaz.',
     },
+    reopen: {
+      title: 'Al volver',
+      desc: 'Qué se abre cuando regresas a juanma.cc.',
+      home: 'El inicio',
+      last: 'La última página',
+    },
     page: {
       title: 'Ajustes de página',
       desc: 'Personaliza el comportamiento del sitio. Requiere una cuenta autorizada.',
@@ -1126,8 +1132,7 @@ export const es: I18n = {
     dark: 'Oscuro',
     language: 'Idioma',
     animations: 'Animaciones',
-    newBackground: 'Otro fondo',
-    more: 'Más ajustes (fuente y colores) →',
+    more: 'Más ajustes (fuente y colores)',
     goSpace: 'Abrir Space',
   },
   home: {
