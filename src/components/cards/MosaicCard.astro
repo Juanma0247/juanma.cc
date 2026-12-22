@@ -12,13 +12,14 @@ interface Props {
   icon?: string
   iconSrc?: string
   mono?: boolean
+  id?: string
 }
 
-const { href, title, titleKey, labels, category, size, icon, iconSrc, mono } = Astro.props
+const { href, title, titleKey, labels, category, size, icon, iconSrc, mono, id } = Astro.props
 const visibleLabels = size === 'sm' ? labels.slice(0, 2) : labels
 ---
 
-<a href={href} class="mosaic-card" data-cat={category} data-size={size}>
+<a href={href} id={id} class="mosaic-card" data-cat={category} data-size={size}>
   <span class="mosaic-card__dot" aria-hidden="true"></span>
   {size === 'feature' && category === 'p' && <span class="mosaic-card__eyebrow" data-i18n="projectsIndex.featured">Featured</span>}
   {size === 'feature' && category === 'b' && <span class="mosaic-card__eyebrow"><span data-lang="en">Flagship</span><span data-lang="es">Destacado</span></span>}

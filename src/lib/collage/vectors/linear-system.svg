@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"
+  data-anchors="0,8 12,2 1,0 11,10" data-flip="x"
+  data-title-es="Sistema de ecuaciones lineales" data-title-en="System of linear equations">
+  <path d="M6 5v5M0 5h6" class="soft dash"/>
+  <path d="M1 0l10 10"/>
+  <path d="M0 8l12-6" class="accent"/>
+  <circle cx="6" cy="5" r=".7" class="solid"/>
+</svg>

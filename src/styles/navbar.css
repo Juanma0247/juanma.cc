@@ -16,55 +16,31 @@
   box-shadow: -2px 2px 18px rgba(0, 0, 0, 0.4);
 }
 
-/* ── Back button (subpages only) ──────────────────── */
+/* ── Breadcrumb: logo / ancestors / current page ── */
 
-.topbar__back-btn {
+.topbar__trail {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 3rem;
-  flex-shrink: 0;
-  border-right: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
-  color: var(--color-text);
-  text-decoration: none;
-  transition: color 160ms, background 160ms;
+  margin: 0;
+  padding: 0 0.875rem 0 0.5rem;
+  list-style: none;
 }
 
-.topbar__back-btn:hover {
-  color: var(--color-text);
-  background: var(--color-hover);
-}
-
-.topbar__back-btn svg,
-.topbar__back-btn i {
-  width: 1.15rem;
-  height: 1.15rem;
-  flex-shrink: 0;
-}
-
-/* ── Identity ──────────────────────────────────── */
-
-.topbar__identity {
-  box-sizing: border-box;
-  max-width: 20rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.35rem 0.875rem;
-  overflow: hidden;
-}
+.topbar__home { flex-shrink: 0; }
 
 .topbar__logo-link {
   display: flex;
-  flex-shrink: 0;
-  opacity: 1;
-  transition: opacity 160ms;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  transition: background 160ms;
 }
 
-.topbar__logo-link:hover {
-  opacity: 0.75;
-}
+.topbar__logo-link:hover { background: var(--color-hover); }
 
 .topbar__logo {
   width: 1.7rem;
@@ -73,154 +49,98 @@
   color: var(--color-primary);
 }
 
-.topbar__title {
+.topbar__crumb {
   min-width: 0;
+  display: flex;
+  align-items: center;
   font-family: var(--font-ui), sans-serif;
   font-size: 1.4rem;
   line-height: 1.25;
+}
+
+/* Hierarchy separator: a thin slash, like the page's path. */
+.topbar__crumb--ancestor + .topbar__crumb--ancestor::before,
+.topbar__crumb--ancestor ~ .topbar__crumb--current::before {
+  content: '/';
+  margin: 0 0.5rem;
+  color: color-mix(in srgb, var(--color-text) 35%, transparent);
+  font-weight: 300;
+}
+
+.topbar__crumb--ancestor {
+  flex-shrink: 2;
+  margin-left: 0.25rem;
+}
+
+.topbar__crumb--ancestor a {
+  font-family: var(--font-ui), sans-serif;
+  font-weight: 400;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.25rem 0.35rem;
+  margin: 0 -0.35rem;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--color-text) 62%, transparent);
+  text-decoration: none;
+  transition: color 160ms, background 160ms;
+}
+
+.topbar__crumb--ancestor a:hover {
+  color: var(--color-primary);
+  background: var(--color-hover);
+}
+
+.topbar__crumb--up { display: none; }
+
+.topbar__crumb--current {
+  flex-shrink: 1;
+  margin-left: 0.6rem;
+}
+
+.topbar__crumb--ancestor ~ .topbar__crumb--current { margin-left: 0.25rem; }
+
+.topbar__title {
+  min-width: 0;
   color: var(--color-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0;
 }
 
-.topbar__title--link {
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 160ms;
+.topbar a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
-.topbar__title--link:hover {
-  color: var(--color-primary);
-}
-
-/* ── Navigation ────────────────────────────────── */
-
-.topbar__nav {
-  min-width: 0;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0 0.5rem;
-  margin-left: auto;
-}
-
-.topbar__navitem {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: 2rem;
-  color: var(--color-text);
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: color 160ms, background 160ms;
-}
-
-.topbar__navitem svg,
-.topbar__navitem i {
-  width: 0.875rem;
-  height: 0.875rem;
-  flex-shrink: 0;
-}
-
-.topbar__navitem span {
-  font-size: 0.8rem;    
-  font-family: var(--font-ui), sans-serif;
-}
-
-.topbar__navitem:hover {
-  color: var(--color-text);
-  background: var(--color-hover);
-}
-
-/* Same as the app's selected tab: soft tint, primary text. */
-.topbar__navitem--active,
-.topbar__navitem--active:hover {
-  color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
-
-
-/* ── Menu Toggle (mobile only) ─────────────────── */
-
-.topbar__menu-toggle {
-  display: none;
-}
-
-/* ── Responsive ────────────────────────────────── */
-
-@media (max-width: 580px) {
-  .topbar {
-    height: auto;
-    min-height: 3.375rem;
-    flex-wrap: wrap;
-    overflow: visible;
-    position: relative;
-  }
-
-  .topbar__identity {
-    flex: 1;
-    max-width: none;
-  }
-
-  .topbar__menu-toggle {
+/* Narrow screens: the ancestors collapse into one chevron that goes up a level. */
+@media (max-width: 40rem) {
+  .topbar__crumb { font-size: 1.2rem; }
+  .topbar__crumb--ancestor { display: none; }
+  .topbar__crumb--ancestor ~ .topbar__crumb--current::before { content: none; }
+  .topbar__crumb--up { display: flex; }
+  .topbar__crumb--up a {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 3.375rem;
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
     color: var(--color-text);
-    cursor: pointer;
-    padding: 0 0.5rem;
-    transition: color 160ms;
+    transition: background 160ms, color 160ms;
   }
-
-  .topbar__menu-toggle:hover,
-  .topbar__menu-toggle:active {
-    color: var(--color-primary);
-    background: none;
+  .topbar__crumb--up a:hover { background: var(--color-hover); color: var(--color-primary); }
+  .topbar__crumb--up svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-
-  .topbar__menu-toggle:focus-visible {
-    outline: none;
-    color: var(--color-primary);
-  }
-
-  .topbar__menu-toggle svg,
-  .topbar__menu-toggle i {
-    width: 1.125rem;
-    height: 1.125rem;
-    pointer-events: none;
-  }
-
-  .topbar__nav {
-    display: none;
-    width: 100%;
-    margin-left: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
-  }
-
-  .topbar__nav--open {
-    display: flex;
-  }
-
-  .topbar__navitem {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-  }
+  .topbar__crumb--ancestor ~ .topbar__crumb--current { margin-left: 0; }
 }
 
 /* ── Kiosk Lock Popup ──────────────────────────── */

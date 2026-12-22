@@ -1,13 +1,29 @@
-export interface NavSection {
-  id: string
+import { MECHANICS_BASE } from './mechanics'
+
+// Pages that can be an ancestor in the navbar trail. A page sets its parent
+// with `titleHref`; the navbar climbs `parent` up to a top-level section.
+export interface Crumb {
   label: string
-  href: string
-  featherIcon: string
+  key: string
+  parent?: string
 }
 
-export const SECTIONS: NavSection[] = [
-  { id: 'home',     label: 'Home',     href: '/',         featherIcon: 'home' },
-  { id: 'projects', label: 'Projects', href: '/projects', featherIcon: 'folder' },
-  { id: 'scripts',  label: 'Scripts',  href: '/scripts',  featherIcon: 'code' },
-  { id: 'contact',  label: 'Contact',  href: '/contact',  featherIcon: 'message-circle' },
-]
+export const CRUMBS: Record<string, Crumb> = {
+  '/projects': { label: 'Projects', key: 'nav.projects' },
+  '/projects#tools': { label: 'Tools', key: 'nav.tools' },
+  '/projects#games': { label: 'Games', key: 'nav.games' },
+  [MECHANICS_BASE]: { label: 'Classical Mechanics', key: 'pageNames.fisica-mecanica', parent: '/projects' },
+  '/tools/autowifiunal': { label: 'WiFi UNAL', key: 'pageNames.autowifiunal', parent: '/projects#tools' },
+}
+
+export function trailFor(parent: string): Array<Crumb & { href: string }> {
+  const out: Array<Crumb & { href: string }> = []
+  let href: string | undefined = parent
+  while (href) {
+    const c: Crumb | undefined = CRUMBS[href]
+    if (!c) throw new Error(`Navbar: no crumb for "${href}" (add it to src/data/nav.ts)`)
+    out.unshift({ ...c, href })
+    href = c.parent
+  }
+  return out
+}

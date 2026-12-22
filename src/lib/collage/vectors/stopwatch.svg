@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
+  data-anchors="6,0 0,7 12,7 6,12"
+  data-title-es="Cronómetro (maratón)" data-title-en="Stopwatch (marathon)">
+  <path d="M4.8 0h2.4M6 0v2M9.6 2.6l.9-.9M0 7h1M11 7h1"/>
+  <circle cx="6" cy="7" r="5" class="fill"/>
+  <path d="M6 2.8v.7M10.2 7h-.7M6 11.2v-.7M1.8 7h.7M9 4l-.5.5M3 4l.5.5M9 10l-.5-.5M3 10l.5-.5" class="soft"/>
+  <path d="M6 4.4a2.6 2.6 0 0 1 2.6 2.6" class="accent thin"/>
+  <path d="M6 7l2.6-2.6" class="accent"/>
+  <circle cx="6" cy="7" r=".55" class="solid"/>
+</svg>

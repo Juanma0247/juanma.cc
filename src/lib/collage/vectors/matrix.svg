@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"
+  data-anchors="0,5 12,5 0,0 12,10"
+  data-title-es="Matriz identidad" data-title-en="Identity matrix">
+  <path d="M2 0H0v10h2M10 0h2v10h-2"/>
+  <circle cx="3" cy="2" r=".6" class="solid"/>
+  <circle cx="6" cy="2" r=".45" class="dot"/>
+  <circle cx="9" cy="2" r=".45" class="dot"/>
+  <circle cx="3" cy="5" r=".45" class="dot"/>
+  <circle cx="6" cy="5" r=".6" class="solid"/>
+  <circle cx="9" cy="5" r=".45" class="dot"/>
+  <circle cx="3" cy="8" r=".45" class="dot"/>
+  <circle cx="6" cy="8" r=".45" class="dot"/>
+  <circle cx="9" cy="8" r=".6" class="solid"/>
+</svg>

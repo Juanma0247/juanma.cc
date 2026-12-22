@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
+  data-anchors="2,0 10,0 6,12" data-flip="x"
+  data-title-es="Péndulo (mecánica clásica)" data-title-en="Pendulum (classical mechanics)">
+  <path d="M2 0h8"/>
+  <path d="M6 0v12" class="soft dash"/>
+  <path d="M2.64 7.6A7.4 7.4 0 0 0 9.36 7.6" class="soft"/>
+  <circle cx="2.64" cy="7.6" r="1.2" class="soft thin"/>
+  <path d="M6 0 9.36 7.6" class="accent"/>
+  <circle cx="9.36" cy="7.6" r="1.4" class="accent fill"/>
+</svg>

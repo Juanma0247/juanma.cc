@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8"
+  data-anchors="0,6 16,6 4,8 12,8 10,0"
+  data-title-es="Cinta de una máquina de Turing" data-title-en="Turing machine tape">
+  <rect x="0" y="4" width="16" height="4" class="fill"/>
+  <path d="M4 4v4M8 4v4M12 4v4"/>
+  <circle cx="2" cy="6" r=".75"/>
+  <circle cx="6" cy="6" r=".75" class="dot"/>
+  <circle cx="10" cy="6" r=".75" class="dot"/>
+  <circle cx="14" cy="6" r=".75"/>
+  <rect x="8" y="4" width="4" height="4" class="accent"/>
+  <path d="M8 0h4v1.6l-2 1.4-2-1.4z" class="accent fill"/>
+</svg>

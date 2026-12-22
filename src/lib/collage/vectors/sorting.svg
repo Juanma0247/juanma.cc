@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 10"
+  data-anchors="0,10 6,10 12,10 11,0" data-flip="x"
+  data-title-es="Barras de un ordenamiento" data-title-en="Sorting bars">
+  <path d="M0 10h12"/>
+  <rect x=".4" y="6" width="1.2" height="4"/>
+  <rect x="2.4" y="4" width="1.2" height="6"/>
+  <rect x="4.4" y="3" width="1.2" height="7" class="accent fill"/>
+  <rect x="6.4" y="7" width="1.2" height="3" class="accent fill"/>
+  <rect x="8.4" y="2" width="1.2" height="8"/>
+  <rect x="10.4" y="0" width="1.2" height="10"/>
+</svg>

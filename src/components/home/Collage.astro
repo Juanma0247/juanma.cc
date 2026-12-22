@@ -1,0 +1,111 @@
+---
+import Isotype from '../Isotype.astro'
+import { compileAll } from '../../lib/collage/compile.mjs'
+import spine from '../../lib/collage/spine.svg?raw'
+import '../../lib/collage/skeleton.css'
+import '../../styles/sections/collage.css'
+
+// The sprite is compiled and validated here, at build time: a vector that
+// breaks the conventions fails the build instead of reaching production.
+const files = import.meta.glob('../../lib/collage/vectors/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+const sources = Object.fromEntries(Object.entries(files).map(([path, src]) => [path.split('/').pop()!.replace(/\.svg$/, ''), src]))
+const library = { vectors: compileAll(sources).map(({ title, ...v }) => v) }
+const libraryJson = JSON.stringify(library).replace(/</g, '\\u003c')
+
+const icons: Record<string, string> = {
+  projects: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  games: '<rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle class="f" cx="15.5" cy="11" r="1"/><circle class="f" cx="17.5" cy="13" r="1"/>',
+  scripts: '<path d="m5 8 4 4-4 4M12 16h7"/>',
+  contact: '<path d="M4 5h16v11H9l-5 4z"/>',
+  about: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  a11y: '<circle cx="12" cy="4.5" r="1.6"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5v4.5M12 14l-3 6M12 14l3 6"/>',
+}
+
+// Same order as the boxes, clockwise, so Tab follows the arrangement.
+const links = [
+  { id: 'projects', href: '/projects', label: 'Projects', key: 'collage.projects' },
+  { id: 'tools', href: '/projects#tools', label: 'Tools', key: 'collage.tools' },
+  { id: 'games', href: '/projects#games', label: 'Games', key: 'collage.games' },
+  { id: 'scripts', href: '/scripts', label: 'Scripts', key: '' },
+  { id: 'contact', href: '/contact', label: 'Contact', key: 'collage.contact' },
+  { id: 'about', href: '/about', label: 'About me', key: 'collage.about' },
+]
+---
+
+<section class="cg-stage" aria-labelledby="cg-name">
+  <div class="cg-grid" aria-hidden="true"></div>
+  <div class="cg-layer" aria-hidden="true"></div>
+  <svg class="cg-svg" aria-hidden="true" focusable="false"></svg>
+  <Fragment set:html={spine} />
+  <canvas class="cg-lights" aria-hidden="true"></canvas>
+
+  <div class="cg-core">
+    <div class="cg-core__in">
+      <h1 class="cg-brand" id="cg-name">
+        <span class="sr-only">Juan Manuel Díaz Gómez · </span>
+        <a class="cg-brand__logo" href="/brand" aria-label="See the brand" data-i18n-aria-label="a11y.goBrand"><Isotype /></a>
+        <a class="cg-brand__name" href="/space" title="Open Space" data-i18n-title="collage.goSpace">juanma.cc</a>
+      </h1>
+    </div>
+  </div>
+
+  <nav aria-label="Sections" data-i18n-aria-label="collage.sections">
+    {links.map(l => (
+      <a class="cg-node" data-node={l.id} href={l.href}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[l.id]} />
+        <span data-i18n={l.key || undefined}>{l.label}</span>
+      </a>
+    ))}
+    <button type="button" class="cg-node" data-node="a11y" data-act="a11y" aria-expanded="false" aria-controls="cg-a11y">
+      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.a11y} />
+      <span data-i18n="collage.a11y">Accessibility</span>
+    </button>
+  </nav>
+
+  <div class="cg-a11y" id="cg-a11y" role="dialog" aria-labelledby="cg-a11y-title" hidden>
+    <h2 id="cg-a11y-title" data-i18n="collage.a11y">Accessibility</h2>
+    <fieldset>
+      <legend data-i18n="collage.theme">Theme</legend>
+      <div class="cg-seg">
+        <label><input type="radio" name="cg-theme" value="system" /><span data-i18n="collage.system">System</span></label>
+        <label><input type="radio" name="cg-theme" value="light" /><span data-i18n="collage.light">Light</span></label>
+        <label><input type="radio" name="cg-theme" value="dark" /><span data-i18n="collage.dark">Dark</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="collage.language">Language</legend>
+      <div class="cg-seg">
+        <label><input type="radio" name="cg-lang" value="es" /><span>Español</span></label>
+        <label><input type="radio" name="cg-lang" value="en" /><span>English</span></label>
+      </div>
+    </fieldset>
+    <label class="cg-switch"><span data-i18n="collage.animations">Animations</span><input type="checkbox" data-act="motion" /></label>
+    <button type="button" class="cg-a11y__btn" data-act="new">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
+      <span data-i18n="collage.newBackground">New background</span>
+    </button>
+    <a class="cg-a11y__more" href="/accessibility" data-i18n="collage.more">More settings (font and colors) →</a>
+  </div>
+
+  <span class="cg-probe" aria-hidden="true"></span>
+</section>
+
+<script type="application/json" id="cg-library" set:html={libraryJson} />
+
+<script>
+  const w = window as any
+  const stage = document.querySelector<HTMLElement>('.cg-stage')!
+  const library = JSON.parse(document.getElementById('cg-library')!.textContent!)
+  const settings = {
+    setTheme(mode: string) {
+      localStorage.setItem('site-theme', mode)
+      import('../../lib/core/settings.js').then(S => S.reapply())
+    },
+    setLang(lang: string) {
+      w.applyLang?.(lang)
+    },
+  }
+  // The skeleton is already painted: the engine loads in its own chunk.
+  w.whenActive(() => import('../../lib/collage/boot.js').then(m => m.startCollage(stage, library, settings)))
+</script>

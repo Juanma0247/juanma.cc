@@ -22,8 +22,9 @@ export interface Props {
   // dictionary even in Spanish. Static pages set it to false and, in Spanish,
   // download no dictionary at all (the HTML is already rendered in Spanish).
   i18nRuntime?: boolean
-  // Space pages are a work environment: no site navbar.
+  // No site navbar: Space (a work environment) and the home collage.
   workspace?: boolean
+  bodyClass?: string
 }
 
 const SITE_URL = 'https://juanma.cc'
@@ -41,6 +42,7 @@ const {
   math = false,
   i18nRuntime = true,
   workspace = false,
+  bodyClass = '',
 } = Astro.props
 
 // Dictionaries are served as /i18n/<lang>.js; the content hash in the URL lets
@@ -269,7 +271,7 @@ const personLd = {
     <noscript><style>img.fade-in { opacity: 1; } .skel::after { display: none; }</style></noscript>
     <slot name="head" />
   </head>
-  <body class:list={{ 'is-workspace': workspace }}>
+  <body class:list={[bodyClass, { 'is-workspace': workspace }]}>
     {!workspace && (
       <Navbar
         navTitle={resolvedNavTitle}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
+  data-anchors="4,0 8,0 4,12 8,12 0,4 0,8 12,4 12,8" data-flip="x"
+  data-title-es="Tres en raya" data-title-en="Tic-tac-toe">
+  <path d="M4 0v12M8 0v12M0 4h12M0 8h12"/>
+  <path d="M1.1 1.1l1.8 1.8M2.9 1.1 1.1 2.9M5.1 5.1l1.8 1.8M6.9 5.1 5.1 6.9M9.1 9.1l1.8 1.8M10.9 9.1l-1.8 1.8"/>
+  <circle cx="6" cy="2" r="1.1" class="soft"/>
+  <circle cx="2" cy="6" r="1.1" class="soft"/>
+  <path d="M.8.8l10.4 10.4" class="accent"/>
+</svg>

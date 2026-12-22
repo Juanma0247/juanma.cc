@@ -1,0 +1,802 @@
+// Animations of each vector (see fx.js). Coordinates are vector units, as in
+// the SVG files; fx.el(i) is the i-th element of the drawing, in file order.
+// In every handler s is the stop: { x, y, t (delay in ms), dir, entry, exit }.
+import { Fx } from './fx.js'
+
+const { define } = Fx
+const r2 = n => Math.round(n * 100) / 100
+const P = (x, y) => [r2(x), r2(y)]
+const arc = (cx, cy, r, a0, a1, n = 8) => {
+  const out = []
+  for (let i = 0; i <= n; i++) {
+    const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180
+    out.push(P(cx + r * Math.cos(a), cy + r * Math.sin(a)))
+  }
+  return out
+}
+const circle = (cx, cy, r, extra = []) => {
+  const angles = [...new Set([0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, ...extra])].sort((a, b) => a - b)
+  const pts = angles.map(a => P(cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)))
+  return [...pts, pts[0]]
+}
+const cubic = (p0, p1, p2, p3, n = 10) => {
+  const out = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    const u = 1 - t
+    out.push(P(
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ))
+  }
+  return out
+}
+const quad = (p0, p1, p2, n = 8) => cubic(p0, [p0[0] + (2 / 3) * (p1[0] - p0[0]), p0[1] + (2 / 3) * (p1[1] - p0[1])], [p2[0] + (2 / 3) * (p1[0] - p2[0]), p2[1] + (2 / 3) * (p1[1] - p2[1])], p2, n)
+const nearestX = (pts, x) => pts.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b))
+const at = (s, x, y, r = 0.3) => Math.hypot(s.x - x, s.y - y) <= r
+
+// Cantor: the pulse runs the zigzag; every coordinate point it crosses
+// splits and closes again behind it. It goes only as far as the blue point
+// it leaves from, so leaving downwards skips the last diagonal.
+define('cantor-pairing', {
+  track: [[[2, 2], [2, 5], [5, 2], [8, 2], [5, 5], [2, 8], [2, 11], [5, 8], [8, 5], [11, 2]]],
+  receive(fx, s) {
+    fx.squash(fx.at(s.x, s.y), s.t)
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+  },
+  stop(fx, s) { fx.split(fx.at(s.x, s.y), s.t, s.dir) },
+  emit(fx, s) {
+    fx.pop(fx.at(s.x, s.y), s.t, { k: 1.5 })
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+
+// Fractions: the pulse only runs the shaded three quarters of the circle
+// (top, right, bottom, left, never the empty quarter) and leaves wherever
+// its exit pin lies on that arc: at either end, or towards the bars from the
+// right point. Each quarter it completes lights its radius.
+define('fraction', {
+  track: [arc(4, 4, 4, -90, 180, 18), [[8, 4], [9, 4], [11.5, 4], [14, 4]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    fractionQuarter(fx, s)
+  },
+  stop(fx, s) {
+    fractionQuarter(fx, s)
+    if (at(s, 11.5, 4)) {
+      fx.pop(fx.el(4), s.t, { k: 1.12 })
+      fx.tint(fx.el(6), s.t + 80)
+    }
+  },
+  emit(fx, s) {
+    fractionQuarter(fx, s)
+    if (at(s, 4, 0) || at(s, 0, 4)) fx.pop(fx.el(0), s.t, { k: 1.1 })
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function fractionQuarter(fx, s) {
+  for (const [x, y] of [[4, 0], [8, 4], [4, 8], [0, 4]]) {
+    if (at(s, x, y, 0.05)) fx.trace(`M4 4L${x} ${y}`, s.t, { dur: 480 })
+  }
+}
+
+// Hill cipher: the pulse carries the matrix into the vector. Crossing from
+// the left, each row of the 2 × 2 matrix slides into its entry of the middle
+// vector, which then crosses the arrow into the vector on the right; every
+// element is rebuilt in its place at the end. From the right it runs
+// backwards: the result returns through the arrow and the matrix reassembles.
+const HILL_DOTS = [[1, 1.75, 3], [2, 3.25, 3], [3, 1.75, 5], [4, 3.25, 5]]
+const HILL_MOVE = 420
+define('hill-cipher', {
+  track: [[[0, 4], [2.5, 4], [7.6, 4], [10.4, 4], [12.6, 4], [15, 4], [16, 4]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (!fx.passes) return
+    if (s.x < 8) hillForward(fx, fx.timeAt(2.5, 4))
+    else hillBackward(fx, fx.timeAt(15, 4))
+  },
+})
+function hillForward(fx, t1) {
+  const D = HILL_MOVE
+  const t2 = t1 + D + 120
+  const t3 = t2 + 60 + D
+  const end = t3 + 200
+  HILL_DOTS.forEach(([i, x], k) => fx.fly(fx.el(i), t1 + k * 40, 7.6 - x, 0, { dur: D, hold: end - (t1 + k * 40 + D) }))
+  fx.pop(fx.el(5), t2 - 60, { k: 1.12 })
+  fx.tint(fx.el(6), t2 - 140, { dur: 200 })
+  fx.fly(fx.el(6), t2 + 60, 7.4, 0, { dur: D, hold: end - (t2 + 60 + D) })
+  fx.shift(fx.el(7), t2 + 60 + D * 0.35, 0.5, 0, { dur: 320 })
+  fx.pop(fx.el(8), t3 - 40, { k: 1.12 })
+  fx.pop(fx.el(9), t3 - 40, { k: 1.5 })
+  fx.tint(fx.el(9), t3 - 40)
+}
+function hillBackward(fx, t1) {
+  const D = HILL_MOVE
+  const t2 = t1 + D + 120
+  const t3 = t2 + D
+  fx.fly(fx.el(9), t1, -7.4, 0, { dur: D, hold: t3 + 200 - (t1 + D) })
+  fx.shift(fx.el(7), t1 + D * 0.35, -0.5, 0, { dur: 320 })
+  fx.pop(fx.el(5), t2 - 120, { k: 1.12 })
+  fx.tint(fx.el(6), t2 - 120, { dur: 300 })
+  HILL_DOTS.forEach(([i, x], k) => fx.fly(fx.el(i), t2 + k * 40, 7.6 - x, 0, { dur: D, back: true }))
+  fx.pop(fx.el(0), t3 + 120, { k: 1.06 })
+}
+
+define('linear-system', {
+  track: [[[0, 8], [6, 5], [12, 2]], [[1, 0], [6, 5], [11, 10]]],
+  stop(fx, s) {
+    fx.pop(fx.el(3), s.t, { k: 1.6 })
+    fx.ring(6, 5, s.t, { r: 0.9 })
+    fx.trace('M6 5v5M6 5H0', s.t + 40, { dur: 600 })
+  },
+})
+
+// Minesweeper: the pulse walks from cell to cell and uncovers each one.
+const mineCells = []
+for (const y of [2, 6, 10]) for (const x of [2, 6, 10]) mineCells.push([x, y])
+const mineTrack = []
+for (const y of [2, 6, 10]) mineTrack.push([[2, y], [6, y], [10, y]])
+for (const x of [2, 6, 10]) mineTrack.push([[x, 2], [x, 6], [x, 10]])
+define('minesweeper', {
+  track: mineTrack,
+  jitter: true,
+  receive(fx, s) { mineStep(fx, s) },
+  stop(fx, s) { mineStep(fx, s) },
+  emit(fx, s) {
+    mineStep(fx, s)
+    fx.ring(s.x, s.y, s.t + 60)
+  },
+})
+// The mine blows up: it swells and vanishes, a flash fills its cell, two
+// shock rings and eight shards fly out, and it is rebuilt afterwards.
+function mineExplode(fx, t) {
+  fx.explode(fx.el(12), t, { k: 2.4, hold: 620 })
+  fx.explode(fx.el(11), t, { k: 2.8, spin: 45, hold: 620 })
+  fx.area('M4 4h4v4H4z', t, { dur: 380 })
+  fx.ring(6, 6, t, { r: 1.2, dur: 420 })
+  fx.ring(6, 6, t + 90, { r: 2.2, dur: 560 })
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4 + Math.PI / 8
+    const c = Math.cos(a)
+    const n = Math.sin(a)
+    fx.trace(`M${r2(6 + c * 1.3)} ${r2(6 + n * 1.3)}L${r2(6 + c * 3.1)} ${r2(6 + n * 3.1)}`, t + 30 + (k % 2) * 40, { dur: 360 })
+  }
+}
+function mineStep(fx, s) {
+  fx.area(`M${s.x - 2} ${s.y - 2}h4v4h-4z`, s.t)
+  if (at(s, 6, 6)) mineExplode(fx, s.t)
+  else if (at(s, 10, 2)) {
+    fx.swing(fx.el(10), s.t, -14, 9.6, 1, { dur: 700 })
+  } else if (at(s, 2, 6)) {
+    fx.shift(fx.el(6), s.t, -0.25, 0)
+    fx.shift(fx.el(7), s.t, 0.25, 0)
+  } else for (const el of fx.near(s.x, s.y)) fx.pop(el, s.t, { k: 1.6 })
+}
+
+// Pendulum: crossing the pivot sets it swinging to its ghost position.
+define('pendulum', {
+  track: [[[2, 0], [6, 0], [10, 0]], [[6, 0], [6, 12]]],
+  receive(fx, s) { fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 }) },
+  stop(fx, s) { swingPendulum(fx, s.t) },
+  emit(fx, s) {
+    if (at(s, 6, 0)) swingPendulum(fx, s.t)
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function swingPendulum(fx, t) {
+  fx.swing(fx.el(4), t, 47.6, 6, 0)
+  fx.swing(fx.el(5), t, 47.6, 6, 0)
+}
+
+// Phase portrait: entering from the right the pulse falls into the attractor
+// along the spiral; the spiral turns once as it reaches the center.
+const spiral = [
+  [12, 6],
+  ...arc(6, 6, 4.5, 0, 180, 12),
+  ...arc(5, 6, 3.5, 180, 360, 10).slice(1),
+  ...arc(6, 6, 2.5, 0, 180, 8).slice(1),
+  ...arc(5, 6, 1.5, 180, 360, 6).slice(1),
+  [6, 6],
+]
+define('phase-spiral', {
+  track: [[[6, 0], [6, 6], [6, 12]], [[0, 6], [6, 6]], spiral],
+  stop(fx, s) {
+    if (!at(s, 6, 6, 0.01)) return
+    fx.spin(fx.el(1), s.t, 360, 6, 6, { dur: 900 })
+    fx.spin(fx.el(2), s.t, 360, 6, 6, { dur: 900 })
+    fx.pop(fx.el(3), s.t, { k: 1.8 })
+  },
+})
+
+define('regex', {
+  track: [
+    [[0, 4], [2.2, 4], [3.4, 4], [4.6, 4], [5.8, 4]],
+    [[5.8, 4], [6.6, 3], [7.4, 2], [7.8, 2], [8.8, 2], [9.8, 2], [10.2, 2], [11, 3], [11.8, 4]],
+    [[5.8, 4], [6.6, 5], [7.4, 6], [7.8, 6], [8.8, 6], [9.8, 6], [10.2, 6], [11, 5], [11.8, 4]],
+    [[11.8, 4], [14, 4]],
+  ],
+  jitter: true,
+  stop(fx, s) {
+    if (at(s, 3.4, 4)) fx.pop(fx.el(1), s.t, { k: 1.25 })
+    if (at(s, 8.8, 2)) fx.pop(fx.el(3), s.t, { k: 1.3 })
+    if (at(s, 8.8, 6)) fx.pop(fx.el(4), s.t, { k: 1.3 })
+    if (at(s, 11.8, 4)) {
+      fx.trace('M11.2 4.4c0 3.2-6.8 3.2-6.8 0', s.t, { dur: 620 })
+      fx.shift(fx.el(7), s.t + 260, 0, -0.4, { dur: 300 })
+    }
+  },
+})
+
+// Ruffini: each column the pulse crosses lights its diagonal and result.
+define('ruffini', {
+  track: [[[2, 0], [2, 7], [2, 10]], [[2, 7], [4.2, 7], [7, 7], [9.8, 7], [12.6, 7], [14, 7]]],
+  receive(fx, s) {
+    fx.pop(fx.el(1), s.t, { k: 1.5 })
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+  },
+  stop(fx, s) {
+    if (at(s, 2, 7)) fx.pop(fx.el(1), s.t, { k: 1.5 })
+    const col = [4.2, 7, 9.8].indexOf(s.x)
+    if (col >= 0) {
+      fx.trace(`M${3.6 + col * 2.8} 8.6h1.2`, s.t, { dur: 480, width: 1.4 })
+      fx.trace(`M${4.6 + col * 2.8} 8.2l1.8-2.6`, s.t + 60, { dur: 480 })
+    }
+    if (at(s, 12.6, 7)) fx.pop(fx.el(6), s.t, { k: 1.4 })
+  },
+})
+
+// Tic-tac-toe: the pulse (X, accent) plays a very fast random game against
+// the machine (O). The drawn game fades while it plays, the winning row is
+// struck through and everything returns afterwards.
+const TTT_ROWS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+const TTT_STEP = 110
+const tttCell = i => [2 + (i % 3) * 4, 2 + Math.floor(i / 3) * 4]
+define('tic-tac-toe', {
+  track: [
+    [[4, 0], [4, 4], [4, 8], [4, 12]],
+    [[8, 0], [8, 4], [8, 8], [8, 12]],
+    [[0, 4], [4, 4], [8, 4], [12, 4]],
+    [[0, 8], [4, 8], [8, 8], [12, 8]],
+  ],
+  jitter: true,
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.passes) tttGame(fx, s.t)
+  },
+})
+function tttGame(fx, t0) {
+  const board = Array(9).fill(0)
+  const moves = []
+  let row = null
+  for (let turn = 0; turn < 9 && !row; turn++) {
+    const who = turn % 2 ? 2 : 1
+    const free = board.map((v, i) => (v ? -1 : i)).filter(i => i >= 0)
+    const c = free[Math.floor(Math.random() * free.length)]
+    board[c] = who
+    moves.push([c, who])
+    row = TTT_ROWS.find(l => l.every(i => board[i] === who)) || null
+  }
+  const tWin = t0 + 120 + moves.length * TTT_STEP
+  const end = tWin + (row ? 520 : 200)
+  if (fx.busy('game', end - t0 + 260)) return
+  for (const i of [1, 2, 3, 4]) fx.hide(fx.el(i), t0, end - t0)
+  moves.forEach(([c, who], k) => {
+    const [x, y] = tttCell(c)
+    const el = who === 1
+      ? fx.add('path', { d: `M${x - 0.9} ${y - 0.9}l1.8 1.8M${x + 0.9} ${y - 0.9}l-1.8 1.8` }, 'accent')
+      : fx.add('circle', { cx: x, cy: y, r: 1.1 }, 'line')
+    fx.mark(el, t0 + 120 + k * TTT_STEP, end)
+  })
+  if (row) {
+    const [a, b] = [tttCell(row[0]), tttCell(row[2])]
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const l = Math.hypot(dx, dy)
+    const e = 1.3 / l
+    const who = board[row[0]]
+    fx.trace(`M${r2(a[0] - dx * e)} ${r2(a[1] - dy * e)}L${r2(b[0] + dx * e)} ${r2(b[1] + dy * e)}`, tWin, { dur: end - tWin + 200, width: 1.4, cls: who === 1 ? 'accent' : 'line' })
+  }
+}
+
+// Venn: the pulse goes through the regions themselves. In each region it
+// crosses, dots are born inside the set that contains it and are absorbed by
+// the pulse: from A (line dots) in A only, from B (accent dots) in B only,
+// and from both sets in the intersection.
+const VA = [5, 5]
+const VB = [9, 5]
+const VR = 4
+const vd = (p, c) => Math.hypot(p[0] - c[0], p[1] - c[1])
+const VENN_REGION = {
+  a: p => vd(p, VA) < VR - 0.6 && vd(p, VB) > VR + 0.4,
+  b: p => vd(p, VB) < VR - 0.6 && vd(p, VA) > VR + 0.4,
+  ai: p => vd(p, VA) < VR - 0.6 && vd(p, VB) > VR + 0.3 && p[0] > 3.2,
+  bi: p => vd(p, VB) < VR - 0.6 && vd(p, VA) > VR + 0.3 && p[0] < 10.8,
+}
+function vennPoint(kind) {
+  for (let k = 0; k < 40; k++) {
+    const p = [1.4 + Math.random() * 11.2, 1.4 + Math.random() * 7.2]
+    if (VENN_REGION[kind](p)) return p
+  }
+  return kind[0] === 'a' ? [2.6, 4] : [11.4, 6]
+}
+function vennAbsorb(fx, s, kinds) {
+  kinds.forEach((kind, k) => {
+    fx.particle(vennPoint(kind), [s.x, s.y], s.t + k * 25, { dur: 360 + Math.random() * 120, cls: kind[0] === 'a' ? 'dot' : 'solid', r: 0.32 })
+  })
+}
+define('venn', {
+  track: [
+    [[0, 5], [1, 5], [3.2, 5], [7, 5], [10.8, 5], [13, 5], [14, 5]],
+    [[5, 0], [5, 1], [3.2, 5]],
+    [[9, 10], [9, 9], [10.8, 5]],
+  ],
+  stop(fx, s) {
+    if (at(s, 3.2, 5)) {
+      vennAbsorb(fx, s, ['a', 'a', 'a'])
+      fx.pop(fx.el(4), s.t + 40, { k: 1.8 })
+    } else if (at(s, 7, 5)) {
+      vennAbsorb(fx, s, ['ai', 'bi', 'ai', 'bi'])
+      fx.pop(fx.el(0), s.t + 40, { k: 1.15 })
+    } else if (at(s, 10.8, 5)) {
+      vennAbsorb(fx, s, ['b', 'b', 'b'])
+      fx.pop(fx.el(5), s.t + 40, { k: 1.8 })
+    }
+  },
+})
+
+// Voice: each bar the pulse crosses rings like a level meter.
+const voiceBars = { 2: [3, 5], 3: [2.2, 5.8], 4: [3.2, 4.8], 5: [1.4, 6.6], 6: [2.6, 5.4], 7: [0, 8], 8: [1.8, 6.2], 9: [1, 7], 10: [3, 5], 11: [2.2, 5.8], 12: [3.4, 4.6] }
+define('voice', {
+  track: [[[0, 4], ...Object.keys(voiceBars).map(x => [+x, 4]), [14, 4]], [[7, 0], [7, 4], [7, 8]]],
+  stop(fx, s) {
+    const b = voiceBars[s.x]
+    if (!b) return
+    const pad = Math.min(1, (b[1] - b[0]) * 0.25)
+    fx.trace(`M${s.x} 4V${r2(Math.max(-0.6, b[0] - pad))}M${s.x} 4V${r2(Math.min(8.6, b[1] + pad))}`, s.t, { dur: 420, width: 1.2 })
+  },
+})
+
+define('wifi', {
+  track: [[[0, 10], [6, 10], [12, 10]]],
+  receive(fx, s) {
+    if (at(s, 6, 10)) wifiWaves(fx, s.t)
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+  },
+  stop(fx, s) { wifiWaves(fx, s.t) },
+  emit(fx, s) {
+    if (at(s, 6, 10)) wifiWaves(fx, s.t)
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function wifiWaves(fx, t) {
+  fx.pop(fx.el(4), t, { k: 1.4 })
+  fx.trace('M4.59 7.09A2 2 0 0 1 7.41 7.09', t + 60, { dur: 420 })
+  fx.trace('M3.17 5.67A4 4 0 0 1 8.83 5.67', t + 150, { dur: 440 })
+  fx.trace('M1.76 4.26A6 6 0 0 1 10.24 4.26', t + 240, { dur: 460, width: 1.3 })
+}
+
+define('automaton', {
+  track: [
+    [[0, 6], [2.2, 6], [5, 6]],
+    [[5, 6], ...quad([7, 4], [9, 2.2], [11, 4]), [13, 6]],
+    [[13, 6], ...quad([11, 8], [9, 9.8], [7, 8]), [5, 6]],
+    [[13, 6], [15.8, 6], [18, 6]],
+    [[13, 6], [13, 8.8], [13, 12]],
+  ],
+  stop(fx, s) {
+    if (at(s, 5, 6)) {
+      fx.pop(fx.el(1), s.t, { k: 1.15 })
+      fx.pop(fx.el(2), s.t, { k: 1.8 })
+    }
+    if (at(s, 13, 6)) {
+      fx.pop(fx.el(4), s.t, { k: 1.18 })
+      fx.ring(13, 6, s.t, { r: 2.4, dur: 600 })
+    }
+  },
+})
+
+const bellLeft = cubic([0.5, 7.8], [4, 7.6], [5.6, 0.6], [8, 0.6], 12)
+const bellRight = cubic([8, 0.6], [10.4, 0.6], [12, 7.6], [15.5, 7.8], 12)
+// Normal distribution: the area under the curve fills behind the pulse,
+// slice by slice, wherever it runs; when the pulse leaves, the filled area
+// bursts outwards in small pieces.
+const bellCurve = [...bellLeft, ...bellRight.slice(1)]
+define('bell-curve', {
+  track: [
+    [[0, 8], ...bellCurve, [16, 8]],
+    [[4, 8], nearestX(bellLeft, 4)],
+    [[12, 8], nearestX(bellRight, 12)],
+    [[8, 0], [8, 0.6]],
+  ],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.passes) bellFill(fx)
+  },
+})
+function bellFill(fx) {
+  const tOut = fx.tOut
+  if (fx.busy('fill', tOut + 500)) return
+  const BURST = 420
+  const under = fx.el(0)
+  for (let i = 0; i < bellCurve.length - 1; i++) {
+    const p = bellCurve[i]
+    const q = bellCurve[i + 1]
+    const ta = fx.timeAt(p[0], p[1])
+    const tb = fx.timeAt(q[0], q[1])
+    if (ta == null || tb == null) continue
+    const t = Math.min(ta, tb)
+    // Each slice overlaps the next a little so no seams show between them.
+    const o = p[0] < q[0] ? 0.06 : -0.06
+    const el = fx.add('path', { d: `M${p[0]} 8L${p[0]} ${p[1]}L${r2(q[0] + o)} ${q[1]}L${r2(q[0] + o)} 8z` }, 'area', under)
+    const cx = (p[0] + q[0]) / 2 - 8
+    const cy = (p[1] + q[1] + 16) / 4 - 7.2
+    const l = Math.hypot(cx, cy) || 1
+    const k = 0.9 + Math.random() * 0.9
+    const d = Math.max(1, tOut - t)
+    const T = d + BURST
+    fx.drop(el, fx.animate(el, [
+      { transform: 'translate(0,0)', opacity: 0 },
+      { transform: 'translate(0,0)', opacity: 1, offset: Math.min(80, d) / T },
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1, offset: d / T, easing: 'cubic-bezier(.2,.8,.2,1)' },
+      { transform: `translate(${r2((cx / l) * k)}px,${r2((cy / l) * k - 0.3)}px) rotate(${r2((Math.random() - 0.5) * 30)}deg)`, opacity: 0 },
+    ], t, T, { easing: 'linear', fill: 'backwards' }))
+    el.style.transformBox = 'fill-box'
+    el.style.transformOrigin = 'center'
+  }
+  for (let k = 0; k < 6; k++) {
+    const x = 4 + Math.random() * 8
+    const from = [x, 6.6 + Math.random() * 1.2]
+    const a = -Math.PI * (0.15 + Math.random() * 0.7)
+    fx.particle(from, [r2(x + Math.cos(a) * 3), r2(from[1] + Math.sin(a) * 3)], tOut + 260, { dur: 420, cls: 'solid', r: 0.22 })
+  }
+}
+
+// Code: crossing the center, the lines are typed one after another.
+define('code', {
+  track: [[[0, 4], [1.2, 4], [6, 4], [10.8, 4], [12, 4]], [[6, 0], [6, 0.6], [6, 4], [6, 7.4], [6, 8]]],
+  stop(fx, s) {
+    if (!at(s, 6, 4)) return
+    ;['M2.4 2h4.4', 'M3.6 3.4h3.6', 'M3.6 4.8h5.2', 'M2.4 6.2h2.6'].forEach((d, k) => fx.trace(d, s.t + k * 70, { dur: 380 }))
+    fx.trace('M8 3.4h1.4', s.t + 120, { dur: 300, width: 1.4 })
+  },
+})
+
+// Isometric block: every edge the pulse runs along vibrates and the faces
+// that share it light up while the pulse is on it. At each corner, every
+// edge and face meeting there reacts too.
+const CV = { t: [5, 0], r1: [10, 3], r2: [10, 9], b: [5, 12], l2: [0, 9], l1: [0, 3], c: [5, 6] }
+const CUBE_FACES = [[CV.t, CV.r1, CV.c, CV.l1], [CV.l1, CV.c, CV.b, CV.l2], [CV.c, CV.r1, CV.r2, CV.b]]
+const CUBE_EDGES = [[CV.t, CV.r1], [CV.r1, CV.r2], [CV.r2, CV.b], [CV.b, CV.l2], [CV.l2, CV.l1], [CV.l1, CV.t], [CV.l1, CV.c], [CV.c, CV.r1], [CV.c, CV.b]]
+const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05
+const faceHasEdge = (f, a, b) => f.some((p, i) => {
+  const q = f[(i + 1) % f.length]
+  return (same(p, a) && same(q, b)) || (same(p, b) && same(q, a))
+})
+function cubeVibrate(fx, a, b, t, dur, amp) {
+  const el = fx.add('path', { d: `M${a[0]} ${a[1]}L${b[0]} ${b[1]}` }, 'accent')
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const nx = -(b[1] - a[1]) / l
+  const ny = (b[0] - a[0]) / l
+  const n = Math.max(4, Math.round(dur / 55))
+  const frames = [{ transform: 'translate(0,0)', opacity: 0 }]
+  for (let i = 1; i <= n; i++) {
+    const k = i / n
+    const m = i === n ? 0 : (i % 2 ? 1 : -1) * amp * (1 - k)
+    frames.push({ transform: `translate(${r2(nx * m)}px,${r2(ny * m)}px)`, opacity: k < 0.8 ? 1 : (1 - k) / 0.2 })
+  }
+  fx.drop(el, fx.animate(el, frames, t, dur, { easing: 'linear', fill: 'backwards' }))
+}
+function cubeFace(fx, f, t, hold) {
+  const el = fx.add('path', { d: `M${f.map(p => p.join(' ')).join('L')}z` }, 'solid', fx.el(1))
+  const T = hold + 340
+  fx.drop(el, fx.animate(el, [{ opacity: 0 }, { opacity: 0.28, offset: 80 / T }, { opacity: 0.28, offset: (80 + hold) / T }, { opacity: 0 }], t, T, { easing: 'ease-out', fill: 'backwards' }))
+}
+define('cube', {
+  track: [[[5, 0], [10, 3], [10, 9], [5, 12], [0, 9], [0, 3], [5, 0]], [[0, 3], [5, 6], [10, 3]], [[5, 6], [5, 12]]],
+  receive(fx, s) {
+    const st = fx.stops
+    for (let k = 0; k < st.length - 1; k++) {
+      const a = [st[k].x, st[k].y]
+      const b = [st[k + 1].x, st[k + 1].y]
+      const hold = Math.max(0, st[k + 1].t - st[k].t)
+      cubeVibrate(fx, a, b, st[k].t, Math.max(360, hold + 220), 0.35)
+      for (const f of CUBE_FACES) if (faceHasEdge(f, a, b)) cubeFace(fx, f, st[k].t, hold)
+    }
+    cubeCorner(fx, s)
+  },
+  stop(fx, s) { cubeCorner(fx, s) },
+  emit(fx, s) {
+    cubeCorner(fx, s)
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function cubeCorner(fx, s) {
+  const p = [s.x, s.y]
+  for (const [a, b] of CUBE_EDGES) if (same(a, p) || same(b, p)) cubeVibrate(fx, a, b, s.t, 300, 0.2)
+  for (const f of CUBE_FACES) if (f.some(q => same(q, p))) cubeFace(fx, f, s.t, 60)
+}
+
+define('matrix', {
+  track: [[[0, 0], [3, 2], [6, 5], [9, 8], [12, 10]], [[0, 5], [3, 5], [6, 5], [9, 5], [12, 5]]],
+  stop(fx, s) {
+    const el = fx.at(s.x, s.y)
+    if (!el) return
+    fx.pop(el, s.t, { k: 1.7 })
+    if (s.x === s.y + 1) fx.ring(s.x, s.y, s.t, { r: 0.8 })
+  },
+})
+
+define('mountain', {
+  track: [
+    [[0, 10], [0.5, 10], [4, 5.72], [5, 4.5], [7.2, 6.6], [10, 1.2], [12, 4.4], [15.5, 10], [16, 10]],
+    [[4, 10], [4, 5.72]],
+    [[12, 10], [12, 4.4]],
+    [[10, 0], [10, 1.2]],
+  ],
+  stop(fx, s) {
+    if (!at(s, 10, 1.2)) return
+    fx.pop(fx.el(2), s.t, { k: 1.25, origin: '50% 0%' })
+    fx.pop(fx.el(5), s.t + 80, { k: 1.25 })
+    fx.trace('M3 10c1.5-1 3.5-.8 4-1.8s1.6-2 2.6-2.6', s.t + 40, { dur: 600 })
+  },
+})
+
+// Neural network: a pulse only goes through if it crosses the whole network,
+// so from one input to the other it runs to the output and comes back.
+// Neurons fire as it passes. Whenever it moves right to left (from the
+// output towards the inputs, also on the way back between two inputs), an
+// error signal runs back over all the weights with it, layer by layer
+// (backpropagation), and each layer settles as it arrives.
+const neurons = { in: [[2, 3], [2, 7]], hid: [[7, 1.6], [7, 5], [7, 8.4]], out: [12, 5] }
+define('neural', {
+  track: [
+    [[0, 3], [2, 3]], [[0, 7], [2, 7]], [[12, 5], [14, 5]],
+    ...neurons.in.flatMap(a => neurons.hid.map(b => [a, b])),
+    ...neurons.hid.map(b => [b, neurons.out]),
+  ],
+  jitter: true,
+  via: (entry, exit) => (entry < 2 && exit < 2 ? neurons.out : null),
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    const st = fx.stops
+    const o = st.findIndex(q => q.x === neurons.out[0] && q.y === neurons.out[1])
+    if (o >= 0 && o < st.length - 1) neuralBackprop(fx, st.slice(o))
+  },
+  stop(fx, s) {
+    const el = fx.at(s.x, s.y)
+    fx.pop(el, s.t, { k: 1.35 })
+    fx.tint(el, s.t)
+  },
+})
+// st: the stops from the output onwards (output, hidden, input...). Each
+// layer's signal leaves when the pulse does, but never closer than LAYER ms
+// to the previous one, so the waves stay readable at full speed.
+function neuralBackprop(fx, st) {
+  const LAYER = 190
+  const t0 = st[0].t
+  const t1 = Math.max(t0 + LAYER, st[1] ? st[1].t : 0)
+  const t2 = Math.max(t1 + LAYER, st[2] ? st[2].t : 0)
+  for (const h of neurons.hid) fx.trace(`M${neurons.out[0]} ${neurons.out[1]}L${h[0]} ${h[1]}`, t0, { dur: t1 - t0 + 240, cls: 'line', width: 0.9 })
+  for (const h of neurons.hid) for (const i of neurons.in) fx.trace(`M${h[0]} ${h[1]}L${i[0]} ${i[1]}`, t1, { dur: t2 - t1 + 240, cls: 'line', width: 0.9 })
+  fx.squash(fx.at(...neurons.out), t0)
+  neurons.hid.forEach((h, k) => fx.squash(fx.at(...h), t1 + k * 30))
+  neurons.in.forEach((p, k) => fx.squash(fx.at(...p), t2 + k * 30))
+}
+
+const routeA = cubic([2.5, 10], [5, 10], [6, 7], [8.5, 7], 8)
+const routeB = cubic([8.5, 7], [11, 7], [11.5, 4], [13.5, 4], 8)
+define('route', {
+  track: [[[0, 10], ...routeA, ...routeB.slice(1), [14, 4], [16, 4]]],
+  stop(fx, s) {
+    if (at(s, 2.5, 10)) fx.shift(fx.el(2), s.t, 0, -0.7, { dur: 380 })
+    if (at(s, 8.5, 7)) fx.pop(fx.el(4), s.t, { k: 1.8 })
+    if (at(s, 14, 4)) fx.shift(fx.el(3), s.t, 0, -0.7, { dur: 380 })
+  },
+})
+
+// Fanctal (the circular fractal of the projects page, simplified like its
+// mosaic icon): the pulse runs the edges of the three recursed sectors.
+// Crossing a sector, its child disk beats and then its three grandchildren,
+// one after another, as if the construction repeated inwards; through the
+// center, all three generations answer at once.
+const FAN_SECTORS = [[-60, 0], [-180, -120], [60, 120]]
+define('fanctal', {
+  track: [
+    [[6, 6], [9, 0.8]], arc(6, 6, 6, -60, 0, 4), [[12, 6], [6, 6]],
+    [[6, 6], [3, 0.8]], arc(6, 6, 6, -120, -180, 4), [[0, 6], [6, 6]],
+    [[6, 6], [9, 11.2]], arc(6, 6, 6, 60, 120, 4), [[3, 11.2], [6, 6]],
+    [[3, 0], [3, 0.8]], [[9, 0], [9, 0.8]],
+  ],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    fanStop(fx, s)
+  },
+  stop(fx, s) { fanStop(fx, s) },
+  emit(fx, s) {
+    fanStop(fx, s)
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function fanStop(fx, s) {
+  const done = fx.__fan || (fx.__fan = new Set())
+  const center = at(s, 6, 6)
+  let a = (Math.atan2(s.y - 6, s.x - 6) * 180) / Math.PI
+  if (a > 179.5) a -= 360
+  FAN_SECTORS.forEach(([a0, a1], k) => {
+    if (done.has(k)) return
+    if (!center && !(a >= a0 - 0.5 && a <= a1 + 0.5)) return
+    done.add(k)
+    fx.pop(fx.el(4 + k), s.t, { k: 1.25 })
+    for (let n = 0; n < 3; n++) fx.pop(fx.el(7 + k * 3 + n), s.t + 110 + n * 50, { k: 1.8 })
+  })
+}
+
+// Kleene closure: the pulse always takes the loop once on its way through.
+const loop = cubic([3.9, 4.6], [2.6, 1.4], [7.4, 1.4], [6.1, 4.6], 10)
+define('sigma-star', {
+  track: [
+    [[0, 6], [3.2, 6]], [[6.8, 6], [10, 6]], [[5, 7.8], [5, 8]],
+    [...arc(5, 6, 1.8, 180, 231.8, 3).slice(0, -1), [3.9, 4.6]],
+    { pts: loop, cost: 0.25 },
+    [[6.1, 4.6], ...arc(5, 6, 1.8, 308.2, 360, 3).slice(1)],
+    arc(5, 6, 1.8, 0, 180, 8),
+  ],
+  stop(fx, s) {
+    if (at(s, 6.1, 4.6)) {
+      fx.pop(fx.el(1), s.t, { k: 1.2 })
+      fx.shift(fx.el(2), s.t - 140, 0, -0.35, { dur: 360 })
+    }
+  },
+})
+
+define('sorting', {
+  track: [[[0, 10], [1, 10], [3, 10], [5, 10], [6, 10], [7, 10], [9, 10], [11, 10], [12, 10]], [[11, 0], [11, 10]]],
+  stop(fx, s) {
+    if (at(s, 6, 10)) {
+      fx.shift(fx.el(3), s.t, 2, 0, { dur: 760, hold: 0.3 })
+      fx.shift(fx.el(4), s.t, -2, 0, { dur: 760, hold: 0.3 })
+      return
+    }
+    const bar = { 1: 1, 3: 2, 9: 5, 11: 6 }[s.x]
+    if (bar && s.y === 10) fx.pop(fx.el(bar), s.t, { k: 1.15, origin: '50% 100%' })
+  },
+})
+
+// Stopwatch: the pulse always laps the dial clockwise from its entry to its
+// exit, and the hand follows it round, then springs back to its mark.
+const WATCH = { pts: arc(6, 7, 5, -90, 270, 48), oneway: true }
+define('stopwatch', {
+  track: [WATCH, [[6, 0], [6, 2]], [[0, 7], [1, 7]], [[12, 7], [11, 7]]],
+  receive(fx, s) {
+    if (at(s, 6, 0)) fx.shift(fx.el(0), s.t, 0, 0.4, { dur: 260 })
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    watchHand(fx)
+  },
+  emit(fx, s) {
+    fx.pop(fx.el(5), s.t - 80, { k: 1.6 })
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function watchHand(fx) {
+  const dial = fx.stops.filter(q => Math.abs(Math.hypot(q.x - 6, q.y - 7) - 5) < 0.05)
+  if (dial.length < 2) return
+  const lead = 160
+  const start = dial[0].t - lead
+  const dur = dial[dial.length - 1].t + 360 - start
+  let prev = null
+  const frames = [{ transform: 'rotate(0deg)', offset: 0 }]
+  for (const q of dial) {
+    let a = (Math.atan2(q.y - 7, q.x - 6) * 180) / Math.PI + 45
+    if (prev == null) a = ((a + 540) % 360) - 180
+    else while (a < prev - 0.01) a += 360
+    prev = a
+    frames.push({ transform: `rotate(${a}deg)`, offset: (q.t - start) / dur })
+  }
+  frames.push({ transform: `rotate(${Math.round(prev / 360) * 360}deg)`, offset: 1 })
+  for (const el of [fx.el(3), fx.el(4)]) fx.animate(fx.pivot(el, 6, 7), frames, start, dur, { easing: 'linear' })
+}
+
+define('terminal', {
+  track: [[[0, 0], [8, 0], [16, 0], [16, 6], [16, 12], [8, 12], [0, 12], [0, 6], [0, 0]]],
+  receive(fx, s) {
+    ;[3, 4, 5].forEach((i, k) => fx.pop(fx.el(i), s.t + k * 60, { k: 1.6 }))
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+  },
+  emit(fx, s) {
+    fx.trace('M4.4 6.4h6.2', s.t - 260, { dur: 420 })
+    fx.trace('M1.6 9.6h4.6M7.4 9.6h3', s.t - 120, { dur: 420 })
+    fx.pop(fx.el(9), s.t - 60, { k: 1.4 })
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+
+// Turing tape, after the simulator in projects: a machine that complements
+// bits runs while the pulse crosses. The head and its read cell stay still
+// and the tape scrolls under them, one cell per step, towards where the
+// pulse goes. Each step reads (the head dips and the cell lights), writes
+// (the symbol under the head turns into the other one) and moves; on a blank
+// it halts. Then the tape fades back to how it was drawn.
+// Symbols: ring 0, dot 1, nothing for the blank.
+const TAPE = { from: -1, cells: [null, 0, 1, 1, 0, 1, null] }
+let tapeSeq = 0
+define('turing-tape', {
+  track: [[[0, 6], [2, 6], [4, 6], [6, 6], [8, 6], [10, 6], [12, 6], [14, 6], [16, 6]], [[4, 8], [4, 6]], [[12, 8], [12, 6]], [[10, 0], [10, 3], [10, 6]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    tapeRun(fx, s)
+  },
+  emit(fx, s) {
+    if (!fx.stops.some(q => q.entry)) tapeRun(fx, s)
+    fx.ring(s.x, s.y, s.t)
+  },
+})
+function tapeRun(fx, s) {
+  const exit = fx.stops.find(q => q.exit)
+  const first = fx.stops[0]
+  const dir = exit && exit.x < first.x - 0.01 ? -1 : exit && exit.x > first.x + 0.01 ? 1 : first.x < 8 ? 1 : -1
+  const step = Math.max(300, Math.min(720, ((exit ? exit.t : fx.tOut) - s.t) / 3))
+  if (fx.busy('tape', step * 5 + 900)) return
+  const t0 = s.t + 40
+  const head = fx.el(7)
+  const SVGNS = 'http://www.w3.org/2000/svg'
+  const id = `fx-tape-${++tapeSeq}`
+  const strip = fx.add('g', { 'clip-path': `url(#${id})` }, '', fx.el(6))
+  strip.removeAttribute('style')
+  const clip = document.createElementNS(SVGNS, 'clipPath')
+  clip.id = id
+  const box = document.createElementNS(SVGNS, 'rect')
+  for (const [k, v] of Object.entries({ x: 0, y: 4, width: 16, height: 4 })) box.setAttribute(k, v)
+  clip.appendChild(box)
+  strip.appendChild(clip)
+  const roll = document.createElementNS(SVGNS, 'g')
+  strip.appendChild(roll)
+  const lines = fx.el(1).cloneNode(false)
+  lines.setAttribute('d', [-8, -4, 0, 4, 8, 12, 16, 20, 24].map(x => `M${x} 4v4`).join(''))
+  roll.appendChild(lines)
+  const glyph = (v, k) => {
+    if (v == null) return null
+    const c = fx.el(v ? 3 : 2).cloneNode(false)
+    c.setAttribute('cx', 4 * (TAPE.from + k) + 2)
+    c.style.transformBox = 'fill-box'
+    c.style.transformOrigin = 'center'
+    roll.appendChild(c)
+    return c
+  }
+  const glyphs = TAPE.cells.map(glyph)
+  const at = 2 - TAPE.from
+  const plan = []
+  for (let k = at; TAPE.cells[k] != null; k += dir) plan.push(k)
+  const T = plan.length * step + step * 0.5
+  const hold = 420
+  const fade = 260
+  const total = T + hold + fade
+  const off = ms => Math.min(1, Math.max(0, ms / total))
+  const frames = [{ transform: 'translateX(0)', offset: 0 }]
+  plan.forEach((k, i) => {
+    const a = i * step
+    const x0 = -4 * dir * i
+    const x1 = -4 * dir * (i + 1)
+    frames.push({ transform: `translateX(${x0}px)`, offset: off(a + step * 0.62), easing: 'cubic-bezier(.5,0,.3,1)' })
+    frames.push({ transform: `translateX(${x1}px)`, offset: off(a + step) })
+    const tr = t0 + a
+    fx.animate(head, [{ transform: 'translateY(0)' }, { transform: 'translateY(.45px)', offset: 0.45 }, { transform: 'translateY(0)' }], tr, step * 0.4, { easing: 'ease-in-out' })
+    fx.area('M8 4h4v4H8z', tr, { dur: step * 0.6 })
+    const old = glyphs[k]
+    const born = glyph(1 - TAPE.cells[k], k)
+    const tw = tr + step * 0.22
+    fx.animate(old, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], tw, step * 0.18, { easing: 'ease-in', fill: 'forwards' })
+    fx.animate(born, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.35)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], tw + step * 0.12, step * 0.26, { fill: 'both' })
+  })
+  frames.push({ transform: `translateX(${-4 * dir * plan.length}px)`, offset: 1 })
+  fx.animate(roll, frames, t0, total, { easing: 'linear', fill: 'forwards' })
+  const th = t0 + plan.length * step
+  fx.animate(head, [{ transform: 'translateY(0)' }, { transform: 'translateY(.45px)', offset: 0.45 }, { transform: 'translateY(0)' }], th, step * 0.4, { easing: 'ease-in-out' })
+  fx.area('M8 4h4v4H8z', th, { dur: step * 0.6 })
+  fx.pop(head, th + step * 0.35, { k: 1.3, origin: '50% 0%' })
+  fx.ring(10, 1.4, th + step * 0.35, { r: 0.8 })
+  const tf = t0 + T + hold
+  fx.drop(strip, fx.animate(strip, [{ opacity: 1 }, { opacity: 1, offset: (tf - t0) / (total + 40) }, { opacity: 0 }], t0, total + 40, { easing: 'linear' }))
+  for (const i of [1, 2, 3, 4, 5]) {
+    fx.animate(fx.el(i), [{ opacity: 0 }, { opacity: 0, offset: (tf - t0) / total }, { opacity: 1 }], t0, total, { easing: 'linear', fill: 'backwards' })
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12"
+  data-anchors="0,0 16,0 0,12 16,12 8,0 8,12 0,6 16,6" data-weight="0.8"
+  data-title-es="Terminal" data-title-en="Terminal">
+  <rect x="0" y="0" width="16" height="3" class="area"/>
+  <rect x="0" y="0" width="16" height="12"/>
+  <path d="M0 3h16"/>
+  <circle cx="1.8" cy="1.5" r=".55" class="solid"/>
+  <circle cx="3.4" cy="1.5" r=".55" class="dot"/>
+  <circle cx="5" cy="1.5" r=".55" class="dot"/>
+  <path d="m1.6 5.2 1.6 1.2-1.6 1.2" class="accent"/>
+  <path d="M4.4 6.4h6.2"/>
+  <path d="M1.6 9.6h4.6M7.4 9.6h3" class="soft"/>
+  <rect x="11.6" y="8.8" width="1" height="1.6" class="solid"/>
+</svg>

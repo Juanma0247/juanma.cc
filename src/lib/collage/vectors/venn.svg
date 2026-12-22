@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10"
+  data-anchors="0,5 14,5 5,0 9,10"
+  data-title-es="Diagrama de Venn (conjuntos)" data-title-en="Venn diagram (sets)">
+  <path d="M7 1.54A4 4 0 0 1 7 8.46A4 4 0 0 1 7 1.54z" class="area"/>
+  <path d="M0 5h1M13 5h1M5 0v1M9 9v1"/>
+  <circle cx="5" cy="5" r="4"/>
+  <circle cx="9" cy="5" r="4" class="accent"/>
+  <circle cx="3.2" cy="5" r=".4" class="dot"/>
+  <circle cx="10.8" cy="5" r=".4" class="dot"/>
+</svg>

@@ -5,6 +5,12 @@ export interface I18n {
     scripts: string
     contact: string
     settings: string
+    about: string
+    brand: string
+    accessibility: string
+    tools: string
+    games: string
+    breadcrumb: string
   }
   sections: {
     tools: string
@@ -214,6 +220,24 @@ export interface I18n {
     restricted: string
     remaining: string
     gotIt: string
+  }
+  collage: {
+    sections: string
+    projects: string
+    tools: string
+    games: string
+    contact: string
+    about: string
+    a11y: string
+    theme: string
+    system: string
+    light: string
+    dark: string
+    language: string
+    animations: string
+    newBackground: string
+    more: string
+    goSpace: string
   }
   home: {
     tagline: string
@@ -434,6 +458,12 @@ export const en: I18n = {
     scripts: 'Scripts',
     contact: 'Contact',
     settings: 'Settings',
+    about: 'About me',
+    brand: 'Brand',
+    accessibility: 'Accessibility',
+    tools: 'Tools',
+    games: 'Games',
+    breadcrumb: 'Breadcrumb',
   },
   sections: {
     tools: 'Tools',
@@ -1532,6 +1562,24 @@ export const en: I18n = {
     restricted: 'The site turned on a temporary restriction, so for now you stay on this page.',
     remaining: 'Time remaining',
     gotIt: 'Got it',
+  },
+  collage: {
+    sections: 'Sections',
+    projects: 'Projects',
+    tools: 'Tools',
+    games: 'Games',
+    contact: 'Contact',
+    about: 'About me',
+    a11y: 'Accessibility',
+    theme: 'Theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+    language: 'Language',
+    animations: 'Animations',
+    newBackground: 'New background',
+    more: 'More settings (font and colors) →',
+    goSpace: 'Open Space',
   },
   home: {
     tagline: 'Computer Scientist · Math Enthusiast · UX/UI Designer · Full-Stack Developer · Hiker/Marathoner · Seasoned Minecraft Technician',

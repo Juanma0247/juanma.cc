@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8"
+  data-anchors="0,4 16,4"
+  data-title-es="Cifrado de Hill" data-title-en="Hill cipher">
+  <path d="M1 1H0v6h1M4 1h1v6H4"/>
+  <circle cx="1.75" cy="3" r=".45" class="dot"/>
+  <circle cx="3.25" cy="3" r=".45" class="dot"/>
+  <circle cx="1.75" cy="5" r=".45" class="dot"/>
+  <circle cx="3.25" cy="5" r=".45" class="solid"/>
+  <path d="M7 1h-.8v6H7M8.2 1H9v6h-.8" class="soft"/>
+  <path d="M7.2 3h.8M7.2 5h.8" class="soft"/>
+  <path d="M10.4 4h2.2M11.8 3.2l.8.8-.8.8" class="soft"/>
+  <path d="M14.8 1H14v6h.8M15.2 1h.8v6h-.8" class="accent"/>
+  <path d="M14.6 3h.8M14.6 5h.8" class="accent"/>
+</svg>

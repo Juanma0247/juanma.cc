@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 12"
+  data-anchors="5,0 10,3 10,9 5,12 0,9 0,3"
+  data-title-es="Bloque isométrico" data-title-en="Isometric block">
+  <path d="M5 0l5 3-5 3-5-3z" class="area"/>
+  <path d="M0 6l5 3M2.5 4.5v6M5 9l5-3M7.5 4.5v6" class="soft thin"/>
+  <path d="M5 0l5 3v6l-5 3-5-3V3z"/>
+  <path d="M0 3l5 3 5-3M5 6v6" class="accent"/>
+</svg>

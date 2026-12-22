@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 8"
+  data-anchors="0,4 14,4"
+  data-title-es="Expresión regular (diagrama de vías)" data-title-en="Regular expression (railroad diagram)">
+  <path d="M0 4h2.2M11.8 4H14"/>
+  <rect x="2.2" y="3" width="2.4" height="2" class="fill"/>
+  <path d="M4.6 4h1.2c.8 0 .8-2 1.6-2h.4M5.8 4c.8 0 .8 2 1.6 2h.4"/>
+  <rect x="7.8" y="1" width="2" height="2" class="fill"/>
+  <rect x="7.8" y="5" width="2" height="2" class="fill"/>
+  <path d="M9.8 2h.4c.8 0 .8 2 1.6 2M9.8 6h.4c.8 0 .8-2 1.6-2"/>
+  <path d="M11.2 4.4c0 3.2-6.8 3.2-6.8 0" class="accent"/>
+  <path d="M4.9 5.3l-.5-.9-.5.9" class="accent"/>
+</svg>

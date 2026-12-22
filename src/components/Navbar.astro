@@ -1,8 +1,6 @@
 ---
-import Icon from './Icon.astro'
 import Isotype from './Isotype.astro'
-import { SECTIONS } from '../data/nav'
-import type { NavSection } from '../data/nav'
+import { trailFor } from '../data/nav'
 
 interface Props {
   navTitle?: string
@@ -10,88 +8,36 @@ interface Props {
   titleKey?: string
 }
 
-const {
-  navTitle = 'Juanma',
-  titleHref = '',
-  titleKey = '',
-} = Astro.props
+const { navTitle = 'Juanma', titleHref = '', titleKey = '' } = Astro.props
 
-const pathname = Astro.url.pathname
-
-function getActiveSection(sections: NavSection[], path: string): NavSection | undefined {
-  if (path === '/') return sections.find(s => s.href === '/')
-  return sections.find(s => s.href !== '/' && path.startsWith(s.href))
-}
-
-const activeSection = getActiveSection(SECTIONS, pathname)
-
-// Subpages (they set `titleHref` to their parent) show a back button; every
-// other page shows the logo, which goes home. Either way the bar names only
-// the current page: the parent is one tap away, so no section label is shown.
-// Home keeps its title as a link because its titleHref is a shortcut to Space,
-// and its logo leads to the brand page.
-const isHome = pathname === '/'
-const isSubpage = !isHome && !!titleHref
-const titleLink = isHome && titleHref ? titleHref : ''
+// Breadcrumb: logo (home) / ancestors / current page. The current page is
+// plain text (aria-current), never a link. On narrow screens the ancestors
+// collapse into a chevron that goes up one level.
+const trail = titleHref ? trailFor(titleHref) : []
+const parent = trail.at(-1)
 ---
 
-<nav id="topbar" class="topbar" aria-label="Main navigation" data-i18n-aria-label="a11y.mainNav">
-
-  {isSubpage && (
-    <a class="topbar__back-btn" href={titleHref} aria-label="Go back" data-i18n-aria-label="a11y.goBack">
-      <Icon name="arrow-left" />
-    </a>
-  )}
-
-  <div class="topbar__identity">
-    {!isSubpage && (
-      <a class="topbar__logo-link" href={isHome ? '/brand' : '/'} aria-label={isHome ? 'See the brand' : 'Go home'} data-i18n-aria-label={isHome ? 'a11y.goBrand' : 'a11y.goHome'}>
+<nav id="topbar" class="topbar" aria-label="Breadcrumb" data-i18n-aria-label="nav.breadcrumb">
+  <ol class="topbar__trail">
+    <li class="topbar__home">
+      <a class="topbar__logo-link" href="/" aria-label="Go home" data-i18n-aria-label="a11y.goHome">
         <Isotype class="topbar__logo" />
       </a>
-    )}
-    {titleLink
-      ? <a class="topbar__title topbar__title--link" href={titleLink} data-i18n={titleKey || undefined}>{navTitle}</a>
-      : <span class="topbar__title" data-i18n={titleKey || undefined}>{navTitle}</span>}
-  </div>
-
-  <button class="topbar__menu-toggle" id="topbar-menu-toggle" aria-label="Toggle menu" aria-expanded="false" data-i18n-aria-label="a11y.toggleMenu">
-    <svg class="topbar__menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="12" cy="5" r="1.9" />
-      <circle cx="12" cy="12" r="1.9" />
-      <circle cx="12" cy="19" r="1.9" />
-    </svg>
-  </button>
-
-  <div class="topbar__nav" id="topbar-nav">
-    {SECTIONS.map(s => (
-      <a
-        href={s.href}
-        class={`topbar__navitem${s === activeSection ? ' topbar__navitem--active' : ''}`}
-        aria-current={s === activeSection ? 'page' : undefined}
-      >
-        <Icon name={s.featherIcon} />
-        <span data-i18n={`nav.${s.id}`}>{s.label}</span>
-      </a>
+    </li>
+    {trail.map(c => (
+      <li class="topbar__crumb topbar__crumb--ancestor">
+        <a href={c.href} data-i18n={c.key}>{c.label}</a>
+      </li>
     ))}
-  </div>
-
+    {parent && (
+      <li class="topbar__crumb topbar__crumb--up">
+        <a href={parent.href} aria-label={parent.label} data-i18n-aria-label={parent.key}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </a>
+      </li>
+    )}
+    <li class="topbar__crumb topbar__crumb--current">
+      <span class="topbar__title" aria-current="page" data-i18n={titleKey || undefined}>{navTitle}</span>
+    </li>
+  </ol>
 </nav>
-
-<script>
-  const toggleBtn = document.getElementById('topbar-menu-toggle') as HTMLButtonElement | null
-  const nav = document.getElementById('topbar-nav') as HTMLElement | null
-
-  if (toggleBtn && nav) {
-    toggleBtn.addEventListener('click', () => {
-      const isOpen = nav.classList.toggle('topbar__nav--open')
-      toggleBtn.setAttribute('aria-expanded', String(isOpen))
-    })
-
-    nav.querySelectorAll('.topbar__navitem').forEach(link => {
-      link.addEventListener('click', () => {
-        nav.classList.remove('topbar__nav--open')
-        toggleBtn.setAttribute('aria-expanded', 'false')
-      })
-    })
-  }
-</script>

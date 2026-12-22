@@ -25,6 +25,8 @@ interface Item {
   mono?: boolean
 }
 
+const anchors: Partial<Record<Item['category'], string>> = { t: 'tools', g: 'games' }
+
 const items: Item[] = [
   ...built.map(b => ({ title: b.name, labels: b.tags, size: b.size, href: `/projects/built/${b.slug}`, category: 'b' as const, iconSrc: b.logo, mono: b.mono })),
   ...projects.map(p => ({ title: p.title, titleKey: `cardTitles.${p.slug}`, labels: p.labels, size: p.size as BuiltSize, href: `/projects/${p.slug}`, category: 'p' as const, icon: iconFor(p.slug) })),
@@ -35,7 +37,7 @@ const items: Item[] = [
 
 <MainLayout title="Projects" titleKey="sections.projects" i18nRuntime={false}>
   <div class="mosaic-grid">
-    {items.map(item => (
+    {items.map((item, i) => (
       <MosaicCard
         href={item.href}
         title={item.title}
@@ -46,6 +48,7 @@ const items: Item[] = [
         icon={item.icon}
         iconSrc={item.iconSrc}
         mono={item.mono}
+        id={items.findIndex(x => x.category === item.category) === i ? anchors[item.category] : undefined}
       />
     ))}
   </div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
+  data-anchors="0,0 12,12 6,0 6,12 0,6 12,6"
+  data-title-es="Buscaminas" data-title-en="Minesweeper">
+  <rect x="8" y="4" width="4" height="8" class="area"/>
+  <rect x="4" y="8" width="4" height="4" class="area"/>
+  <path d="M4 0v12M8 0v12M0 4h12M0 8h12" class="soft"/>
+  <rect x="0" y="0" width="12" height="12"/>
+  <circle cx="2" cy="2" r=".45" class="dot"/>
+  <circle cx="6" cy="2" r=".45" class="dot"/>
+  <circle cx="1.4" cy="6" r=".45" class="solid"/>
+  <circle cx="2.6" cy="6" r=".45" class="solid"/>
+  <circle cx="2" cy="10" r=".45" class="dot"/>
+  <path d="M9.6 1v2.6M9 3.6h1.6"/>
+  <path d="M9.6 1l1.7.7-1.7.7z" class="solid"/>
+  <path d="M6 4.7v2.6M4.7 6h2.6M5.1 5.1l1.8 1.8M6.9 5.1 5.1 6.9"/>
+  <circle cx="6" cy="6" r=".85" class="dot"/>
+</svg>
