@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10"
+  data-anchors="7,0 0,9 14,9"
+  data-title-es="Árbol binario de búsqueda" data-title-en="Binary search tree">
+  <path d="M7 0v1M0 9h.8M13.2 9h.8"/>
+  <path d="M7 2.2L3.5 4.6M3.5 5.8L1.5 8.4M3.5 5.8L5.5 8.4M10.5 5.8L12.5 8.4" class="soft"/>
+  <path d="M7 2.2L10.5 4.6M10.5 5.8L9 8.4" class="accent"/>
+  <rect x="6.3" y="1" width="1.4" height="1.2" class="accent fill"/>
+  <rect x="2.8" y="4.6" width="1.4" height="1.2" class="fill"/>
+  <rect x="9.8" y="4.6" width="1.4" height="1.2" class="accent fill"/>
+  <rect x="0.8" y="8.4" width="1.4" height="1.2" class="fill"/>
+  <rect x="4.8" y="8.4" width="1.4" height="1.2" class="fill"/>
+  <rect x="8.3" y="8.4" width="1.4" height="1.2" class="solid"/>
+  <rect x="11.8" y="8.4" width="1.4" height="1.2" class="fill"/>
+</svg>

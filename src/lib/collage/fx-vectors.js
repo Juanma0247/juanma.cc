@@ -34,6 +34,7 @@ const cubic = (p0, p1, p2, p3, n = 10) => {
 const quad = (p0, p1, p2, n = 8) => cubic(p0, [p0[0] + (2 / 3) * (p1[0] - p0[0]), p0[1] + (2 / 3) * (p1[1] - p0[1])], [p2[0] + (2 / 3) * (p1[0] - p2[0]), p2[1] + (2 / 3) * (p1[1] - p2[1])], p2, n)
 const nearestX = (pts, x) => pts.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b))
 const at = (s, x, y, r = 0.3) => Math.hypot(s.x - x, s.y - y) <= r
+const dOf = (fx, i) => fx.el(i)?.getAttribute('d') || ''
 
 // Cantor: the pulse runs the zigzag; every coordinate point it crosses
 // splits and closes again behind it. It goes only as far as the blue point
@@ -800,3 +801,81 @@ function tapeRun(fx, s) {
     fx.animate(fx.el(i), [{ opacity: 0 }, { opacity: 0, offset: (tf - t0) / total }, { opacity: 1 }], t0, total, { easing: 'linear', fill: 'backwards' })
   }
 }
+
+// Bernoulli: wherever the pulse is, a bar measures the gap between the
+// curve and its tangent: it never closes except at the tangency point.
+const BF = x => 6 - (0.55 * (Math.exp(0.3 * (x - 5)) - 1)) / 0.3
+const BL = x => 6 - 0.55 * (x - 5)
+const B_CURVE = []
+for (let x = 2; x < 9.8; x += 0.6) B_CURVE.push(P(x, BF(x)))
+B_CURVE.push(P(9.84, BF(9.84)), [10, 0])
+define('bernoulli', {
+  track: [[[0, 9], [2, 9], [2, 7.65], [2, 7.09]], [[2, 7.09], ...B_CURVE.slice(1)], [[2, 7.65], ...[3.2, 4.4, 6.2, 7.4, 8.6].map(x => P(x, BL(x))), [14, 1]]],
+  stop(fx, s) {
+    if (s.x <= 2.2 || s.x >= 9.8) return
+    if (Math.abs(s.x - 5) < 0.31) {
+      fx.pop(fx.el(4), s.t, { k: 1.8 })
+      fx.ring(5, 6, s.t)
+      return
+    }
+    fx.trace(`M${r2(s.x)} ${r2(BL(s.x))}V${r2(BF(s.x))}`, s.t, { dur: 460, width: 1.2 })
+  },
+})
+
+// Arcur: the hanger swings on its hook and the price tag flutters.
+define('boutique', {
+  track: [
+    [[8, 0], [7.9, 0.3], [7.1, 1.1], [7, 2.2], [7, 3.2]],
+    [[7, 3.2], [4.3, 4.6], [1.6, 6]], [[7, 3.2], [9.7, 4.6], [12.4, 6]],
+    [[0, 6], [1.6, 6], [7, 6], [12.4, 6], [14, 6]],
+  ],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('swing', 1300)) return
+    for (const i of [1, 2, 3]) fx.swing(fx.el(i), s.t, 7, 7, 2.2, { dur: 1200 })
+    for (const i of [4, 5]) fx.swing(fx.el(i), s.t, 16, 11, 8.2, { dur: 1200 })
+  },
+})
+
+// Android: the screen lights up and a notification drops in.
+define('android', {
+  track: [[[4, 0], [4, 0.4], [4, 1.2], [4, 7], [4, 13.6], [4, 14]], [[0, 7], [0.8, 7], [4, 7], [7.2, 7], [8, 7]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('screen', 900)) return
+    fx.area('M1.6 2h4.8v9.6H1.6z', s.t, { dur: 700 })
+    fx.fly(fx.el(3), s.t + 120, 0, -1.6, { back: true, dur: 460 })
+    fx.trace('M2.4 5.4h3.2', s.t + 300, { dur: 380 })
+    fx.trace('M2.4 6.6h2.2', s.t + 380, { dur: 380 })
+  },
+})
+
+// Design (Bézier): the handles swing and the curve is redrawn over them.
+const BZ = cubic([1, 8], [4, 1], [9, 9], [13, 2], 14)
+define('bezier', {
+  track: [[[0, 8], ...BZ, [14, 2]], [[1, 8], [4, 1], [4, 0]], [[13, 2], [9, 9], [9, 10]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('handles', 1200)) return
+    fx.swing(fx.el(1), s.t, 16, 1, 8, { dur: 1100 })
+    fx.swing(fx.el(3), s.t, 16, 1, 8, { dur: 1100 })
+    fx.swing(fx.el(2), s.t + 120, -16, 13, 2, { dur: 1100 })
+    fx.swing(fx.el(4), s.t + 120, -16, 13, 2, { dur: 1100 })
+    fx.trace(dOf(fx, 5), s.t + 200, { dur: 900, width: 1.3 })
+  },
+  stop(fx, s) {
+    if (at(s, 1, 8)) fx.pop(fx.el(6), s.t, { k: 1.6 })
+    if (at(s, 13, 2)) fx.pop(fx.el(7), s.t, { k: 1.6 })
+  },
+})
+
+// Binary search tree: each node the pulse visits is compared (pops), like a
+// search going down a branch.
+const TN = [[7, 1.6], [3.5, 5.2], [10.5, 5.2], [1.5, 9], [5.5, 9], [9, 9], [12.5, 9]]
+define('binary-tree', {
+  track: [[[7, 0], TN[0]], [TN[0], TN[1], TN[3]], [TN[1], TN[4]], [TN[0], TN[2], TN[5]], [TN[2], TN[6]], [[0, 9], TN[3]], [TN[6], [14, 9]]],
+  stop(fx, s) {
+    const n = TN.find(([x, y]) => at(s, x, y))
+    if (n) fx.pop(fx.at(n[0], n[1], 0.2), s.t, { k: 1.5 })
+  },
+})

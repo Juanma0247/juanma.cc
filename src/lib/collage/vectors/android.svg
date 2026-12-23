@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 14"
+  data-anchors="4,0 4,14 0,7 8,7"
+  data-title-es="Apps Android" data-title-en="Android apps">
+  <path d="M4 0v.4M4 13.6v.4M0 7h.8M7.2 7H8"/>
+  <rect x=".8" y=".4" width="6.4" height="13.2" rx="1.2"/>
+  <rect x="1.6" y="2" width="4.8" height="9.6" class="soft"/>
+  <rect x="2.2" y="2.6" width="3.6" height="1.4" rx=".4" class="accent fill"/>
+  <path d="M2.4 5.4h3.2M2.4 6.6h2.2" class="soft"/>
+  <path d="M3.2 12.6h1.6"/>
+  <circle cx="4" cy="1.2" r=".25" class="dot"/>
+</svg>

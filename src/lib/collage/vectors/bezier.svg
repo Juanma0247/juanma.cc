@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10"
+  data-anchors="0,8 14,2 4,0 9,10"
+  data-title-es="Diseño y UX/UI (curva de Bézier)" data-title-en="Design and UX/UI (Bézier curve)">
+  <path d="M0 8h.6M13.4 2h.6M4 0v.6M9 9.4v.6"/>
+  <path d="M1 8 4 1" class="soft thin"/>
+  <path d="M13 2 9 9" class="soft thin"/>
+  <circle cx="4" cy="1" r=".45" class="dot"/>
+  <circle cx="9" cy="9" r=".45" class="dot"/>
+  <path d="M1 8C4 1 9 9 13 2" class="accent"/>
+  <rect x=".55" y="7.55" width=".9" height=".9" class="fill"/>
+  <rect x="12.55" y="1.55" width=".9" height=".9" class="fill"/>
+</svg>
