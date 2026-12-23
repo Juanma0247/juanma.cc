@@ -23,6 +23,7 @@ body.is-home { overflow: hidden; overscroll-behavior: none; }
   background-size: calc(var(--u) * 4) calc(var(--u) * 4);
   background-position: center;
 }
+html:not(.cg-grid-on) .cg-grid { display: none; }
 .cg-layer { z-index: 1; fill: none; stroke: var(--v-line); stroke-width: var(--sw, 0.12); stroke-linecap: round; stroke-linejoin: round; }
 .cg-svg { z-index: 6; overflow: visible; fill: none; stroke-width: var(--sw, 0.12); }
 .cg-chunk {

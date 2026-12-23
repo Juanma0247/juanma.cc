@@ -241,6 +241,7 @@ export interface I18n {
     dark: string
     language: string
     animations: string
+    grid: string
     more: string
     goSpace: string
   }
@@ -1588,6 +1589,7 @@ export const en: I18n = {
     dark: 'Dark',
     language: 'Language',
     animations: 'Animations',
+    grid: 'Dot grid',
     more: 'More settings (font and colors)',
     goSpace: 'Open Space',
   },
