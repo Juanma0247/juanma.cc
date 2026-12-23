@@ -14,24 +14,24 @@ interface SocialLink {
   download?: string
 }
 
-const whatsappNumber = '573229130427'
+const whatsappNumber = '573042473007'
 const whatsappMessage = '¡Hola Juan Manuel! Te escribo desde tu página juanma.cc, me gustaría contactarte.'
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
 
-const gmailTo = 'juanmanueldiazgomez247@gmail.com'
+const gmailTo = 'juanma@juanma.cc'
 const gmailSubject = 'Contacto desde juanma.cc'
 const gmailBody = 'Hola Juan Manuel,\n\nTe escribo desde tu página juanma.cc.\n\n\nSaludos.'
 const gmailHref = mailHref(gmailSubject, gmailBody, gmailTo)
 
 const links: SocialLink[] = [
-  { id: 'whatsapp', name: 'WhatsApp', handle: '+57 322 913 0427', color: '#25D366', icon: '/img/whatsapp.svg', href: whatsappHref },
+  { id: 'whatsapp', name: 'WhatsApp', handle: '+57 304 247 3007', color: '#25D366', icon: '/img/whatsapp.svg', href: whatsappHref },
   { id: 'gmail', name: 'Gmail', handle: gmailTo, color: '#EA4335', icon: '/img/gmail.svg', href: gmailHref },
   { id: 'discord', name: 'Discord', handle: 'juanma247', color: '#5865F2', icon: '/img/discord.svg', href: 'https://discord.com/users/751601938851692596' },
   { id: 'facebook', name: 'Facebook', handle: 'juanmanuel.diazgomez.1217', color: '#1877F2', icon: '/img/facebook.svg', href: 'https://www.facebook.com/juanmanuel.diazgomez.1217/' },
   { id: 'github', name: 'GitHub', handle: '@Juanma0247', color: '#181717', icon: '/img/github.svg', href: 'https://github.com/Juanma0247' },
   { id: 'linkedin', name: 'LinkedIn', handle: 'juanma247', color: '#0A66C2', icon: '/img/linkedin.svg', href: 'https://www.linkedin.com/in/juanma247/' },
   { id: 'orcid', name: 'ORCID', handle: '0009-0005-0892-0631', color: '#A6CE39', icon: '/img/orcid.svg', href: 'https://orcid.org/0009-0005-0892-0631' },
-  { id: 'vcard', name: 'Save contact', nameKey: 'contact.saveContact', handle: 'Juan Diaz · +57 322 913 0427', color: 'var(--color-primary)', icon: '/img/contact-card.svg', href: '/contact/juan-manuel-diaz.vcf', download: 'Juan-Diaz.vcf' },
+  { id: 'vcard', name: 'Save contact', nameKey: 'contact.saveContact', handle: 'Juan Diaz · +57 304 247 3007', color: 'var(--color-primary)', icon: '/img/contact-card.svg', href: '/contact/juan-manuel-diaz.vcf', download: 'Juan-Diaz.vcf' },
 ]
 ---
 
