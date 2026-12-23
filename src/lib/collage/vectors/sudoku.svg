@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
+  data-anchors="0,6 12,6 6,0 6,12"
+  data-title-es="Sudoku" data-title-en="Sudoku">
+  <rect x="0" y="5.33" width="12" height="1.34" class="area"/>
+  <rect x="5.33" y="0" width="1.34" height="12" class="area"/>
+  <path d="M1.33 0v12M0 1.33h12M2.67 0v12M0 2.67h12M5.33 0v12M0 5.33h12M6.67 0v12M0 6.67h12M9.33 0v12M0 9.33h12M10.67 0v12M0 10.67h12" class="soft thin"/>
+  <path d="M4 0v12M8 0v12M0 4h12M0 8h12"/>
+  <rect x="0" y="0" width="12" height="12"/>
+  <circle cx="0.67" cy="0.67" r=".3" class="dot"/>
+  <circle cx="3.33" cy="2" r=".3" class="dot"/>
+  <circle cx="10" cy="0.67" r=".3" class="dot"/>
+  <circle cx="7.33" cy="3.33" r=".3" class="dot"/>
+  <circle cx="2" cy="4.67" r=".3" class="dot"/>
+  <circle cx="0.67" cy="6" r=".3" class="dot"/>
+  <circle cx="3.33" cy="6" r=".3" class="dot"/>
+  <circle cx="8.67" cy="6" r=".3" class="dot"/>
+  <circle cx="11.33" cy="6" r=".3" class="dot"/>
+  <circle cx="6" cy="8.67" r=".3" class="dot"/>
+  <circle cx="10" cy="7.33" r=".3" class="dot"/>
+  <circle cx="4.67" cy="10" r=".3" class="dot"/>
+  <circle cx="11.33" cy="11.33" r=".3" class="dot"/>
+  <circle cx="2" cy="11.33" r=".3" class="dot"/>
+  <circle cx="8.67" cy="10" r=".3" class="dot"/>
+  <circle cx="6" cy="6" r=".42" class="solid"/>
+</svg>

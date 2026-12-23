@@ -1275,3 +1275,66 @@ define('latex', {
     glyph(fx, G[to](x, 4), cls, t + 150, 970, 220)
   },
 })
+
+// Sudoku: the pulse wanders across the grid (any route, through a random
+// cell) and examines every cell it crosses: its box lights up and the clues
+// of its row, column and box answer, as when checking a candidate.
+const SU = k => r2((k + 0.5) * 4 / 3)
+const SU_C = Array.from({ length: 9 }, (_, k) => SU(k))
+const SU_TRACK = []
+for (let j = 0; j < 9; j++) {
+  const y = SU_C[j]
+  SU_TRACK.push(j === 4 ? [[0, y], ...SU_C.map(x => [x, y]), [12, y]] : SU_C.map(x => [x, y]))
+  SU_TRACK.push(j === 4 ? [[y, 0], ...SU_C.map(v => [y, v]), [y, 12]] : SU_C.map(v => [y, v]))
+}
+const suCell = v => Math.min(8, Math.max(0, Math.floor(v / (4 / 3))))
+define('sudoku', {
+  track: SU_TRACK,
+  jitter: true,
+  via: () => [SU_C[Math.floor(Math.random() * 9)], SU_C[Math.floor(Math.random() * 9)]],
+  stop(fx, s) {
+    if (s.x <= 0 || s.x >= 12 || s.y <= 0 || s.y >= 12) return
+    const ci = suCell(s.x), cj = suCell(s.y)
+    const bi = Math.floor(ci / 3), bj = Math.floor(cj / 3)
+    fx.area(`M${bi * 4} ${bj * 4}h4v4h-4z`, s.t, { dur: 320 })
+    for (let i = 5; i <= 19; i++) {
+      const el = fx.el(i)
+      const x = suCell(+el.getAttribute('cx')), y = suCell(+el.getAttribute('cy'))
+      if (x === ci || y === cj || (Math.floor(x / 3) === bi && Math.floor(y / 3) === bj)) fx.pop(el, s.t, { k: 1.7, dur: 300 })
+    }
+    if (ci === 4 && cj === 4) fx.pop(fx.el(20), s.t, { k: 1.8 })
+  },
+})
+
+// String tool (a chain): as the pulse goes along, each connecting link
+// lifts out of the two links it joins, so the chain comes apart link by
+// link, and then every link drops back into place and the chain rejoins.
+const CH_BIG = [3.3, 9.1, 14.9, 20.7]
+const CH_CON = [[6.2, 5], [12, 6], [17.8, 7]]
+define('string-tool', {
+  track: [[[0, 4], [1, 4], [3.3, 4], [6.2, 4], [9.1, 4], [12, 4], [14.9, 4], [17.8, 4], [20.7, 4], [23, 4], [24, 4]], [[12, 8], [12, 5.2], [12, 4]]],
+  stop(fx, s) {
+    const con = CH_CON.find(([x]) => at(s, x, 4, 0.1))
+    if (con) {
+      fx.shift(fx.el(con[1]), s.t - 40, 0, -2.9, { dur: 1100, hold: 0.45 })
+      fx.ring(con[0], 4, s.t, { r: 0.8 })
+    }
+    const big = CH_BIG.findIndex(x => at(s, x, 4, 0.1))
+    if (big >= 0) fx.tint(fx.el(1 + big), s.t, { dur: 420 })
+  },
+})
+
+// Ludix (user manual): a part of a web page is cut out along the dashed line
+// and pasted into the manual instead of a screenshot; it lifts a little, the
+// manual lines are written around it and its button answers.
+define('ludix', {
+  track: [[[0, 6], [1, 6], [4, 6], [5.4, 7], [9.8, 7], [13, 7], [14, 7]], [[4, 0], [4, 1], [4, 6], [4, 11], [4, 12]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('cutout', 1300)) return
+    fx.trace('M4.8 4h8.8v5H4.8z', s.t, { dur: 700, width: 1.2 })
+    for (let i = 3; i <= 9; i++) fx.shift(fx.el(i), s.t + 320, 0.35, -0.35, { dur: 760, hold: 0.35 })
+    ;['M2.2 2.4h3.6', 'M2.2 3.6h5', 'M2.2 9h5', 'M2.2 10h3.2'].forEach((d, k) => fx.trace(d, s.t + 420 + k * 90, { dur: 380, cls: 'soft' }))
+    fx.pop(fx.el(9), s.t + 900, { k: 1.25 })
+  },
+})

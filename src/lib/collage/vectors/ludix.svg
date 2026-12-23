@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12"
+  data-anchors="0,6 14,7 4,0 4,12"
+  data-title-es="Ludix (manual de usuario con recortes web)" data-title-en="Ludix (user manual with web cutouts)">
+  <path d="M0 6h1M13 7h1M4 0v1M4 11v1"/>
+  <path d="M1 1h7.4v10H1z"/>
+  <path d="M2.2 2.4h3.6M2.2 3.6h5M2.2 9h5M2.2 10h3.2" class="soft thin"/>
+  <rect x="5.4" y="4.6" width="7.6" height="3.8" rx=".4" class="fill"/>
+  <path d="M5.4 5.7h7.6"/>
+  <circle cx="6.2" cy="5.15" r=".2" class="dot"/>
+  <circle cx="6.9" cy="5.15" r=".2" class="dot"/>
+  <circle cx="7.6" cy="5.15" r=".2" class="dot"/>
+  <path d="M6.3 7.05h2.6" class="soft"/>
+  <rect x="9.8" y="6.5" width="2.4" height="1.1" rx=".55" class="solid"/>
+  <rect x="4.8" y="4" width="8.8" height="5" rx=".6" class="soft dash"/>
+</svg>
