@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8"
+  data-anchors="0,4 12,4"
+  data-title-es="Ajustes web (Space)" data-title-en="Web settings (Space)">
+  <path d="M1.4 1.6h9.2M0 4h12M1.4 6.4h9.2" class="soft"/>
+  <path d="M1.4 1.6H4.4" class="accent"/>
+  <path d="M0 4H8.2" class="accent"/>
+  <path d="M1.4 6.4H6" class="accent"/>
+  <circle cx="4.4" cy="1.6" r=".8" class="fill"/>
+  <circle cx="8.2" cy="4" r=".8" class="fill"/>
+  <circle cx="6" cy="6.4" r=".8" class="fill"/>
+</svg>

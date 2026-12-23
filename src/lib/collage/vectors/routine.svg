@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 6"
+  data-anchors="0,3 16,3"
+  data-title-es="Rutina (Space)" data-title-en="Routine (Space)">
+  <path d="M0 3h1.4M14.6 3H16"/>
+  <path d="M4.2 3h7.6"/>
+  <path d="M5.6 2.5v1M6.4 2.5v1M9.6 2.5v1M10.4 2.5v1" class="soft thin"/>
+  <rect x="1.4" y=".8" width="1.4" height="4.4" rx=".3"/>
+  <rect x="2.8" y="1.4" width="1.4" height="3.2" rx=".3" class="accent fill"/>
+  <rect x="13.2" y=".8" width="1.4" height="4.4" rx=".3"/>
+  <rect x="11.8" y="1.4" width="1.4" height="3.2" rx=".3" class="accent fill"/>
+</svg>

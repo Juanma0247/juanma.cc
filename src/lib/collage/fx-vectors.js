@@ -35,6 +35,7 @@ const quad = (p0, p1, p2, n = 8) => cubic(p0, [p0[0] + (2 / 3) * (p1[0] - p0[0])
 const nearestX = (pts, x) => pts.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b[0] - x) ? p : b))
 const at = (s, x, y, r = 0.3) => Math.hypot(s.x - x, s.y - y) <= r
 const dOf = (fx, i) => fx.el(i)?.getAttribute('d') || ''
+const each = (list, fn) => list.forEach(fn)
 
 // Cantor: the pulse runs the zigzag; every coordinate point it crosses
 // splits and closes again behind it. It goes only as far as the blue point
@@ -877,5 +878,295 @@ define('binary-tree', {
   stop(fx, s) {
     const n = TN.find(([x, y]) => at(s, x, y))
     if (n) fx.pop(fx.at(n[0], n[1], 0.2), s.t, { k: 1.5 })
+  },
+})
+
+// Recursive concatenation: when a pulse comes in, each row is copied twice
+// into the row below, so the word doubles on the way down.
+function concatCopy(fx, d, y0, dxs, t) {
+  for (const dx of dxs) {
+    const p = fx.add('path', { d }, 'accent')
+    fx.drop(p, fx.animate(p, [
+      { transform: 'translate(0,0)', opacity: 1 },
+      { transform: `translate(${dx}px,3px)`, opacity: 1, offset: 0.7 },
+      { transform: `translate(${dx}px,3px)`, opacity: 0 },
+    ], t, 520, { easing: 'cubic-bezier(.4,0,.2,1)' }))
+  }
+}
+define('recursive-concat', {
+  track: [
+    [[8, 0], [8, 2]], [[6.4, 2], [8, 2], [9.6, 2]],
+    [[6.4, 2], [4.8, 5]], [[9.6, 2], [11.2, 5]], [[4.8, 5], [8, 5], [11.2, 5]],
+    [[4.8, 5], [1.6, 8]], [[11.2, 5], [14.4, 8]],
+    [[0, 8], [1.6, 8], [4.8, 8], [8, 8], [11.2, 8], [14.4, 8], [16, 8]],
+  ],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('concat', 1300)) return
+    concatCopy(fx, dOf(fx, 1), 2, [-1.6, 1.6], s.t)
+    fx.tint(fx.el(3), s.t + 420, { dur: 420 })
+    concatCopy(fx, dOf(fx, 3), 5, [-3.2, 3.2], s.t + 480)
+    fx.tint(fx.el(5), s.t + 900, { dur: 460 })
+    fx.tint(fx.el(6), s.t + 900, { dur: 460 })
+  },
+})
+
+// Pi: the wheel rolls exactly one turn along the line (three diameters and
+// a bit) while its rim point traces the cycloid, then rolls back.
+define('pi', {
+  track: [[[0, 8], [2, 8], [5, 8], [8, 8], [11, 8], [11.42, 8], [16, 8]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('roll', 2000)) return
+    const roll = [
+      { transform: 'translate(0px,0px) rotate(0deg)' },
+      { transform: 'translate(9.42px,0px) rotate(360deg)', offset: 0.5 },
+      { transform: 'translate(9.42px,0px) rotate(360deg)', offset: 0.6 },
+      { transform: 'translate(0px,0px) rotate(0deg)' },
+    ]
+    for (const i of [5, 6, 7]) fx.animate(fx.pivot(fx.el(i), 2, 6.5), roll, s.t, 1900, { easing: 'ease-in-out' })
+    fx.trace(dOf(fx, 1), s.t, { dur: 2000, width: 1.1 })
+    each([5, 8, 11], (x, k) => fx.trace(`M${x} 7.1v1.8`, s.t + 280 + k * 300, { dur: 360 }))
+  },
+})
+
+// Crop diagnosis: a scan line sweeps the leaf; when it reaches the lesion,
+// the lesion flashes and a detection box frames it.
+define('crop-diagnosis', {
+  track: [[[0, 6], [2.4, 6], [6, 6], [10.2, 6], [12, 6]], [[6, 12], [6, 8.6], [6, 6]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('scan', 1200)) return
+    const line = fx.add('path', { d: 'M1.6 2H10.4' }, 'accent')
+    fx.drop(line, fx.animate(line, [
+      { transform: 'translateY(0px)', opacity: 0 },
+      { transform: 'translateY(1px)', opacity: 1, offset: 0.12 },
+      { transform: 'translateY(7px)', opacity: 1, offset: 0.88 },
+      { transform: 'translateY(8px)', opacity: 0 },
+    ], s.t, 760, { easing: 'linear' }))
+    const hit = s.t + 300
+    fx.pop(fx.el(6), hit, { k: 2 })
+    fx.ring(7.9, 4.7, hit, { r: 0.8 })
+    fx.mark(fx.add('rect', { x: 6.9, y: 3.7, width: 2, height: 2 }, 'accent'), hit + 60, hit + 700, { k: 1.3 })
+  },
+})
+
+// Icfes: the pencil marks the answer of the row the pulse runs along:
+// every bubble it crosses is filled, and the pencil dips as it writes.
+const ICFES_X = [1.8, 4, 6.2, 8.4]
+define('icfes', {
+  track: [[[0, 6], ...ICFES_X.map(x => [x, 6]), [12, 6], [14, 6]], [[12, 0], [12, 1], [12, 6]]],
+  stop(fx, s) {
+    if (at(s, 12, 6)) {
+      for (const i of [13, 14, 15, 16]) fx.shift(fx.el(i), s.t, -0.3, 0.6, { dur: 300 })
+      return
+    }
+    if (!ICFES_X.some(x => at(s, x, 6, 0.1))) return
+    const filled = fx.at(s.x, s.y, 0.1)
+    if (filled && (filled.getAttribute('style') || '').includes('--v-accent')) {
+      fx.pop(filled, s.t, { k: 1.5 })
+      return
+    }
+    fx.mark(fx.add('ellipse', { cx: s.x, cy: s.y, rx: 0.8, ry: 0.5 }, 'solid'), s.t, s.t + 520, { k: 1.2 })
+  },
+})
+
+// UNISMP: each step of the podium lights up as the pulse passes under it,
+// and the crown on the winner jumps.
+define('unismp', {
+  track: [[[0, 11], [3.3, 11], [7, 11], [10.7, 11], [14, 11]], [[7, 12], [7, 11]]],
+  stop(fx, s) {
+    if (at(s, 3.3, 11)) fx.area('M1.4 11V7.6h3.8V11z', s.t, { dur: 520 })
+    if (at(s, 10.7, 11)) fx.area('M8.8 11V8.4h3.8V11z', s.t, { dur: 520 })
+    if (at(s, 7, 11)) crownJump(fx, s.t)
+  },
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (at(s, 7, 12)) crownJump(fx, s.t)
+  },
+})
+function crownJump(fx, t) {
+  fx.area('M5.2 11V5.6h3.6V11z', t, { dur: 620 })
+  for (const i of [3, 4, 5, 6]) fx.shift(fx.el(i), t + 60, 0, -0.9, { dur: 480 })
+  each([4, 5, 6], (i, k) => fx.pop(fx.el(i), t + 260 + k * 70, { k: 1.7 }))
+}
+
+// El Cóndor: the plot map of the project. When a pulse arrives, the lot for
+// sale is delimited again: its vertices are placed one by one, the outline
+// is drawn between them and the lot fills. The vertices the pulse crosses
+// on the boundaries answer.
+const LOT = [[9, 1], [15, 2], [15, 7], [8, 6]]
+define('land-map', {
+  track: [
+    [[0, 6], [1, 6], [4.5, 6], [8, 6], [15, 7], [16, 7]],
+    [[9, 0], [9, 1], [8, 6], [6, 11], [6, 12]],
+  ],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('delimit', 1300)) return
+    LOT.forEach(([x, y], k) => fx.pop(fx.at(x, y, 0.2), s.t + k * 180, { k: 1.8 }))
+    fx.trace('M9 1l6 1v5L8 6z', s.t + 60, { dur: 760, width: 1.2 })
+    fx.area('M9 1l6 1v5L8 6z', s.t + 760, { dur: 520 })
+  },
+  stop(fx, s) {
+    if (LOT.some(([x, y]) => at(s, x, y))) fx.ring(s.x, s.y, s.t, { r: 0.8 })
+    if (at(s, 4.5, 6)) fx.area('M1 6h7l-2 5-5-1z', s.t, { dur: 420 })
+  },
+})
+
+// Prevensur: the capsule opens as the pulse goes through it and spills its
+// granules, then closes; the tablet answers with a bounce.
+define('pharmacy', {
+  track: [[[0, 4], [1, 4], [5.5, 4], [10.2, 4], [11.6, 4], [13, 4], [14, 4]]],
+  stop(fx, s) {
+    if (at(s, 5.5, 4)) {
+      fx.shift(fx.el(1), s.t, -0.7, 0, { dur: 700, hold: 0.3 })
+      fx.shift(fx.el(2), s.t, 0.7, 0, { dur: 700, hold: 0.3 })
+      each([[5.5, 1], [6.3, 1.4], [5.5, 6.9]], ([x, y], k) => fx.particle([5.5, 4], [x, y], s.t + 160 + k * 60, { dur: 300, r: 0.25 }))
+    }
+    if (at(s, 11.6, 4)) for (const i of [6, 7, 8]) fx.shift(fx.el(i), s.t, 0, -0.6, { dur: 360 })
+  },
+})
+
+// Notes: the first note writes itself, the link carries the pulse to the
+// second, and the second note writes itself.
+const NOTE_A = ['M1.6 3h2.4', 'M1.6 4.6h3.4', 'M1.6 7.6h2.8']
+const NOTE_B = ['M9 3h2.4', 'M9 6.2h3.4', 'M9 7.6h2']
+define('notes', {
+  track: [[[0, 5], [0.6, 5], [3.3, 5], [5, 6.2], [7, 6.2], [9, 6.2], [10.7, 5], [13.4, 5], [14, 5]], [[7, 10], [7, 6.6], [7, 6.2]]],
+  stop(fx, s) {
+    if (at(s, 3.3, 5)) NOTE_A.forEach((d, k) => fx.trace(d, s.t + k * 90, { dur: 380 }))
+    if (at(s, 10.7, 5)) NOTE_B.forEach((d, k) => fx.trace(d, s.t + k * 90, { dur: 380 }))
+    if (at(s, 7, 6.2)) {
+      fx.trace(dOf(fx, 6), s.t - 160, { dur: 520, width: 1.3 })
+      fx.pop(fx.el(7), s.t - 160, { k: 1.8 })
+    }
+  },
+})
+
+// Music: the cups beat twice and send rings of sound out.
+define('music', {
+  track: [[[0, 9], [1, 9], [2.1, 8.8], [2, 7.4], ...arc(6, 6, 4, 180, 360, 12), [10, 7.4], [9.9, 8.8], [11, 9], [12, 9]], [[6, 0], [6, 2]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('beat', 900)) return
+    for (const k of [0, 1]) {
+      fx.pop(fx.el(2), s.t + k * 300, { k: 1.18 })
+      fx.pop(fx.el(3), s.t + k * 300, { k: 1.18 })
+      fx.ring(2.1, 8.8, s.t + k * 300, { r: 1.4 })
+      fx.ring(9.9, 8.8, s.t + k * 300, { r: 1.4 })
+    }
+  },
+  stop(fx, s) { if (at(s, 6, 2)) fx.tint(fx.el(1), s.t, { dur: 520 }) },
+})
+
+// Routine: the dumbbell is lifted twice (one repetition each).
+define('routine', {
+  track: [[[0, 3], [1.4, 3], [2.1, 3], [3.5, 3], [8, 3], [12.5, 3], [13.9, 3], [14.6, 3], [16, 3]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('lift', 1200)) return
+    for (const k of [0, 1]) for (let i = 1; i <= 6; i++) fx.shift(fx.el(i), s.t + k * 560, 0, -1.1, { dur: 540 })
+  },
+})
+
+// Web settings: the three knobs slide to new values and back, each
+// accent bar following its knob.
+const KNOBS = [[1, 4, 1.4, 1.6, 4.4, 7.8], [2, 5, 0, 4, 8.2, 3.6], [3, 6, 1.4, 6.4, 6, 9.4]]
+define('web-settings', {
+  track: [[[0, 4], [8.2, 4], [12, 4]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('knobs', 1100)) return
+    KNOBS.forEach(([bar, knob, x0, y, from, to], k) => {
+      const t = s.t + k * 90
+      fx.shift(fx.el(knob), t, to - from, 0, { dur: 1000, hold: 0.35 })
+      const kx = (to - x0) / (from - x0)
+      fx.animate(fx.pivot(fx.el(bar), x0, y), [
+        { transform: 'scaleX(1)' },
+        { transform: `scaleX(${r2(kx)})`, offset: 0.25 },
+        { transform: `scaleX(${r2(kx)})`, offset: 0.6 },
+        { transform: 'scaleX(1)' },
+      ], t, 1000, { easing: 'ease-in-out' })
+    })
+  },
+})
+
+// Databases: a query goes down the cylinder; each band lights as it reaches it.
+const DB_BANDS = [[4.8, 'M1 4.8a4 1.4 0 0 0 8 0'], [7.2, 'M1 7.2a4 1.4 0 0 0 8 0'], [9.6, 'M1 9.6a4 1.4 0 0 0 8 0']]
+define('database', {
+  track: [[[5, 0], [5, 1], [5, 4.8], [5, 6], [5, 7.2], [5, 9.6], [5, 11], [5, 12]], [[0, 6], [1, 6], [5, 6], [9, 6], [10, 6]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (at(s, 5, 0)) fx.tint(fx.el(1), s.t, { dur: 520 })
+  },
+  stop(fx, s) {
+    const band = DB_BANDS.find(([y]) => at(s, 5, y))
+    if (band) fx.trace(band[1], s.t - 120, { dur: 520, width: 1.3 })
+    if (at(s, 5, 6)) DB_BANDS.forEach(([, d], k) => fx.trace(d, s.t + k * 110, { dur: 480 }))
+  },
+})
+
+// Docker: the accent container is lifted and set down again (a deploy),
+// the ship rocks, and each container on deck answers as the pulse passes.
+define('containers', {
+  track: [[[0, 7], [4.2, 7], [8, 7], [11.8, 7], [16, 7]], [[8, 10], [8, 9.4], [8, 7]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('deploy', 1100)) return
+    fx.shift(fx.el(8), s.t, 0, -1.4, { dur: 1000, hold: 0.3 })
+    fx.shift(fx.el(9), s.t, 0, -1.4, { dur: 1000, hold: 0.3 })
+    fx.shift(fx.el(1), s.t + 200, 0, 0.3, { dur: 600 })
+  },
+  stop(fx, s) {
+    const box = { 4.2: 2, 8: 4, 11.8: 6 }[s.x]
+    if (box && s.y === 7) fx.tint(fx.el(box), s.t, { dur: 460 })
+  },
+})
+
+// AI: the big sparkle turns a quarter and the small ones twinkle after it.
+define('sparkle', {
+  track: [[[0, 7], [0.8, 7], [5, 7], [9.2, 7], [12, 7]], [[5, 12], [5, 11.2], [5, 7]]],
+  stop(fx, s) {
+    if (!at(s, 5, 7)) return
+    fx.spin(fx.el(1), s.t - 150, 90, 5, 7, { dur: 620 })
+    fx.pop(fx.el(2), s.t + 150, { k: 1.7 })
+    fx.pop(fx.el(3), s.t + 300, { k: 2 })
+  },
+})
+
+// Logic: each gate lights when the signal goes through it and the output
+// fires.
+define('logic-gates', {
+  track: [
+    [[0, 2], [2, 2], [4, 3]], [[0, 4], [2, 4], [4, 3]],
+    [[4, 3], [6, 3], [7.4, 3], [7.4, 4], [9.6, 4], [11, 5]],
+    [[8, 10], [8, 6], [9.6, 6], [11, 5]],
+    [[11, 5], [13.6, 5], [16, 5]],
+  ],
+  stop(fx, s) {
+    if (at(s, 4, 3)) fx.tint(fx.el(1), s.t - 60, { dur: 520 })
+    if (at(s, 11, 5)) fx.tint(fx.el(2), s.t - 60, { dur: 520 })
+    if (at(s, 13.6, 5)) {
+      fx.pop(fx.el(3), s.t, { k: 1.9 })
+      fx.ring(13.6, 5, s.t)
+    }
+  },
+})
+
+// Graphs: a breadth-first wave spreads from where the pulse enters: nodes
+// answer in order of distance, and the pulse takes the shortest path.
+const GN = [[1.5, 6], [4.5, 2.2], [5, 9.6], [8.5, 5.6], [11, 1.8], [12.6, 9]]
+const GE = [[0, 1], [1, 3], [3, 5], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 5]]
+define('graph', {
+  track: [[[0, 6], GN[0]], [GN[5], [14, 9]], [[11, 0], GN[4]], ...GE.map(([a, b]) => [GN[a], GN[b]])],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('bfs', 900)) return
+    GN.forEach(([x, y], i) => fx.pop(fx.el(3 + i), s.t + Math.hypot(x - s.x, y - s.y) * 45, { k: 1.7 }))
+  },
+  stop(fx, s) {
+    const i = GN.findIndex(([x, y]) => at(s, x, y))
+    if (i >= 0) fx.ring(s.x, s.y, s.t, { r: 0.8 })
   },
 })

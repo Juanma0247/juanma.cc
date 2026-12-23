@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10"
+  data-anchors="0,2 0,4 8,10 16,5"
+  data-title-es="Lógica (compuertas)" data-title-en="Logic (gates)">
+  <path d="M0 2h2M0 4h2M6 3h1.4V4h2.2M8 10V6h1.6M13.6 5H16"/>
+  <path d="M2 1h2a2 2 0 0 1 0 4H2z" class="fill"/>
+  <path d="M9 3q1.2 2 0 4 3 0 4.6-2Q12 3 9 3z"/>
+  <circle cx="13.6" cy="5" r=".4" class="solid"/>
+</svg>

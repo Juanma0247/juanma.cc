@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12"
+  data-anchors="0,6 14,9 11,0"
+  data-title-es="Algoritmos sobre grafos (camino más corto)" data-title-en="Graph algorithms (shortest path)">
+  <path d="M0 6h1.5M12.6 9H14M11 0v1.8"/>
+  <path d="M1.5 6L5 9.6M4.5 2.2L11 1.8M5 9.6L8.5 5.6M8.5 5.6L11 1.8M5 9.6L12.6 9M11 1.8L12.6 9" class="soft"/>
+  <path d="M1.5 6L4.5 2.2M4.5 2.2L8.5 5.6M8.5 5.6L12.6 9" class="accent"/>
+  <circle cx="1.5" cy="6" r=".6" class="solid"/>
+  <circle cx="4.5" cy="2.2" r=".5" class="dot"/>
+  <circle cx="5" cy="9.6" r=".5" class="dot"/>
+  <circle cx="8.5" cy="5.6" r=".5" class="dot"/>
+  <circle cx="11" cy="1.8" r=".5" class="dot"/>
+  <circle cx="12.6" cy="9" r=".6" class="solid"/>
+</svg>

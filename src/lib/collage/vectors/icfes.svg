@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12"
+  data-anchors="0,6 12,0 14,6"
+  data-title-es="Icfes para disciplinados" data-title-en="Icfes exam prep">
+  <path d="M0 6h1M12 1V0M12.8 6H14"/>
+  <ellipse cx="1.8" cy="3" rx=".8" ry=".5" class=""/>
+  <ellipse cx="4" cy="3" rx=".8" ry=".5" class="solid"/>
+  <ellipse cx="6.2" cy="3" rx=".8" ry=".5" class=""/>
+  <ellipse cx="8.4" cy="3" rx=".8" ry=".5" class=""/>
+  <ellipse cx="1.8" cy="6" rx=".8" ry=".5" class=""/>
+  <ellipse cx="4" cy="6" rx=".8" ry=".5" class=""/>
+  <ellipse cx="6.2" cy="6" rx=".8" ry=".5" class=""/>
+  <ellipse cx="8.4" cy="6" rx=".8" ry=".5" class="solid"/>
+  <ellipse cx="1.8" cy="9" rx=".8" ry=".5" class="solid"/>
+  <ellipse cx="4" cy="9" rx=".8" ry=".5" class=""/>
+  <ellipse cx="6.2" cy="9" rx=".8" ry=".5" class=""/>
+  <ellipse cx="8.4" cy="9" rx=".8" ry=".5" class=""/>
+  <rect x="11.2" y="1" width="1.6" height="6.4" class="fill"/>
+  <path d="M11.2 2.4h1.6" class="soft"/>
+  <path d="M11.2 7.4 12 9.6l.8-2.2"/>
+  <path d="M11.7 8.8 12 9.6l.3-.8z" class="solid"/>
+</svg>

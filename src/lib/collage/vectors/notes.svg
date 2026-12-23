@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10"
+  data-anchors="0,5 14,5 7,10"
+  data-title-es="Notas (Space)" data-title-en="Notes (Space)">
+  <path d="M0 5h.6M13.4 5h.6M7 6.6V10"/>
+  <path d="M.6 1h4.2L6 2.2V9H.6z" class="fill"/>
+  <path d="M4.8 1v1.2H6"/>
+  <path d="M8 1h4.2l1.2 1.2V9H8z"/>
+  <path d="M12.2 1v1.2h1.2"/>
+  <path d="M1.6 3h2.4M1.6 4.6h3.4M1.6 7.6h2.8M9 3h2.4M9 6.2h3.4M9 7.6h2" class="soft"/>
+  <path d="M5 6.2C6.2 5 7.6 7.8 9 6.2" class="accent"/>
+  <circle cx="5" cy="6.2" r=".35" class="solid"/>
+</svg>
