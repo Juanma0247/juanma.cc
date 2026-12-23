@@ -1132,7 +1132,6 @@ export const es: I18n = {
     dark: 'Oscuro',
     language: 'Idioma',
     animations: 'Animaciones',
-    grid: 'Malla de puntos',
     more: 'Más ajustes (fuente y colores)',
     goSpace: 'Abrir Space',
   },

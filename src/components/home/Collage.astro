@@ -33,9 +33,7 @@ const links = [
 ]
 ---
 
-<script is:inline>if (localStorage.getItem('cg-grid') === '1') document.documentElement.classList.add('cg-grid-on')</script>
 <section class="cg-stage" aria-labelledby="cg-name">
-  <div class="cg-grid" aria-hidden="true"></div>
   <div class="cg-layer" aria-hidden="true"></div>
   <svg class="cg-svg" aria-hidden="true" focusable="false"></svg>
   <Fragment set:html={spine} />
@@ -82,7 +80,6 @@ const links = [
       </div>
     </fieldset>
     <label class="cg-switch"><span data-i18n="collage.animations">Animations</span><input type="checkbox" data-act="motion" /></label>
-    <label class="cg-switch"><span data-i18n="collage.grid">Dot grid</span><input type="checkbox" data-act="grid" /></label>
     <a class="btn cg-a11y__btn" href="/accessibility">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
       <span data-i18n="collage.more">More settings (font and colors)</span>
@@ -98,12 +95,6 @@ const links = [
   const w = window as any
 
   const stage = document.querySelector<HTMLElement>('.cg-stage')!
-  const gridSwitch = stage.querySelector<HTMLInputElement>('[data-act="grid"]')!
-  gridSwitch.checked = document.documentElement.classList.contains('cg-grid-on')
-  gridSwitch.addEventListener('change', () => {
-    document.documentElement.classList.toggle('cg-grid-on', gridSwitch.checked)
-    localStorage.setItem('cg-grid', gridSwitch.checked ? '1' : '0')
-  })
   const library = JSON.parse(document.getElementById('cg-library')!.textContent!)
   const settings = {
     setTheme(mode: string) {
