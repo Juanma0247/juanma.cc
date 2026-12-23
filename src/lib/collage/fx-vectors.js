@@ -1170,3 +1170,108 @@ define('graph', {
     if (i >= 0) fx.ring(s.x, s.y, s.t, { r: 0.8 })
   },
 })
+
+// FCEN (Bloque W, campus La Nubia): the pulse runs along the porch under
+// the overhang and each column lights from the ground to the roof as it
+// passes; when it arrives, the louvers of the red volume sweep from the
+// ground up and the skylight in the roof flashes.
+const segs = d => d.split('M').filter(Boolean).map(p => 'M' + p)
+const W_COLS = [[2.77, 6.25], [4.16, 7.05], [5.54, 7.85], [6.93, 8.65]]
+define('faculty', {
+  track: [[[0, 6], [2.34, 6], ...W_COLS, [8.23, 9.4], [11, 11], [14.46, 9], [16, 9]], [[11, 12], [11, 11]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('louvers', 1200)) return
+    const lv = segs(dOf(fx, 5))
+    fx.tint(fx.el(4), s.t, { dur: 700 })
+    lv.forEach((d, k) => fx.trace(d, s.t + 80 + Math.floor(k / 2) * 70, { dur: 360, width: 1.3 }))
+    fx.area(dOf(fx, 7), s.t + 560, { dur: 520 })
+    segs(dOf(fx, 8)).forEach((d, k) => fx.trace(d, s.t + 560 + k * 60, { dur: 320, cls: 'soft' }))
+  },
+  stop(fx, s) {
+    const col = W_COLS.find(([x, y]) => at(s, x, y, 0.1))
+    if (col) fx.trace(`M${col[0]} ${col[1]}V${r2(col[1] - 3.2)}`, s.t - 60, { dur: 460, width: 1.4 })
+  },
+})
+
+// Library: a page turns over the spine when a pulse arrives, and the
+// bookmark ribbon stretches from the top edge of the page and settles.
+define('library', {
+  track: [[[0, 5], [1, 5], [7, 5], [13, 5], [14, 5]], [[7, 10], [7, 9.2], [7, 5]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('page', 900)) return
+    const page = fx.add('path', { d: 'M7 2.2C8.8 1 11.2 1 13 1.8v6.8c-1.8-.8-4.2-.8-6 .6z' }, 'fill:var(--v-fill);stroke:var(--v-accent)')
+    fx.pivot(page, 7, 5)
+    fx.drop(page, fx.animate(page, [
+      { transform: 'scaleX(1)', opacity: 1 },
+      { transform: 'scaleX(-1)', opacity: 1, offset: 0.8 },
+      { transform: 'scaleX(-1)', opacity: 0 },
+    ], s.t, 760, { easing: 'cubic-bezier(.4,0,.2,1)' }))
+    fx.animate(fx.pivot(fx.el(5), 11, 1.3), [
+      { transform: 'scaleY(1)' },
+      { transform: 'scaleY(1.22)', offset: 0.45 },
+      { transform: 'scaleY(1)' },
+    ], s.t + 520, 460, { easing: 'ease-in-out' })
+  },
+})
+
+// Git: every commit the pulse reaches pops; the merge commit rings.
+define('git', {
+  track: [
+    [[0, 1], [2, 1], [6.8, 1], [9.8, 1], [11.6, 1], [14, 1]],
+    [[9.8, 1], [8.8, 1.6], [8.2, 4.4], [7.2, 5], [6, 5], [4.8, 5], [3.6, 4.4], [3, 1.6], [2, 1]],
+    [[6, 5], [6, 5.6], [6, 8]],
+  ],
+  stop(fx, s) {
+    for (const [x, y] of [[11.6, 1], [6.8, 1], [7.2, 5], [4.8, 5]]) if (at(s, x, y)) fx.pop(fx.at(x, y), s.t, { k: 1.6 })
+    if (at(s, 2, 1)) {
+      fx.pop(fx.el(7), s.t, { k: 1.7 })
+      fx.ring(2, 1, s.t, { r: 1.2 })
+    }
+  },
+})
+
+// LaTeX: «∅ ∪ ∅ = ∅» (the union of empty sets is empty). As the pulse
+// reaches each symbol it flickers through two others and settles for a
+// moment on its counterpart in «∞ + ∞ → ∞» (infinity plus infinity tends to
+// infinity), then returns.
+const G = {
+  inf: (x, y) => `M${x} ${y}C${x + .4} ${y - .7} ${x + 1.4} ${y - .7} ${x + 1.4} ${y}S${x + .4} ${y + .7} ${x} ${y}S${x - 1.4} ${y - .7} ${x - 1.4} ${y}S${x - .4} ${y + .7} ${x} ${y}`,
+  plus: (x, y) => `M${x - 1} ${y}h2M${x} ${y - 1}v2`,
+  to: (x, y) => `M${x - 1.1} ${y}h2.2M${x + .4} ${y - .7}l.7 .7-.7 .7`,
+  int: (x, y) => `M${x + .8} ${y - 1.1}c-.3-.6-1-.5-1 .3v1.6c0 .8-.7.9-1 .3`,
+  root: (x, y) => `M${x - 1.2} ${y + .1}l.4-.2.6 1.2.8-2.4h.8`,
+  approx: (x, y) => `M${x - 1} ${y - .4}q.5-.5 1 0t1 0M${x - 1} ${y + .4}q.5-.5 1 0t1 0`,
+  le: (x, y) => `M${x + 1} ${y - 1.2}l-2 .8 2 .8M${x - 1} ${y + .9}h2`,
+  times: (x, y) => `M${x - .8} ${y - .8}l1.6 1.6m0-1.6l-1.6 1.6`,
+  pm: (x, y) => `M${x - 1} ${y - .3}h2M${x} ${y - 1.3}v2M${x - 1} ${y + 1.1}h2`,
+  cap: (x, y) => `M${x - 1} ${y + 1.2}V${y - .2}a1 1 0 0 1 2 0V${y + 1.2}`,
+  sub: (x, y) => `M${x + 1} ${y - 1}h-.9a1 1 0 0 0 0 2h.9`,
+  nabla: (x, y) => `M${x - 1.1} ${y - 1}h2.2L${x} ${y + 1}z`,
+  ne: (x, y) => `M${x - 1} ${y - .5}h2M${x - 1} ${y + .5}h2M${x - .6} ${y + 1.1}l1.2-2.2`,
+}
+const TEX_SLOTS = [[1.8, 1, 'inf'], [4.9, 2, 'plus'], [8, 3, 'inf'], [11.1, 4, 'to'], [14.2, 5, 'inf']]
+const TEX_POOL = ['int', 'root', 'approx', 'le', 'times', 'pm', 'cap', 'sub', 'nabla', 'ne']
+function glyph(fx, d, cls, t, dur, fadeOut = 0) {
+  const p = fx.add('path', { d }, cls)
+  p.style.opacity = '0'
+  const frames = fadeOut ? [{ opacity: 1 }, { opacity: 1, offset: 1 - fadeOut / dur }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1 }]
+  fx.drop(p, fx.animate(p, frames, t, dur, { easing: 'linear' }))
+}
+define('latex', {
+  track: [[[0, 4], [0.6, 4], ...TEX_SLOTS.map(([x]) => [x, 4]), [15.4, 4], [16, 4]]],
+  stop(fx, s) {
+    const slot = TEX_SLOTS.find(([x]) => at(s, x, 4, 0.1))
+    if (!slot) return
+    const [x, i, to] = slot
+    const el = fx.el(i)
+    const cls = (el.getAttribute('style') || '').includes('--v-accent') ? 'accent' : 'line'
+    const pool = TEX_POOL.slice().sort(() => Math.random() - 0.5)
+    const t = s.t - 40
+    fx.hide(el, t, 900, { fade: 1 })
+    glyph(fx, G[pool[0]](x, 4), cls, t, 75)
+    glyph(fx, G[pool[1]](x, 4), cls, t + 75, 75)
+    glyph(fx, G[to](x, 4), cls, t + 150, 970, 220)
+  },
+})

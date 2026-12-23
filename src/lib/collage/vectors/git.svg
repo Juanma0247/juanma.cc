@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 8"
+  data-anchors="0,1 14,1 6,8"
+  data-title-es="Git (ramas y fusiones)" data-title-en="Git (branches and merges)">
+  <path d="M0 1h14" class="soft"/>
+  <path d="M9.8 1C8 1 9 5 7 5H4.8C2.8 5 3.8 1 2.2 1" class="accent"/>
+  <path d="M6 5.6V8"/>
+  <circle cx="11.6" cy="1" r=".75" class="fill"/>
+  <circle cx="6.8" cy="1" r=".75" class="fill"/>
+  <circle cx="7.2" cy="5" r=".75" class="accent fill"/>
+  <circle cx="4.8" cy="5" r=".75" class="accent fill"/>
+  <circle cx="2" cy="1" r=".85" class="solid"/>
+</svg>

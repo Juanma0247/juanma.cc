@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 12"
+  data-anchors="0,6 16,9 11,12"
+  data-title-es="FCEN UNAL (Bloque W, campus La Nubia)" data-title-en="FCEN UNAL (Block W, La Nubia campus)">
+  <path d="M0 6H2.34M14.46 9H16M11 11v1"/>
+  <path d="M3.03 5.6L8.92 9L8.92 6.6L3.03 3.2z" class="soft"/>
+  <path d="M3.03 4L8.92 7.4M2.34 6L8.23 9.4"/>
+  <path d="M2.77 6.25L2.77 3.05M4.16 7.05L4.16 3.85M5.54 7.85L5.54 4.65M6.93 8.65L6.93 5.45"/>
+  <path d="M8.23 9.4L11 11L14.46 9L14.46 6.6L11 8.6L11 7.8L8.23 6.2zM11 11L11 8.6" class="accent fill"/>
+  <path d="M8.23 9L11 10.6M11 10.6L14.46 8.6M8.23 8.6L11 10.2M11 10.2L14.46 8.2M8.23 8.2L11 9.8M11 9.8L14.46 7.8M8.23 7.8L11 9.4M11 9.4L14.46 7.4M8.23 7.4L11 9M11 9L14.46 7M8.23 7L11 8.6M8.23 6.6L11 8.2" class="accent thin"/>
+  <path d="M5.8 0.1L15.5 5.7L11.69 7.9L1.99 2.3zM1.99 2.6L11.69 8.2L15.5 6L15.5 5.7L11.69 7.9L1.99 2.3zM11.69 8.2L11.69 7.9"/>
+  <path d="M11.87 4.6L13.6 5.6L12.04 6.5L10.31 5.5z" class="fill"/>
+  <path d="M11.48 4.83L13.21 5.83M11.09 5.05L12.82 6.05M10.7 5.28L12.43 6.28" class="soft thin"/>
+</svg>

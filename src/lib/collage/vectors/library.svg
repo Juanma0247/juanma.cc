@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 10"
+  data-anchors="0,5 14,5 7,10"
+  data-title-es="Library (biblioteca de Python)" data-title-en="Library (Python library)">
+  <path d="M0 5h1M13 5h1M7 9.2v.8"/>
+  <path d="M7 2.2C5.2 1 2.8 1 1 1.8v6.8C2.8 7.8 5.2 7.8 7 9.2z" class="fill"/>
+  <path d="M7 2.2C8.8 1 11.2 1 13 1.8v6.8c-1.8-.8-4.2-.8-6 .6z"/>
+  <path d="M7 2.2v7"/>
+  <path d="M2.2 3.4c1.2-.3 2.4-.2 3.6.3M2.2 5c1.2-.3 2.4-.2 3.6.3M2.2 6.6c1.2-.3 2.4-.2 3.6.3M8.2 5.3c1.2-.5 2.4-.6 3.6-.3M8.2 6.9c1.2-.5 2.4-.6 3.6-.3" class="soft thin"/>
+  <path d="M10.4 1.24V5.2l.6-.6.6.6V1.37z" class="accent fill"/>
+</svg>
