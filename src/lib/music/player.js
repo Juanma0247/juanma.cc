@@ -62,6 +62,10 @@ export class Player {
     this.sleepEndOfTrack = false
     this.sleepTimer = 0
     this.lastSave = 0
+    this.loadSeq = 0
+    this.switching = false
+    this.loadAutoplay = false
+    this.pending = null
     this.restore()
     this.bind()
   }
@@ -76,8 +80,10 @@ export class Player {
   isTrashed(id) { return !this.library.get(id) && !!this.lookup(id) }
 
   get current() { return this.lookup(this.queue[this.index]) || null }
-  get playing() { return !this.audio.paused && !this.audio.ended }
-  get position() { return this.audio.currentTime || 0 }
+  get playing() { return this.switching ? this.loadAutoplay : !this.audio.paused && !this.audio.ended }
+  // While a new track is being resolved the old audio may still run: its time
+  // must not leak into the new track (saved position, listening stats).
+  get position() { return this.switching ? 0 : this.audio.currentTime || 0 }
   get duration() { return Number.isFinite(this.audio.duration) ? this.audio.duration : (this.current?.duration || 0) }
 
   mix(ids) { return smartShuffle(ids, this.library) }
@@ -109,7 +115,8 @@ export class Player {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         queue: this.queue, backup: this.backup, index: this.index, manualAhead: this.manualAhead,
-        shuffle: this.shuffle, repeat: this.repeat, label: this.label, position: this.position,
+        shuffle: this.shuffle, repeat: this.repeat, label: this.label,
+        position: this.position, positionId: this.queue[this.index] ?? null,
       }))
     } catch {}
   }
@@ -125,23 +132,59 @@ export class Player {
     this.shuffle = !!s.shuffle
     this.repeat = ['off', 'all', 'one'].includes(s.repeat) ? s.repeat : 'off'
     this.label = s.label || ''
-    this.pendingPosition = s.position || 0
+    const id = this.queue[this.index]
+    if (id && s.position && (s.positionId == null || s.positionId === id)) this.pending = { id, position: s.position }
   }
 
-  // Drops ids that no longer exist once the library is known.
+  // The saved position belongs to one song only, and is used once.
+  takePending() {
+    const p = this.pending
+    this.pending = null
+    return p && p.id === this.queue[this.index] ? p.position : 0
+  }
+
+  // Drops ids that no longer exist once the library is known (deleted here,
+  // on another device or from the synced folder).
   prune() {
     if (!this.library.loaded) return
-    const cur = this.queue[this.index]
-    const keep = id => this.lookup(id)
+    const gone = [...new Set([...this.queue, ...(this.backup || [])])].filter(id => !this.lookup(id))
+    if (gone.length) this.drop(gone)
+    else this.emit()
+  }
+
+  // Removes songs from the queue. If the current one goes, the next one takes
+  // its place from the start: playing if asked (a local delete) or if the
+  // removed one was playing.
+  drop(ids, { autoplay = null } = {}) {
+    const gone = new Set(ids)
+    const keep = id => !gone.has(id)
+    const curId = this.queue[this.index]
+    const wasPlaying = this.playing
+    const before = this.queue.slice(0, Math.max(0, this.index)).filter(keep).length
+    const ahead = this.queue.slice(this.index + 1, this.index + 1 + this.manualAhead).filter(keep).length
     this.queue = this.queue.filter(keep)
     if (this.backup) this.backup = this.backup.filter(keep)
-    const i = this.queue.indexOf(cur)
-    if (i >= 0) this.index = i
-    else {
-      this.index = Math.min(this.index, this.queue.length - 1)
-      if (cur && this.audio.src) { this.audio.pause(); this.audio.removeAttribute('src'); this.load(false) }
+    if (!curId || !gone.has(curId)) {
+      this.index = curId ? this.queue.indexOf(curId) : Math.min(this.index, this.queue.length - 1)
+      this.manualAhead = ahead
+      this.save()
+      this.emit()
+      return
     }
-    this.emit()
+    const play = autoplay ?? wasPlaying
+    this.manualAhead = Math.max(0, ahead - 1)
+    this.pending = null
+    if (before < this.queue.length) this.index = before
+    else if (this.queue.length) {
+      if (this.shuffle && this.repeat === 'all') this.queue = this.mix(this.queue)
+      this.index = 0
+    } else this.index = -1
+    if (this.index < 0 && play) {
+      const all = this.library.sorted('title').map(t => t.id).filter(keep)
+      if (all.length) { this.playList(all, this.shuffle ? -1 : 0, { label: '' }); return }
+    }
+    if (this.primed || play) this.load(play)
+    else { this.save(); this.emit() }
   }
 
   bind() {
@@ -153,11 +196,15 @@ export class Player {
       this.lastPos = this.position
       this.updateSessionState(); this.emit()
     })
-    a.addEventListener('pause', () => { this.track(true); this.lastPos = null; this.updateSessionState(); this.save(); this.emit() })
+    a.addEventListener('pause', () => {
+      if (this.switching) return
+      this.track(true); this.lastPos = null; this.updateSessionState(); this.save(); this.emit()
+    })
     a.addEventListener('seeking', () => { this.track(); this.lastPos = null })
     a.addEventListener('seeked', () => { this.lastPos = this.position })
     a.addEventListener('loadedmetadata', () => { this.updatePosition(); this.emit('time') })
     a.addEventListener('timeupdate', () => {
+      if (this.switching) return
       if (!a.paused) this.track()
       const t = this.position
       if (!this.counted && this.current && (t > PLAYBACK.countSecs || t > this.duration / 2)) {
@@ -221,6 +268,7 @@ export class Player {
 
   // ---------- loading ----------
   async load(autoplay, position = 0) {
+    const seq = ++this.loadSeq
     const t = this.current
     this.track(true)
     this.trackedId = t?.id || null
@@ -228,20 +276,34 @@ export class Player {
     this.started = false
     this.counted = false
     this.fallbackTried = null
-    if (!t) { this.updateSessionState(); this.emit(); return }
-    const src = await this.resolveSrc(t)
-    if (t !== this.current) return
+    if (!t) {
+      this.switching = false
+      this.audio.pause()
+      this.audio.removeAttribute('src')
+      this.audio.load()
+      this.updateSessionState(); this.save(); this.emit('track')
+      return
+    }
+    this.switching = true
+    this.loadAutoplay = autoplay
+    let src
+    try { src = await this.resolveSrc(t) } catch { src = t.url }
+    if (seq !== this.loadSeq) return
+    autoplay = this.loadAutoplay
+    if (!autoplay) this.audio.pause()
     this.audio.src = src
-    if (position) {
-      const apply = () => { this.audio.currentTime = position }
+    this.switching = false
+    if (position > 0) {
+      const apply = () => { if (seq === this.loadSeq) this.audio.currentTime = position }
       if (this.audio.readyState >= 1) apply()
       else this.audio.addEventListener('loadedmetadata', apply, { once: true })
     }
     this.updateSessionMeta()
+    this.updateSessionState()
     this.save()
     this.emit('track')
     if (autoplay) {
-      try { await this.audio.play() } catch (err) { if (err?.name !== 'AbortError') this.emit('error') }
+      try { await this.audio.play() } catch (err) { if (err?.name !== 'AbortError' && seq === this.loadSeq) this.emit('error') }
     }
   }
 
@@ -250,7 +312,7 @@ export class Player {
     this.prune()
     if (this.primed) return
     this.primed = true
-    if (this.current && !this.audio.src) this.load(false, this.pendingPosition || 0)
+    if (this.current && !this.audio.src) this.load(false, this.takePending())
   }
 
   // ---------- controls ----------
@@ -287,11 +349,15 @@ export class Player {
       if (all.length) this.playList(all, this.shuffle ? -1 : 0)
       return
     }
-    if (!this.audio.src) { this.load(true, this.pendingPosition || 0); return }
+    if (this.switching) { this.loadAutoplay = true; this.emit(); return }
+    if (!this.audio.src) { this.load(true, this.takePending()); return }
     this.audio.play().catch(() => {})
   }
 
-  pause() { this.audio.pause() }
+  pause() {
+    if (this.switching) { this.loadAutoplay = false; this.emit() }
+    this.audio.pause()
+  }
 
   toggle() { this.playing ? this.pause() : this.play() }
 

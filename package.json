@@ -8,6 +8,7 @@
     "preview": "npm run build && node server.mjs",
     "start": "node server.mjs",
     "cloudinary:upload": "node scripts/upload-cloudinary.mjs",
+    "test:player": "node scripts/player-sim.mjs",
     "test:notes": "firebase emulators:exec --only database --project demo-notes \"node scripts/notes-sync-test.mjs\""
   },
   "dependencies": {

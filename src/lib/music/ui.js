@@ -939,9 +939,10 @@ export function mountMusic(root, opts) {
     d.querySelector('[data-set-reset]').addEventListener('click', () => { resetSettings(); scheduleRender(); openSettings() })
   }
 
-  async function moveToTrash(ids, { skip = false } = {}) {
-    if (skip && ids.includes(player.current?.id)) player.next()
-    else if (ids.includes(player.current?.id)) player.pause()
+  // The player leaves the deleted songs first, so the next one starts at once
+  // from its beginning instead of waiting for the database round trip.
+  async function moveToTrash(ids) {
+    player.drop(ids, { autoplay: ids.includes(player.current?.id) ? true : null })
     for (const id of ids) {
       await library.trashTrack(id).catch(err => toast(err?.message || String(err)))
     }
@@ -951,7 +952,7 @@ export function mountMusic(root, opts) {
 
   function trashCurrent() {
     const cur = player.current
-    if (cur && !player.isTrashed(cur.id)) moveToTrash([cur.id], { skip: true })
+    if (cur && !player.isTrashed(cur.id)) moveToTrash([cur.id])
   }
 
   // ---------- upload ----------
