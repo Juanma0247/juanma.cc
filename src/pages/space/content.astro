@@ -1,0 +1,50 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+import { en, es } from '../../lib/content/i18n.js'
+---
+
+<MainLayout
+  workspace
+  title="Content"
+  section="Space"
+  titleKey="space.content"
+  description="Espacio personal de Juan Manuel Díaz: fotos y contenido de juanma.cc."
+  i18nExtra={{ ns: 'content', en, es }}
+>
+  <div id="content-root"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#content-root), html:has(#content-root) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#content-root) { padding-top: 0; min-height: 0; }
+</style>
+
+<script>
+  import '../../lib/notes/notes.css'
+  import '../../lib/content/content.css'
+  import { getApps, initializeApp } from 'firebase/app'
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
+  import { FIREBASE_CONFIG } from '../../lib/notes/config.js'
+  import { mountContent } from '../../lib/content/ui.js'
+
+  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
+  const auth = getAuth(app)
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+
+  async function signIn() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    try {
+      await signInWithPopup(auth, provider)
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') await signInWithRedirect(auth, provider)
+      else if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') throw err
+    }
+  }
+
+  mountContent(document.getElementById('content-root')!, {
+    firebaseApp: app,
+    signIn,
+    onHome: () => { location.href = '/space/apps' },
+  })
+</script>

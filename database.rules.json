@@ -112,6 +112,32 @@
     "routine": {
       ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
       ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')"
+    },
+    "content": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      "photos": {
+        "$id": {
+          ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,60}$/) && newData.hasChildren(['w', 'h', 'visible'])",
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "h": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "visible": {
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      },
+      "public": {
+        ".read": true,
+        "photos": {
+          "$id": {
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,60}$/) && newData.hasChildren(['w', 'h']) && (newData.hasChild('cld') || newData.hasChild('u'))"
+          }
+        }
+      }
     }
   }
 }

@@ -36,6 +36,14 @@ export const TOOLS = [
     icon: '<path d="M3 5.75h8M15 5.75h2M3 14.25h3M10 14.25h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="13" cy="5.75" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="8" cy="14.25" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   },
   {
+    id: 'content',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/content',
+    name: { en: 'Content', es: 'Content' },
+    desc: { en: 'Photos of the About me collage on juanma.cc', es: 'Fotos del collage de Sobre mí en juanma.cc' },
+    icon: '<path d="M4.5 3A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 15.5 3h-11Zm3 3.25a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM4.5 14.4l3.3-3.6a.75.75 0 0 1 1.08-.02l1.62 1.6 2.9-3.4a.75.75 0 0 1 1.14 0l1.96 2.33v3.19a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-.1Z"/>',
+  },
+  {
     id: 'routine',
     platforms: ['web', 'android', 'desktop'],
     web: '/space/routine',

@@ -42,32 +42,160 @@
   margin-bottom: 2.5rem;
 }
 
-.hero-portrait-reel {
+/* ── Photo banner (collage of the photos chosen in Space > Content) ── */
+.ab-banner {
+  --ab-row: 9.5rem;
+  --ab-gap: 6px;
   position: relative;
-  width: 16rem;
-  aspect-ratio: 3 / 4;
-  border-radius: 1rem;
-  flex-shrink: 0;
+  margin-top: 1rem;
+  border-radius: var(--radius-card);
   overflow: hidden;
+  cursor: zoom-in;
 }
 
-.hero-portrait-reel img {
+.ab-banner[hidden] { display: none; }
+
+.ab-banner__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ab-gap);
+  height: calc(var(--ab-row) * 2 + var(--ab-gap));
+}
+
+.ab-banner__row {
+  display: flex;
+  flex: 1;
+  gap: var(--ab-gap);
+  min-height: 0;
+}
+
+.ab-banner__tile {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+}
+
+.ab-banner__tile img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  clip-path: inset(50% 0 50% 0);
-  transform: scale(1.06);
-  transition:
-    clip-path 0.38s cubic-bezier(0.7, 0, 0.3, 1),
-    transform 2.8s ease-out,
-    opacity 0.45s ease;
+  transition: opacity 0.6s ease, transform 0.5s ease;
 }
 
-.hero-portrait-reel img.active {
-  clip-path: inset(0% 0% 0% 0%);
-  transform: scale(1.0);
+.ab-banner__tile img.ab-banner__next { opacity: 0; }
+.ab-banner__tile img.ab-banner__next.is-in { opacity: 1; }
+
+@media (hover: hover) {
+  .ab-banner__tile:hover img { transform: scale(1.05); }
+}
+
+.ab-banner__open {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 2rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.ab-banner__open:hover { background: rgba(0, 0, 0, 0.8); color: #fff; }
+.ab-banner__open svg { width: 1rem; height: 1rem; }
+.ab-banner__open b { font-family: var(--font-mono); font-weight: normal; opacity: 0.75; }
+
+/* ── Gallery (every photo, justified rows) ── */
+.ab-gallery {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: none;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.ab-gallery.is-open { display: flex; }
+html.ab-locked, html.ab-locked body { overflow: hidden; }
+
+.ab-gallery__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.ab-gallery__title {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-bold);
+  font-size: 1.2rem;
+}
+
+.ab-gallery__title b {
+  font-family: var(--font-mono);
+  font-weight: normal;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.ab-gallery__tools { display: flex; align-items: center; gap: 0.35rem; }
+
+.ab-gallery__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1.25rem 2rem;
+  scrollbar-gutter: stable;
+}
+
+.ab-gallery__row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ab-gallery__item {
+  position: relative;
+  flex-shrink: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-card);
+  cursor: zoom-in;
+}
+
+.ab-gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+@media (hover: hover) {
+  .ab-gallery__item:hover img { transform: scale(1.04); }
+}
+
+@media (max-width: 48rem) {
+  .ab-gallery__head { padding: 0.6rem 0.75rem; }
+  .ab-gallery__body { padding: 0.5rem 0.5rem 1.5rem; }
+  .ab-gallery__seg .seg-opt { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
 }
 
 /* ── Quick Access ── */
@@ -225,18 +353,10 @@
 @media (max-width: 48rem) {
   .home { padding: 1rem 1.25rem 3rem; }
 
-  .hero {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    padding: 1.5rem 0 2.5rem;
-    gap: 1.5rem;
-  }
+  .hero { padding: 1.5rem 0 2.5rem; }
 
-  .hero-portrait-reel {
-    width: 100%;
-    max-width: 18rem;
-    align-self: center;
-  }
+  .ab-banner { --ab-row: 6.5rem; border-radius: var(--radius-md); }
+  .ab-banner__open { font-size: 0.8rem; }
 
   .hero-name { font-size: 2rem; }
 

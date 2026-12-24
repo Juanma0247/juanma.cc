@@ -25,6 +25,14 @@ service firebase.storage {
         && (request.resource.contentType.matches('audio/.*') || request.resource.contentType.matches('image/.*'));
     }
 
+    match /content/{photoId}/{file} {
+      allow read: if true;
+      allow delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

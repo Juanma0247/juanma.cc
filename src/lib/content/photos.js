@@ -1,0 +1,95 @@
+// Photo collection shown on juanma.cc/about. Kept free of Firebase imports so
+// the site reads the public list with a plain fetch (no SDK download).
+//
+// content/photos/<id>         every photo (owner only): visible flag and files
+// content/public/photos/<id>  only the visible ones, as the site needs them
+// content/public/updated       time of the last change; while it is missing
+//                              the site keeps the list it was built with
+export const PATHS = { photos: 'content/photos', public: 'content/public/photos', updated: 'content/public/updated' }
+export const PUBLIC_URL = 'https://juamdg-default-rtdb.firebaseio.com/content/public.json'
+
+// Resolves to the visible photos, or null when the list cannot be trusted.
+export async function fetchPublic(timeoutMs = 6000) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const res = await fetch(PUBLIC_URL, { signal: ctrl.signal, cache: 'no-store' })
+    if (!res.ok) return null
+    const data = await res.json()
+    return data?.updated ? (data.photos ?? {}) : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Long side, in pixels, of each stored variant.
+export const SIZES = { s: 480, m: 1200, l: 2400 }
+
+const CLD_BASE = 'https://res.cloudinary.com/ob0lpyht/image/upload'
+const CLD_FOLDER = 'mypage'
+
+// Photos uploaded with the Content tool live in Storage (`u.s`, `u.m`, `u.l`);
+// the first ones were already on Cloudinary (`cld`), which resizes on demand.
+export function photoSrc(photo, size) {
+  if (photo.cld) {
+    const tr = size === 'l' ? 'f_auto,q_auto' : `f_auto,q_auto,c_limit,w_${SIZES[size]},h_${SIZES[size]}`
+    return `${CLD_BASE}/${tr}/${CLD_FOLDER}/${photo.cld}`
+  }
+  return photo.u?.[size] ?? photo.u?.l ?? ''
+}
+
+export function photoSrcset(photo) {
+  return ['s', 'm'].map(size => `${photoSrc(photo, size)} ${variantWidth(photo, size)}w`).join(', ')
+}
+
+function variantWidth(photo, size) {
+  const scale = Math.min(1, SIZES[size] / Math.max(photo.w, photo.h))
+  return Math.round(photo.w * scale)
+}
+
+export function publicEntry(photo) {
+  const entry = { w: photo.w, h: photo.h, t: photo.taken || photo.added || 0 }
+  if (photo.cld) entry.cld = photo.cld
+  else entry.u = photo.u
+  return entry
+}
+
+export function toList(obj) {
+  return Object.entries(obj ?? {})
+    .filter(([, p]) => p && p.w > 0 && p.h > 0)
+    .map(([id, p]) => ({ id, ...p }))
+}
+
+export function shuffle(list) {
+  const out = list.slice()
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+export const aspect = photo => photo.w / photo.h
+
+// Justified rows: photos are added to a row until it would be at least as
+// wide as the container at the target height, then the row is scaled to fit.
+// Returns [{ photos, height }]; a short last row keeps the target height.
+export function justify(photos, width, rowHeight, gap) {
+  const rows = []
+  let row = []
+  let sum = 0
+  for (const photo of photos) {
+    row.push(photo)
+    sum += aspect(photo)
+    const natural = sum * rowHeight + gap * (row.length - 1)
+    if (natural >= width) {
+      rows.push({ photos: row, height: (width - gap * (row.length - 1)) / sum })
+      row = []
+      sum = 0
+    }
+  }
+  if (row.length) rows.push({ photos: row, height: rowHeight, last: true })
+  return rows
+}
