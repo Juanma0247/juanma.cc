@@ -1,4 +1,4 @@
-import { aspect, fetchPublic, justify, photoSrc, photoSrcset, shuffle, toList } from '../../lib/content/photos.js'
+import { aspect, fetchPublic, justify, photoSources, photoSrcForWidth, photoSrcset, shuffle, toList } from '../../lib/content/photos.js'
 import { createLightbox } from './lightbox'
 
 type Photo = { id: string, w: number, h: number, t?: number, cld?: string, u?: Record<string, string> }
@@ -25,7 +25,7 @@ function setCount() {
   banner.hidden = photos.length === 0
 }
 
-function img(photo: Photo, size: 's' | 'm', eager = false) {
+function img(eager = false) {
   const el = new Image()
   el.alt = altText()
   el.decoding = 'async'
@@ -34,8 +34,13 @@ function img(photo: Photo, size: 's' | 'm', eager = false) {
   else el.loading = 'lazy'
   el.className = 'fade-in'
   el.onload = () => el.classList.add('is-loaded')
-  el.src = photoSrc(photo, size)
   return el
+}
+
+// Width in device pixels a photo needs to cover a tile (object-fit: cover).
+function coverWidth(photo: Photo, tile: HTMLElement) {
+  const dpr = Math.min(devicePixelRatio || 1, 3)
+  return Math.ceil(Math.max(tile.clientWidth, tile.clientHeight * aspect(photo)) * dpr)
 }
 
 // ── Banner: two justified rows of random photos that keep swapping ──────────
@@ -68,12 +73,13 @@ function renderBanner() {
       tile.className = 'ab-banner__tile'
       tile.style.flexGrow = String(aspect(photo))
       tile.dataset.id = photo.id
-      tile.append(img(photo, 's', r === 0))
+      tile.append(img(r === 0))
       rowEl.append(tile)
       tiles.push(tile)
     }
     return rowEl
   }))
+  tiles.forEach((tile, i) => { tile.querySelector('img')!.src = photoSrcForWidth(shown[i], coverWidth(shown[i], tile)) })
   banner.classList.add('is-ready')
 }
 
@@ -102,7 +108,7 @@ function swap() {
       el.className = 'fade-in is-loaded'
     }, 700)
   }
-  el.src = photoSrc(next, 's')
+  el.src = photoSrcForWidth(next, coverWidth(next, tile))
   shown[i] = next
   tile.dataset.id = next.id
   queue.push(prev)
@@ -135,9 +141,8 @@ banner.addEventListener('click', e => {
   openGallery(id)
 })
 
-// ── Gallery: every photo in justified rows, random or newest first ──────────
+// ── Gallery: every photo in justified rows, in random order ─────────────────
 let galleryOrder: Photo[] = []
-let mode: 'random' | 'recent' = 'random'
 let galleryWidth = 0
 
 function galleryRowHeight() {
@@ -161,7 +166,7 @@ function renderGallery() {
       btn.style.width = `${aspect(photo) * row.height}px`
       btn.style.flexGrow = row.last ? '0' : String(aspect(photo))
       btn.dataset.index = String(index++)
-      const el = img(photo, 'm')
+      const el = img()
       el.srcset = photoSrcset(photo)
       el.sizes = `${Math.ceil(aspect(photo) * row.height)}px`
       btn.setAttribute('aria-label', el.alt)
@@ -173,30 +178,13 @@ function renderGallery() {
   galleryBody.replaceChildren(frag)
 }
 
-function markMode() {
-  gallery.querySelectorAll<HTMLElement>('[data-ab-mode]').forEach(b => {
-    b.setAttribute('aria-pressed', String(b.dataset.abMode === mode))
-    b.classList.toggle('is-active', b.dataset.abMode === mode)
-  })
-}
-
-function setMode(next: 'random' | 'recent') {
-  mode = next
-  markMode()
-  galleryOrder = mode === 'random' ? shuffle(photos) : photos.slice().sort((a, b) => (b.t ?? 0) - (a.t ?? 0))
-  renderGallery()
-  galleryBody.scrollTop = 0
-}
-
 function openGallery(firstId?: string) {
   gallery.classList.add('is-open')
   document.documentElement.classList.add('ab-locked')
   history.pushState({ abGallery: true }, '')
-  mode = 'random'
   const first = photos.find(p => p.id === firstId)
   galleryOrder = shuffle(photos.filter(p => p !== first))
   if (first) galleryOrder.unshift(first)
-  markMode()
   renderGallery()
   galleryBody.scrollTop = 0
   ;(gallery.querySelector('.ab-gallery__close') as HTMLElement).focus({ preventScroll: true })
@@ -219,14 +207,20 @@ gallery.addEventListener('click', e => {
   const item = target.closest<HTMLElement>('.ab-gallery__item')
   if (item) {
     history.pushState({ abLightbox: true }, '')
-    lightbox.open(galleryOrder.map(p => ({ thumb: photoSrc(p, 's'), full: photoSrc(p, 'l'), alt: altText() })), Number(item.dataset.index), () => history.back())
+    const shownSrc = item.querySelector('img')?.currentSrc
+    const index = Number(item.dataset.index)
+    lightbox.open(galleryOrder.map((p, i) => ({
+      w: p.w,
+      h: p.h,
+      alt: altText(),
+      sources: photoSources(p),
+      shown: i === index ? shownSrc : undefined,
+    })), index, () => history.back())
     return
   }
   const btn = target.closest<HTMLElement>('[data-ab-act]')
   if (!btn) return
   if (btn.dataset.abAct === 'close') history.back()
-  else if (btn.dataset.abAct === 'shuffle') setMode('random')
-  else if (btn.dataset.abMode) setMode(btn.dataset.abMode as 'random' | 'recent')
 })
 
 document.addEventListener('keydown', e => {

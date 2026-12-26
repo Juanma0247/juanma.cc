@@ -10,11 +10,6 @@ export interface Evidence {
   href: string
 }
 
-export interface Course {
-  name: LangText
-  grade: string
-}
-
 export type Decor = 'proof' | 'fit' | 'layers' | 'system' | 'network' | 'people'
 
 export interface Area {
@@ -25,7 +20,6 @@ export interface Area {
   detail: LangText
   points: LangText[]
   evidence: Evidence[]
-  courses?: Course[]
   tools?: string[]
 }
 
@@ -37,7 +31,6 @@ export const PROFILE: LangText = {
 }
 
 const t = (en: string, es: string): LangText => ({ en, es })
-const course = (en: string, es: string, grade: string): Course => ({ name: t(en, es), grade })
 
 export const AREAS: Area[] = [
   {
@@ -68,13 +61,6 @@ export const AREAS: Area[] = [
       { label: t('Classical mechanics', 'Física mecánica'), href: '/projects/fisica-mecanica' },
       { label: t('Hill cipher', 'Cifrado de Hill'), href: '/projects/hill-cipher' },
     ],
-    courses: [
-      course('Numerical analysis', 'Análisis numérico', '5.0'),
-      course('Physics: mechanics', 'Física: mecánica', '5.0'),
-      course('Algorithm analysis and design', 'Análisis y diseño de algoritmos', '4.8'),
-      course('Theory of computation', 'Teoría de la computación', '4.8'),
-      course('Cryptography and security', 'Criptografía y seguridad', '4.5'),
-    ],
     tools: ['Python', 'NumPy', 'pandas', 'LaTeX'],
   },
   {
@@ -100,10 +86,6 @@ export const AREAS: Area[] = [
       { label: t('Probability distributions', 'Funciones de distribución'), href: '/projects/distribution-functions' },
       { label: t('Bernoulli trials', 'Ensayos de Bernoulli'), href: '/projects/bernoulli' },
       { label: t('ORCID profile', 'Perfil ORCID'), href: 'https://orcid.org/0009-0005-0892-0631' },
-    ],
-    courses: [
-      course('Modelling and simulation', 'Modelado y simulación', '4.6'),
-      course('Digital image processing', 'Procesamiento digital de imágenes', '4.6'),
     ],
     tools: ['Jupyter', 'Google Colab', 'PyTorch', 'LaTeX'],
   },
@@ -159,11 +141,6 @@ export const AREAS: Area[] = [
       { label: t('UNISMP', 'UNISMP'), href: '/projects/built/unismp' },
       { label: t('Prevensur', 'Prevensur'), href: '/projects/built/prevensur' },
       { label: t('Ludix', 'Ludix'), href: '/projects/built/ludix' },
-    ],
-    courses: [
-      course('Software engineering', 'Ingeniería de software', '4.9'),
-      course('Programming I', 'Programación I', '4.9'),
-      course('Data structures', 'Estructuras de datos', '4.5'),
     ],
     tools: ['TypeScript', 'Node.js', 'PostgreSQL', 'Supabase', 'Firebase', 'Docker', 'Git'],
   },
@@ -244,7 +221,6 @@ export const PATH: Milestone[] = [
     years: '2023 –',
     title: t('Computer Science', 'Ciencias de la Computación'),
     place: t('Universidad Nacional de Colombia, Manizales', 'Universidad Nacional de Colombia, Sede Manizales'),
-    note: t('GPA 4.1 / 5.0 · tuition waiver for academic merit (2024)', 'Promedio 4,1 / 5,0 · exención de pago de matrícula por rendimiento (2024)'),
   },
   {
     years: '2023',

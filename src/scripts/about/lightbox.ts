@@ -1,124 +1,166 @@
-// Fullscreen photo viewer with zoom, pan and swipe. While an original loads,
-// its small thumbnail (same proportions) stays underneath, blurred.
-type Item = { thumb: string, full: string, alt: string }
+// Fullscreen photo viewer. The photo keeps its final size from the start and
+// its quality only goes up: it shows the best version already in the browser,
+// then loads larger ones one after another up to the original. One click (or
+// tap) zooms in where it lands and another zooms out; dragging pans, two
+// fingers pinch, a horizontal swipe changes photo. Controls fade out while
+// the pointer rests.
+type Source = { w: number, src: string }
+export type Item = { w: number, h: number, alt: string, sources: Source[], shown?: string }
+
+const MAX_SCALE = 4
+const CLICK_SCALE = 2.5
+const IDLE_MS = 2200
+const TAP_MOVE = 6
 
 export function createLightbox() {
   const lb = document.getElementById('lightbox') as HTMLElement
   // Out of `.contenedor` (its own stacking context) so it covers the navbar.
   document.body.appendChild(lb)
+  const stage = lb.querySelector('.lightbox__stage') as HTMLElement
   const lbImg = document.getElementById('lb-img') as HTMLImageElement
-  const lbCounter = document.getElementById('lb-counter') as HTMLElement
-  const fullReady = new Set<string>()
+  const loaded = new Set<string>()
   let items: Item[] = []
   let index = 0
+  let token = 0
   let requestClose = () => close()
 
-  const MIN_SCALE = 1
-  const MAX_SCALE = 4
-  const CONTROL_GAP = 56
   let scale = 1
   let panX = 0
   let panY = 0
 
-  function preloadFull(i: number) {
-    const url = items[(i + items.length) % items.length]?.full
-    if (!url || fullReady.has(url)) return Promise.resolve(url)
-    return new Promise<string>(resolve => {
+  // ── Progressive quality ──
+  function load(src: string) {
+    if (loaded.has(src)) return Promise.resolve(true)
+    return new Promise<boolean>(resolve => {
       const im = new Image()
-      im.onload = () => { fullReady.add(url); resolve(url) }
-      im.onerror = () => resolve(url)
-      im.src = url
+      im.decoding = 'async'
+      im.onload = () => { loaded.add(src); (im.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => resolve(true)) }
+      im.onerror = () => resolve(false)
+      im.src = src
     })
   }
 
-  function applyTransform() {
-    lbImg.style.transform = scale === 1 ? '' : `translate(${panX}px, ${panY}px) scale(${scale})`
+  // From the current version, roughly doubling each time, ending at the original.
+  function ladder(item: Item, from: number) {
+    const bigger = item.sources.filter(s => s.w > from)
+    const steps: Source[] = []
+    let last = from
+    for (const s of bigger) {
+      if (s.w >= last * 1.8 || s === bigger[bigger.length - 1]) { steps.push(s); last = s.w }
+    }
+    return steps
   }
 
-  function clampPan() {
+  async function show(i: number) {
+    const my = ++token
+    const item = items[i]
+    lbImg.alt = item.alt
+    lbImg.style.aspectRatio = `${item.w} / ${item.h}`
+    lb.style.setProperty('--lb-ar', String(item.w / item.h))
+    if (item.shown) loaded.add(item.shown)
+    const have = [...item.sources].reverse().find(s => loaded.has(s.src))
+    let from = 0
+    if (have) {
+      lbImg.src = have.src
+      from = have.w
+    } else {
+      lbImg.removeAttribute('src')
+      const first = item.sources.find(s => s.w >= 480) ?? item.sources[0]
+      lb.classList.add('is-loading')
+      await load(first.src)
+      if (my !== token) return
+      lbImg.src = first.src
+      from = first.w
+    }
+    lb.classList.remove('is-loading')
+    for (const step of ladder(item, from)) {
+      if (!(await load(step.src)) || my !== token) return
+      lbImg.src = step.src
+    }
+    // Warm the neighbours once this photo is complete.
+    for (const d of [1, -1]) {
+      const n = items[(i + d + items.length) % items.length]
+      const mid = n.sources.find(s => s.w >= 1000) ?? n.sources[n.sources.length - 1]
+      if (my === token) load(mid.src)
+    }
+  }
+
+  // ── Zoom and pan ──
+  function apply() {
+    lbImg.style.transform = scale === 1 ? '' : `translate(${panX}px, ${panY}px) scale(${scale})`
+    lb.classList.toggle('is-zoomed', scale > 1)
+  }
+
+  function clamp() {
     const maxX = (lbImg.clientWidth * (scale - 1)) / 2
     const maxY = (lbImg.clientHeight * (scale - 1)) / 2
     panX = Math.min(maxX, Math.max(-maxX, panX))
     panY = Math.min(maxY, Math.max(-maxY, panY))
   }
 
-  function setScale(next: number) {
-    scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, next))
-    lbImg.classList.toggle('is-zoomed', scale > 1)
-    if (scale === 1) { panX = 0; panY = 0 } else clampPan()
-    applyTransform()
+  // Zoom keeping the point under (x, y) still.
+  function zoomAt(next: number, x: number, y: number) {
+    const r = lbImg.getBoundingClientRect()
+    const cx = r.left + r.width / 2 - panX
+    const cy = r.top + r.height / 2 - panY
+    const px = (x - cx - panX) / scale
+    const py = (y - cy - panY) / scale
+    scale = Math.min(MAX_SCALE, Math.max(1, next))
+    if (scale === 1) {
+      panX = 0
+      panY = 0
+    } else {
+      panX = x - cx - scale * px
+      panY = y - cy - scale * py
+      clamp()
+    }
+    apply()
   }
 
   function resetZoom() {
     scale = 1
     panX = 0
     panY = 0
-    lbImg.classList.remove('is-zoomed', 'is-dragging')
-    applyTransform()
+    apply()
   }
 
-  // Controls sit flush against the image's edges; when the image leaves an
-  // empty margin on an axis, they float there instead.
-  function updateLayout() {
-    const w = lbImg.clientWidth
-    const h = lbImg.clientHeight
-    if (!w || !h) return
-    const gapX = Math.max(0, (window.innerWidth - w) / 2)
-    const gapY = Math.max(0, (window.innerHeight - h) / 2)
-    lb.style.setProperty('--lb-gap-x', `${Math.round(gapX)}px`)
-    lb.style.setProperty('--lb-gap-y', `${Math.round(gapY)}px`)
-    lb.classList.toggle('lb-x-outside', gapX >= CONTROL_GAP)
-    lb.classList.toggle('lb-y-outside', gapY >= CONTROL_GAP)
+  // ── Controls visibility ──
+  let idleTimer = 0
+  function wake() {
+    lb.classList.remove('is-idle')
+    clearTimeout(idleTimer)
+    idleTimer = window.setTimeout(() => lb.classList.add('is-idle'), IDLE_MS)
   }
-  lbImg.addEventListener('load', updateLayout)
-  window.addEventListener('resize', updateLayout)
-
-  function render() {
-    const i = index
-    const item = items[i]
-    lbCounter.textContent = `${i + 1} / ${items.length}`
-    lbImg.alt = item.alt
-    if (fullReady.has(item.full)) {
-      lb.classList.remove('is-loading')
-      lbImg.src = item.full
-    } else {
-      lb.classList.add('is-loading')
-      lbImg.src = item.thumb
-      preloadFull(i).then(url => {
-        if (index !== i) return
-        lbImg.src = url
-        lb.classList.remove('is-loading')
-      })
-    }
-    if (lbImg.complete) updateLayout()
-    preloadFull(i + 1)
-    preloadFull(i - 1)
-  }
+  lb.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') wake() })
 
   function open(list: Item[], start: number, onRequestClose?: () => void) {
     items = list
     index = start
     requestClose = onRequestClose ?? close
+    lb.classList.toggle('is-single', items.length < 2)
     resetZoom()
-    render()
+    show(index)
     lb.classList.add('is-open')
+    wake()
   }
 
   function close() {
-    lb.classList.remove('is-open')
+    token++
+    lb.classList.remove('is-open', 'is-loading')
+    clearTimeout(idleTimer)
     resetZoom()
   }
 
   function nav(dir: number) {
+    if (items.length < 2) return
     index = (index + dir + items.length) % items.length
     resetZoom()
-    render()
+    show(index)
   }
 
-  document.getElementById('lb-next')!.addEventListener('click', e => { e.stopPropagation(); nav(1) })
-  document.getElementById('lb-prev')!.addEventListener('click', e => { e.stopPropagation(); nav(-1) })
-  document.getElementById('lb-close')!.addEventListener('click', () => requestClose())
-  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbImg.parentElement) requestClose() })
+  document.getElementById('lb-next')!.addEventListener('click', e => { e.stopPropagation(); nav(1); wake() })
+  document.getElementById('lb-prev')!.addEventListener('click', e => { e.stopPropagation(); nav(-1); wake() })
+  document.getElementById('lb-close')!.addEventListener('click', e => { e.stopPropagation(); requestClose() })
 
   document.addEventListener('keydown', e => {
     if (!lb.classList.contains('is-open')) return
@@ -130,92 +172,80 @@ export function createLightbox() {
   lb.addEventListener('wheel', e => {
     if (!lb.classList.contains('is-open')) return
     e.preventDefault()
-    setScale(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15))
+    zoomAt(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY)
   }, { passive: false })
 
-  let dragging = false
-  let dragX = 0
-  let dragY = 0
+  // ── Pointer: click to zoom, drag to pan, swipe, pinch ──
+  const pointers = new Map<number, { x: number, y: number }>()
+  let startX = 0
+  let startY = 0
   let startPanX = 0
   let startPanY = 0
-
-  lbImg.addEventListener('mousedown', e => {
-    if (scale === 1) return
-    dragging = true
-    dragX = e.clientX
-    dragY = e.clientY
-    startPanX = panX
-    startPanY = panY
-    lbImg.classList.add('is-dragging')
-  })
-  window.addEventListener('mousemove', e => {
-    if (!dragging) return
-    panX = startPanX + (e.clientX - dragX)
-    panY = startPanY + (e.clientY - dragY)
-    clampPan()
-    applyTransform()
-  })
-  window.addEventListener('mouseup', () => {
-    dragging = false
-    lbImg.classList.remove('is-dragging')
-  })
-
-  lbImg.addEventListener('dblclick', () => setScale(scale > 1 ? 1 : 2.5))
-
-  // One finger swipes (or pans once zoomed), two fingers pinch, double tap zooms.
-  let touchMode: 'none' | 'swipe' | 'pan' | 'pinch' = 'none'
-  let touchX = 0
-  let touchY = 0
+  let moved = false
+  let downOnImage = false
   let pinchDist = 0
   let pinchScale = 1
-  let lastTap = 0
-  const dist = (a: Touch, b: Touch) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)
 
-  lb.addEventListener('touchstart', e => {
-    if (e.touches.length === 2) {
-      touchMode = 'pinch'
-      pinchDist = dist(e.touches[0], e.touches[1])
+  const dist = () => {
+    const [a, b] = [...pointers.values()]
+    return Math.hypot(b.x - a.x, b.y - a.y)
+  }
+
+  stage.addEventListener('pointerdown', e => {
+    if ((e.target as HTMLElement).closest('button')) return
+    stage.setPointerCapture(e.pointerId)
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.size === 2) {
+      pinchDist = dist()
       pinchScale = scale
+      moved = true
       return
     }
-    if (e.touches.length !== 1) return
-    const now = Date.now()
-    if (now - lastTap < 300) {
-      lastTap = 0
-      touchMode = 'none'
-      setScale(scale > 1 ? 1 : 2.5)
+    downOnImage = e.target === lbImg
+    startX = e.clientX
+    startY = e.clientY
+    startPanX = panX
+    startPanY = panY
+    moved = false
+  })
+
+  stage.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()]
+      zoomAt(pinchScale * (dist() / pinchDist), (a.x + b.x) / 2, (a.y + b.y) / 2)
       return
     }
-    lastTap = now
-    touchX = e.touches[0].clientX
-    touchY = e.touches[0].clientY
-    if (scale > 1) {
-      touchMode = 'pan'
-      startPanX = panX
-      startPanY = panY
-    } else touchMode = 'swipe'
-  }, { passive: true })
-
-  lb.addEventListener('touchmove', e => {
-    if (touchMode === 'pinch' && e.touches.length === 2) {
-      e.preventDefault()
-      setScale(pinchScale * (dist(e.touches[0], e.touches[1]) / pinchDist))
-    } else if (touchMode === 'pan' && e.touches.length === 1) {
-      e.preventDefault()
-      panX = startPanX + (e.touches[0].clientX - touchX)
-      panY = startPanY + (e.touches[0].clientY - touchY)
-      clampPan()
-      applyTransform()
+    const dx = e.clientX - startX
+    const dy = e.clientY - startY
+    if (Math.hypot(dx, dy) > TAP_MOVE) moved = true
+    if (scale > 1 && moved) {
+      lb.classList.add('is-dragging')
+      panX = startPanX + dx
+      panY = startPanY + dy
+      clamp()
+      apply()
     }
-  }, { passive: false })
+  })
 
-  lb.addEventListener('touchend', e => {
-    if (touchMode === 'swipe') {
-      const dx = e.changedTouches[0].clientX - touchX
-      if (Math.abs(dx) > 45) nav(dx < 0 ? 1 : -1)
+  function end(e: PointerEvent) {
+    if (!pointers.has(e.pointerId)) return
+    pointers.delete(e.pointerId)
+    lb.classList.remove('is-dragging')
+    if (pointers.size > 0) return
+    const dx = e.clientX - startX
+    if (!moved) {
+      if (downOnImage) zoomAt(scale > 1 ? 1 : CLICK_SCALE, e.clientX, e.clientY)
+      else if (scale > 1) resetZoom()
+      else requestClose()
+      wake()
+    } else if (scale === 1 && Math.abs(dx) > 45 && e.pointerType !== 'mouse') {
+      nav(dx < 0 ? 1 : -1)
     }
-    if (e.touches.length === 0) touchMode = 'none'
-  }, { passive: true })
+  }
+  stage.addEventListener('pointerup', end)
+  stage.addEventListener('pointercancel', end)
 
   return { open, close, isOpen: () => lb.classList.contains('is-open') }
 }

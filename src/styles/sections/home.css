@@ -74,7 +74,6 @@
   flex-basis: 0;
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-sm);
   background: var(--color-card);
 }
 
@@ -195,32 +194,6 @@ html.ab-locked, html.ab-locked body { overflow: hidden; }
 @media (max-width: 48rem) {
   .ab-gallery__head { padding: 0.6rem 0.75rem; }
   .ab-gallery__body { padding: 0.5rem 0.5rem 1.5rem; }
-  .ab-gallery__seg .seg-opt { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
-}
-
-/* ── Quick Access ── */
-.quick-access {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-/* .quick-card links use the shared .btn look. */
-
-.quick-card svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  stroke: currentColor;
-}
-
-.quick-card .icon-brand {
-  width: 1.3rem;
-  stroke: none;
-}
-
-.quick-card .icon-games {
-  width: 1.4rem;
-  height: 1.4rem;
 }
 
 /* ── Sections ── */
@@ -449,18 +422,6 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
 
 .ab-chip svg { width: 0.85rem; height: 0.85rem; opacity: 0.7; }
 
-.ab-chip--course { background: var(--color-panel); }
-
-.ab-chip--course b {
-  margin-left: 0.15rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 1rem;
-  font-family: var(--font-mono);
-  font-weight: normal;
-  font-size: 0.76rem;
-  color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-}
 
 .ab-area__tools {
   font-family: var(--font-mono);
@@ -681,157 +642,103 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
 @media (max-width: 26rem) {
   .hero-name { font-size: 1.65rem; }
   .hero-bio  { font-size: 0.95rem; }
-
-  .quick-card {
-    width: 100%;
-  }
 }
 
 /* ── Lightbox ── */
 .lightbox {
+  --lb-ar: 0.75;
   position: fixed;
   inset: 0;
   z-index: 10000;
   display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.92);
-  --lb-gap-x: 0px;
-  --lb-gap-y: 0px;
+  background: rgba(0, 0, 0, 0.94);
+  touch-action: none;
 }
 
-.lightbox.is-open {
-  display: flex;
-}
-
-.lightbox.is-open .lightbox__img {
-  animation: lb-in 0.2s ease;
-}
-
-@keyframes lb-in {
-  from { opacity: 0; transform: scale(0.98); }
-  to   { opacity: 1; transform: scale(1); }
-}
+.lightbox.is-open { display: block; }
 
 .lightbox__stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
 }
 
-/* Cover the viewport's height on desktop (width is capped so wide images
-   never overflow); the mobile query below flips that to cover the width. */
+/* The photo takes its final size from its proportions, so swapping in a
+   sharper version never moves anything. */
 .lightbox__img {
-  width: auto;
-  height: 100vh;
-  max-width: 100vw;
+  width: min(100vw, 100dvh * var(--lb-ar));
+  height: auto;
+  max-height: 100dvh;
   object-fit: contain;
-  border-radius: var(--radius-md);
-  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
   user-select: none;
   -webkit-user-drag: none;
-  touch-action: none;
   cursor: zoom-in;
-  transition: transform 0.15s ease, filter 0.3s ease;
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* While the original downloads, a tiny thumbnail with the same proportions
-   stays visible, blurred, underneath a spinner. */
+.lightbox.is-open .lightbox__img { animation: lb-in 0.2s ease; }
+
+@keyframes lb-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lightbox.is-zoomed .lightbox__img { cursor: zoom-out; }
+.lightbox.is-dragging .lightbox__img { cursor: grabbing; transition: none; }
+
 .lightbox__loading {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: none;
+  place-items: center;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
 }
 
-.lightbox.is-loading .lightbox__loading {
-  opacity: 1;
-}
+.lightbox.is-loading .lightbox__loading { display: grid; }
 
-.lightbox.is-loading .lightbox__img {
-  filter: blur(12px) brightness(0.8);
-}
-
-.lightbox__img.is-zoomed {
-  cursor: grab;
-  transition: none;
-}
-
-.lightbox__img.is-dragging {
-  cursor: grabbing;
-  transition: none;
-}
-
-/* ── Controls: dark bubbles cut flush into the image's edges, rounded only
-   on the corner that faces away from the edge they're attached to. ── */
-.lightbox__close,
-.lightbox__nav,
-.lightbox__counter {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  color: rgba(255, 255, 255, 0.85);
-  transition: background var(--transition), color var(--transition), border-radius var(--transition);
-}
-
+/* Small floating controls on the screen edges; they fade out while the
+   pointer rests and come back with any movement. */
 .lightbox__close,
 .lightbox__nav {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
-  outline: none;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: opacity 0.3s ease, background 0.15s ease;
   -webkit-tap-highlight-color: transparent;
-}
-
-.lightbox__close svg,
-.lightbox__nav svg {
-  width: 1.3rem;
-  height: 1.3rem;
 }
 
 .lightbox__close:hover,
 .lightbox__nav:hover {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(20, 20, 20, 0.75);
   color: #fff;
 }
 
-/* Keep the lightbox controls flat on press and focus. */
-.lightbox__close:active,
 .lightbox__close:focus-visible,
-.lightbox__nav:active,
 .lightbox__nav:focus-visible {
-  animation: none;
-  box-shadow: none;
-  outline: none;
-  transform: none;
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
 }
 
-.lightbox__nav:active,
-.lightbox__nav:focus-visible {
-  transform: translateY(-50%);
-}
+.lightbox__close svg,
+.lightbox__nav svg { width: 1.2rem; height: 1.2rem; }
 
-/* Close: sits on the image's top-right corner, flush against both edges it
-   touches, rounded only on the free inward corner. */
 .lightbox__close {
-  top: var(--lb-gap-y);
-  right: var(--lb-gap-x);
-  border-radius: 0 0 0 var(--radius-lg);
+  top: calc(0.9rem + env(safe-area-inset-top, 0px));
+  right: calc(0.9rem + env(safe-area-inset-right, 0px));
 }
 
 .lightbox__nav {
@@ -839,52 +746,27 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
   transform: translateY(-50%);
 }
 
-/* Arrows: flush against the edge they sit on, rounded on the opposite side. */
-.lightbox__nav--prev {
-  left: var(--lb-gap-x);
-  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-}
+.lightbox__nav--prev { left: calc(0.9rem + env(safe-area-inset-left, 0px)); }
+.lightbox__nav--next { right: calc(0.9rem + env(safe-area-inset-right, 0px)); }
 
-.lightbox__nav--next {
-  right: var(--lb-gap-x);
-  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-}
+.lightbox.is-single .lightbox__nav,
+.lightbox.is-zoomed .lightbox__nav { opacity: 0; pointer-events: none; }
 
-/* Counter: flush against the bottom edge, rounded on top. */
-.lightbox__counter {
-  bottom: var(--lb-gap-y);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
-}
+.lightbox.is-idle .lightbox__close,
+.lightbox.is-idle .lightbox__nav { opacity: 0; }
+.lightbox.is-idle { cursor: none; }
 
-/* When the image leaves an empty margin around it (letterboxing), float the
-   controls there instead of sitting on top of the picture. */
-.lightbox.lb-x-outside .lightbox__nav {
-  border-radius: var(--radius-lg);
-}
-.lightbox.lb-x-outside .lightbox__nav--prev { left: 0.9rem; }
-.lightbox.lb-x-outside .lightbox__nav--next { right: 0.9rem; }
-
-.lightbox.lb-y-outside .lightbox__close {
-  top: 0.9rem;
-  right: 0.9rem;
-  border-radius: var(--radius-lg);
-}
-.lightbox.lb-y-outside .lightbox__counter {
-  bottom: 0.9rem;
-  border-radius: var(--radius-lg);
-}
-
-@media (max-width: 48rem) {
-  .lightbox__img {
-    width: 100vw;
-    height: auto;
-    max-width: none;
-    max-height: 100vh;
+@media (hover: none) {
+  .lightbox.is-idle .lightbox__close,
+  .lightbox.is-idle .lightbox__nav { opacity: 1; }
+  .lightbox.is-idle { cursor: auto; }
+  /* On touch screens the arrows go to the bottom, away from the photo's
+     centre; a swipe also changes photo. */
+  .lightbox__nav {
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    transform: none;
   }
+  .lightbox__nav--prev { left: calc(50% - 3rem); }
+  .lightbox__nav--next { right: calc(50% - 3rem); }
 }

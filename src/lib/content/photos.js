@@ -40,8 +40,27 @@ export function photoSrc(photo, size) {
   return photo.u?.[size] ?? photo.u?.l ?? ''
 }
 
+// Widths Cloudinary is asked for: steps keep the CDN cache warm instead of
+// one variant per pixel.
+const CLD_STEPS = [240, 320, 480, 640, 800, 1000, 1200, 1600, 2000, 2400]
+
+// Every source of a photo from smallest to largest, with its pixel width.
+export function photoSources(photo) {
+  if (photo.cld) {
+    const steps = CLD_STEPS.filter(w => w < photo.w)
+    return [...steps.map(w => ({ w, src: `${CLD_BASE}/f_auto,q_auto,c_limit,w_${w}/${CLD_FOLDER}/${photo.cld}` })), { w: photo.w, src: photoSrc(photo, 'l') }]
+  }
+  return ['s', 'm', 'l'].filter(size => photo.u?.[size]).map(size => ({ w: variantWidth(photo, size), src: photo.u[size] }))
+}
+
+// Smallest source at least `px` wide (the largest if none is).
+export function photoSrcForWidth(photo, px) {
+  const list = photoSources(photo)
+  return (list.find(s => s.w >= px) ?? list[list.length - 1]).src
+}
+
 export function photoSrcset(photo) {
-  return ['s', 'm'].map(size => `${photoSrc(photo, size)} ${variantWidth(photo, size)}w`).join(', ')
+  return photoSources(photo).map(s => `${s.src} ${s.w}w`).join(', ')
 }
 
 function variantWidth(photo, size) {
