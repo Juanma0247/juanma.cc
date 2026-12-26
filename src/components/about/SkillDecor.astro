@@ -1,0 +1,67 @@
+---
+// Small abstract illustration for each skill area (no characters, theme colors).
+import type { Decor } from '../../data/about/skills'
+
+interface Props { kind: Decor, class?: string }
+const { kind, class: className } = Astro.props
+---
+<svg class:list={['skill-decor', className]} viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  {kind === 'proof' && (
+    <>
+      <circle class="sd-fill" cx="32" cy="10" r="5" />
+      <circle cx="16" cy="32" r="5" />
+      <circle cx="48" cy="32" r="5" />
+      <circle cx="8" cy="54" r="4" />
+      <circle cx="24" cy="54" r="4" />
+      <circle class="sd-fill" cx="48" cy="54" r="4" />
+      <path d="M28.5 13.5 19.5 28.5M35.5 13.5l9 15M13.5 36.5l-3.5 13.5M18.5 36.5l3.5 13.5M48 37v13" />
+    </>
+  )}
+  {kind === 'fit' && (
+    <>
+      <path d="M6 58V6M6 58h52" />
+      <path class="sd-accent" d="M8 52c10-2 16-8 22-18s14-20 26-24" />
+      <circle class="sd-fill" cx="14" cy="47" r="2.6" />
+      <circle class="sd-fill" cx="22" cy="44" r="2.6" />
+      <circle class="sd-fill" cx="28" cy="33" r="2.6" />
+      <circle class="sd-fill" cx="36" cy="28" r="2.6" />
+      <circle class="sd-fill" cx="42" cy="17" r="2.6" />
+      <circle class="sd-fill" cx="52" cy="14" r="2.6" />
+    </>
+  )}
+  {kind === 'layers' && (
+    <>
+      <path d="m32 8 24 12-24 12L8 20Z" class="sd-soft" />
+      <path d="m8 32 24 12 24-12" />
+      <path class="sd-accent" d="m8 44 24 12 24-12" />
+    </>
+  )}
+  {kind === 'system' && (
+    <>
+      <rect x="6" y="6" width="18" height="14" rx="3" />
+      <rect x="40" y="6" width="18" height="14" rx="3" />
+      <rect class="sd-soft" x="23" y="25" width="18" height="14" rx="3" />
+      <rect x="6" y="44" width="18" height="14" rx="3" />
+      <rect x="40" y="44" width="18" height="14" rx="3" />
+      <path class="sd-accent" d="M15 20v5h8M49 20v5h-8M15 44v-5h8M49 44v-5h-8" />
+    </>
+  )}
+  {kind === 'network' && (
+    <>
+      <path d="M10 14 32 22 10 32 32 42 10 50M10 14l22 28M10 50l22-28M32 22l22 10M32 42l22-10" opacity=".45" />
+      <circle cx="10" cy="14" r="4" />
+      <circle cx="10" cy="32" r="4" />
+      <circle cx="10" cy="50" r="4" />
+      <circle class="sd-fill" cx="32" cy="22" r="4" />
+      <circle class="sd-fill" cx="32" cy="42" r="4" />
+      <circle class="sd-accent sd-fill" cx="54" cy="32" r="5" />
+    </>
+  )}
+  {kind === 'people' && (
+    <>
+      <circle cx="24" cy="26" r="14" />
+      <circle class="sd-soft" cx="40" cy="26" r="14" />
+      <circle class="sd-accent" cx="32" cy="40" r="14" />
+    </>
+  )}
+</svg>

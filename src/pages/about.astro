@@ -4,10 +4,23 @@ import Isotype from '../components/Isotype.astro'
 import MainLayout from '../layouts/MainLayout.astro'
 import { fetchPublic } from '../lib/content/photos.js'
 import fallbackPhotos from '../data/about-photos.json'
+import Bi from '../components/Bi.astro'
+import SkillDecor from '../components/about/SkillDecor.astro'
+import { AREAS, LANGUAGES, LEARNING, PATH, PROFILE, UPDATED } from '../data/about/skills'
 
 // Photos chosen in Space > Content. The page is built with the list of that
 // moment and refreshes it after loading, so a change shows up without a deploy.
 const photos = (await fetchPublic(8000)) ?? fallbackPhotos
+
+// The section is reviewed at least every 3 months (../auxfiles/sobre-mi/MANTENIMIENTO.md).
+const STALE_DAYS = 92
+const age = Math.floor((Date.now() - Date.parse(UPDATED)) / 86400000)
+if (age > STALE_DAYS) console.warn(`\n[about] «Áreas y habilidades» lleva ${age} días sin revisión (límite ${STALE_DAYS}). Ver auxfiles/sobre-mi/MANTENIMIENTO.md\n`)
+const updatedDate = new Date(UPDATED + 'T12:00:00Z')
+const monthYear = (lang: string) => updatedDate.toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const updated = { en: `Updated ${monthYear('en-US')}`, es: `Actualizado en ${monthYear('es-CO')}` }
+const grade = (g: string) => ({ en: g, es: g.replace('.', ',') })
+const external = (href: string) => /^https?:/.test(href)
 ---
 
 <MainLayout title="About me" navTitle="About me" titleKey="nav.about" i18nRuntime={false}>
@@ -28,8 +41,8 @@ const photos = (await fetchPublic(8000)) ?? fallbackPhotos
     <section class="hero">
       <div class="hero-text">
         <h1 class="hero-name">Juan Manuel <span class="hero-accent">Diaz Gomez</span></h1>
-        <p class="hero-tagline" data-i18n="home.tagline">Computer Scientist · Math Enthusiast · UX/UI Designer · Full-Stack Developer · Hiker/Marathoner · Seasoned Minecraft Technician</p>
-        <p class="hero-bio" data-i18n="home.bio">Hi, I'm <strong>Juanma</strong>. I come from <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=1.4777072123416435,-77.01902130581522" data-map="https://maps.google.com/maps?q=1.4777072123416435,-77.01902130581522&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Las Mesas, Nariño</span><span class="geo-pop"></span></a> and now live in <a class="geo" target="_blank" rel="noopener" href="https://maps.app.goo.gl/YkSYszNc6iNqPaTS6" data-map="https://maps.google.com/maps?q=5.068173,-75.517339&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Manizales, Caldas</span><span class="geo-pop"></span></a>, where I study. I'm a <a class="geo geo--plain" target="_blank" rel="noopener" href="https://betowa.sena.edu.co/oferta/analisis-y-desarrollo-de-software?search=Analisis+y+dise%C3%B1o+de&programId=136456&modality=V&level=6"><span class="geo-name">SENA</span></a> graduate in Information Systems Analysis and Design, and I'm now studying <a class="geo geo--plain" target="_blank" rel="noopener" href="https://fcen.unal.edu.co/index.php?id=509">Computer Science</a> at <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Universidad+Nacional+de+Colombia+Sede+Manizales+-+Campus+La+Nubia/@5.0290382,-75.4724777,281m/data=!3m1!1e3!4m6!3m5!1s0x8e4765af7f225e41:0x668b66fb520b8cd3!8m2!3d5.0290643!4d-75.4728384!16s%2Fg%2F1tfgf8vx?entry=ttu" data-map="https://maps.google.com/maps?q=5.0290643,-75.4728384&z=16&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">UNAL Manizales</span><span class="geo-pop"></span></a>. I've spent six years in software development, and lately I've been broadening my knowledge with computer science — I love staying on the cutting edge. My way of working applies the scientific method to software engineering: really understand the problem, acquire the right knowledge and tools, design correct, reproducible and lasting solutions, then ship them, improving with constant feedback. Here you'll find a personal repository that gathers and sums up part of my work.</p>
+        <p class="hero-tagline" data-i18n="home.tagline">Computer Scientist · Researcher · Information &amp; UX Designer · AI Systems Architect · Hiker/Marathoner · Seasoned Minecraft Technician</p>
+        <p class="hero-bio" data-i18n="home.bio">Hi, I'm <strong>Juanma</strong>. I come from <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=1.4777072123416435,-77.01902130581522" data-map="https://maps.google.com/maps?q=1.4777072123416435,-77.01902130581522&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Las Mesas, Nariño</span><span class="geo-pop"></span></a> and now live in <a class="geo" target="_blank" rel="noopener" href="https://maps.app.goo.gl/YkSYszNc6iNqPaTS6" data-map="https://maps.google.com/maps?q=5.068173,-75.517339&z=13&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">Manizales, Caldas</span><span class="geo-pop"></span></a>, where I study. I'm a <a class="geo geo--plain" target="_blank" rel="noopener" href="https://betowa.sena.edu.co/oferta/analisis-y-desarrollo-de-software?search=Analisis+y+dise%C3%B1o+de&programId=136456&modality=V&level=6"><span class="geo-name">SENA</span></a> graduate as a Technologist in Information Systems Analysis and Development, and I'm now studying <a class="geo geo--plain" target="_blank" rel="noopener" href="https://fcen.unal.edu.co/index.php?id=509">Computer Science</a> at <a class="geo" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Universidad+Nacional+de+Colombia+Sede+Manizales+-+Campus+La+Nubia/@5.0290382,-75.4724777,281m/data=!3m1!1e3!4m6!3m5!1s0x8e4765af7f225e41:0x668b66fb520b8cd3!8m2!3d5.0290643!4d-75.4728384!16s%2Fg%2F1tfgf8vx?entry=ttu" data-map="https://maps.google.com/maps?q=5.0290643,-75.4728384&z=16&output=embed"><svg class="geo-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span class="geo-name">UNAL Manizales</span><span class="geo-pop"></span></a>. I've spent six years in software development, and lately I've been broadening my knowledge with computer science — I love staying on the cutting edge. My way of working applies the scientific method to software engineering: really understand the problem, acquire the right knowledge and tools, design correct, reproducible and lasting solutions, then ship them, improving with constant feedback. Here you'll find a personal repository that gathers and sums up part of my work.</p>
         <div class="quick-access">
           <a href="/projects" class="quick-card btn">
             <Icon name="folder" />
@@ -60,34 +73,102 @@ const photos = (await fetchPublic(8000)) ?? fallbackPhotos
       </div>
     </section>
 
-    <section class="skills-section">
-      <h2 class="section-label" data-i18n="home.skillsTitle">Areas &amp; skills</h2>
-      <div class="areas-grid">
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area1Title">Computer Science</h3>
-          <p class="area__desc" data-i18n="home.area1Desc">The core of everything I do. I think in algorithms, data structures and complexity, and I'm fascinated by the theory of computation (automata and Turing machines), logic and the discrete math behind it all — a lifelong math lover.</p>
-        </article>
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area2Title">Full-stack web development</h3>
-          <p class="area__desc" data-i18n="home.area2Desc">I build complete sites and apps, front to back. On the front, React, Next.js and Astro alongside HTML, CSS and JavaScript/TypeScript; on the server, Node.js, Express and FastAPI. Styling with Tailwind and motion with GSAP.</p>
-        </article>
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area3Title">Languages &amp; software</h3>
-          <p class="area__desc" data-i18n="home.area3Desc">I move across paradigms and languages: Java and Kotlin for robust apps, TypeScript for type-safe code end to end, and Python as a Swiss-army knife for scripting, automation and quick prototypes. I version everything with Git.</p>
-        </article>
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area4Title">Data, math &amp; machine learning</h3>
-          <p class="area__desc" data-i18n="home.area4Desc">I love probability and statistics, data analysis and machine learning: I model, experiment and visualize results, and handle data with PostgreSQL, MySQL, Supabase and Firestore.</p>
-        </article>
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area5Title">Design, UX/UI &amp; multimedia</h3>
-          <p class="area__desc" data-i18n="home.area5Desc">I also come from the visual world: graphic design and UX/UI with Illustrator, Photoshop, Adobe XD and InDesign; video editing with Premiere, 3D with Blender, streaming and capture with OBS, and technical writing with LaTeX.</p>
-        </article>
-        <article class="area">
-          <h3 class="area__title" data-i18n="home.area6Title">Cloud, deployment &amp; AI</h3>
-          <p class="area__desc" data-i18n="home.area6Desc">I take apps to production: containers with Docker, continuous deployment on Firebase App Hosting, media on Cloudinary and managed databases with Supabase. And when it adds value, I wire in AI models like OpenAI's.</p>
-        </article>
+    <section class="ab-skills" id="skills" data-view="detail">
+      <header class="ab-skills__head">
+        <div>
+          <h2 class="section-label" data-i18n="home.skillsTitle">Areas &amp; skills</h2>
+          <Bi class="ab-skills__profile" as="p" t={PROFILE} />
+        </div>
+        <div class="seg-ctrl ab-skills__view" role="group" aria-label="View" data-i18n-aria-label="home.skillsView">
+          <button type="button" class="seg-opt is-active" data-view="detail" aria-pressed="true" data-i18n="home.skillsDetail">Detailed</button>
+          <button type="button" class="seg-opt" data-view="summary" aria-pressed="false" data-i18n="home.skillsSummary">Summary</button>
+        </div>
+      </header>
+
+      <nav class="ab-skills__index" aria-labelledby="ab-skills-index">
+        <span id="ab-skills-index" hidden data-i18n="home.skillsTitle">Areas &amp; skills</span>
+        {AREAS.map((area, i) => (
+          <a class="ab-card" href={`#skill-${area.id}`}>
+            <span class="ab-card__top">
+              <SkillDecor kind={area.decor} class="ab-card__decor" />
+              <span class="ab-card__num">{String(i + 1).padStart(2, '0')}</span>
+            </span>
+            <Bi class="ab-card__title" t={area.title} />
+            <Bi class="ab-card__summary" t={area.summary} />
+          </a>
+        ))}
+      </nav>
+
+      <div class="ab-skills__detail">
+        {AREAS.map((area, i) => (
+          <article class="ab-area" id={`skill-${area.id}`}>
+            <div class="ab-area__aside">
+              <SkillDecor kind={area.decor} class="ab-area__decor" />
+              <span class="ab-area__num">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <div class="ab-area__body">
+              <h3 class="ab-area__title"><Bi t={area.title} /></h3>
+              <Bi class="ab-area__detail" as="p" t={area.detail} />
+              <ul class="ab-area__points">
+                {area.points.map(point => <li><Bi t={point} /></li>)}
+              </ul>
+              <div class="ab-area__group">
+                <h4 class="ab-area__label" data-i18n="home.skillsEvidence">Evidence</h4>
+                <div class="ab-chips">
+                  {area.evidence.map(ev => (
+                    <a class="ab-chip ab-chip--link" href={ev.href} {...(external(ev.href) ? { target: '_blank', rel: 'noopener' } : {})}>
+                      <Bi t={ev.label} />
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+              {area.courses && (
+                <div class="ab-area__group">
+                  <h4 class="ab-area__label" data-i18n="home.skillsCourses">Highlighted courses</h4>
+                  <div class="ab-chips">
+                    {area.courses.map(c => (
+                      <span class="ab-chip ab-chip--course"><Bi t={c.name} /><b><Bi t={grade(c.grade)} /></b></span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {area.tools && (
+                <div class="ab-area__group">
+                  <h4 class="ab-area__label" data-i18n="home.skillsTools">Tools</h4>
+                  <p class="ab-area__tools">{area.tools.join(' · ')}</p>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
+
+      <div class="ab-extra">
+        <section class="ab-panel ab-learning">
+          <h3 class="ab-panel__title"><Icon name="trending-up" /><span data-i18n="home.skillsLearning">Learning now</span></h3>
+          <ul class="ab-learning__list">
+            {LEARNING.map(item => <li><Bi t={item} /></li>)}
+          </ul>
+        </section>
+
+        <section class="ab-panel ab-path">
+          <h3 class="ab-panel__title"><Icon name="compass" /><span data-i18n="home.skillsPath">Path</span></h3>
+          <ol class="ab-path__list">
+            {PATH.map(m => (
+              <li class="ab-path__item">
+                <span class="ab-path__years">{m.years}</span>
+                <Bi class="ab-path__title" t={m.title} />
+                <Bi class="ab-path__place" t={m.place} />
+                {m.note && <Bi class="ab-path__note" t={m.note} />}
+              </li>
+            ))}
+          </ol>
+          <p class="ab-path__langs"><Icon name="globe" />{LANGUAGES.map(l => <Bi t={l} />)}</p>
+        </section>
+      </div>
+
+      <Bi class="ab-skills__updated" as="p" t={updated} />
     </section>
 
   </div>
@@ -125,6 +206,19 @@ const photos = (await fetchPublic(8000)) ?? fallbackPhotos
 
 <script>
   import '../scripts/about/gallery'
+
+  const skills = document.getElementById('skills')!
+  skills.querySelectorAll<HTMLButtonElement>('.ab-skills__view [data-view]').forEach(btn => btn.addEventListener('click', () => {
+    skills.dataset.view = btn.dataset.view
+    skills.querySelectorAll<HTMLButtonElement>('.ab-skills__view [data-view]').forEach(b => {
+      const on = b === btn
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+  }))
+  skills.querySelectorAll<HTMLAnchorElement>('.ab-card').forEach(card => card.addEventListener('click', () => {
+    if (skills.dataset.view === 'summary') skills.querySelector<HTMLButtonElement>('.ab-skills__view [data-view="detail"]')!.click()
+  }))
 
   // Preload the Google Maps minimaps so the popover shows instantly on
   // hover instead of loading the iframe on demand. These are heavy
