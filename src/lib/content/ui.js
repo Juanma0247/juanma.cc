@@ -11,6 +11,8 @@ const LS_USER = 'jm-content-user'
 const LS_CACHE = 'jm-content-photos'
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const shotKey = name => name.match(/(\d{8})_(\d{6})/)?.slice(1).join('_')
+const sameShot = (id, name) => !!shotKey(name) && shotKey(id) === shotKey(name)
 const byDate = (a, b) => (b.taken || b.added || 0) - (a.taken || a.added || 0)
 
 // Content: the photos of the About me collage. Each one is shown or hidden on
@@ -154,8 +156,13 @@ export function mountContent(root, opts) {
           const bar = els.grid.querySelectorAll('.ct-tile__progress')[[...pending.keys()].indexOf(key)]
           bar?.style.setProperty('--p', p)
         })
-        const photo = { ...record, visible: true }
-        await update(ref(db), { [`${PATHS.photos}/${id}`]: photo, [`${PATHS.public}/${id}`]: publicEntry(photo), [PATHS.updated]: Date.now() })
+        // The same shot already on Cloudinary (same capture second, or its
+        // date in the file name) is replaced, keeping whether it is visible.
+        const twin = photos.find(p => p.cld && (Math.abs((p.taken ?? 0) - record.taken) < 2000 || sameShot(p.id, file.name)))
+        const photo = { ...record, visible: twin ? twin.visible !== false : true }
+        const changes = { [`${PATHS.photos}/${id}`]: photo, [`${PATHS.public}/${id}`]: photo.visible ? publicEntry(photo) : null, [PATHS.updated]: Date.now() }
+        if (twin) Object.assign(changes, { [`${PATHS.photos}/${twin.id}`]: null, [`${PATHS.public}/${twin.id}`]: null })
+        await update(ref(db), changes)
         toast(t('uploaded'))
       } catch {
         toast(t('uploadError', { name: file.name }))
@@ -190,7 +197,7 @@ export function mountContent(root, opts) {
     img.src = photoSrc(p, 's')
     const full = new Image()
     full.onload = () => { if (!els.viewer.hidden) img.src = full.src }
-    full.src = photoSrc(p, 'l')
+    full.src = photoSrc(p, 'o')
     els.viewer.hidden = false
   }
 

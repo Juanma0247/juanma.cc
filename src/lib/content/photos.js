@@ -24,21 +24,21 @@ export async function fetchPublic(timeoutMs = 6000) {
   }
 }
 
-// Long side, in pixels, of each stored variant; `l` keeps the full resolution
-// up to MAX_PIXELS.
-export const SIZES = { s: 480, m: 1200 }
-export const MAX_PIXELS = 25_000_000
+// Long side, in pixels, of each stored variant. `o` is the original file
+// (metadata removed, pixels untouched), when there is one.
+export const SIZES = { s: 480, m: 1200, l: 2400 }
 
 const CLD_BASE = 'https://res.cloudinary.com/ob0lpyht/image/upload'
 const CLD_FOLDER = 'mypage'
 
-// Photos uploaded with the Content tool live in Storage (`u.s`, `u.m`, `u.l`);
-// the first ones were already on Cloudinary (`cld`), which resizes on demand.
+// Photos uploaded with the Content tool live in Storage (`u.s`, `u.m`, `u.l`
+// and `u.o`); the first ones were on Cloudinary (`cld`), which resizes on demand.
 export function photoSrc(photo, size) {
   if (photo.cld) {
-    if (size === 'l') return `${CLD_BASE}/${CLD_FOLDER}/${photo.cld}`
+    if (size === 'o') return `${CLD_BASE}/${CLD_FOLDER}/${photo.cld}`
     return `${CLD_BASE}/f_auto,q_auto,c_limit,w_${SIZES[size]},h_${SIZES[size]}/${CLD_FOLDER}/${photo.cld}`
   }
+  if (size === 'o') return photo.u?.o ?? photo.u?.l ?? ''
   return photo.u?.[size] ?? photo.u?.l ?? ''
 }
 
@@ -51,9 +51,9 @@ const CLD_STEPS = [240, 320, 480, 640, 800, 1000, 1200, 1600, 2000, 2400, 3200, 
 export function photoSources(photo) {
   if (photo.cld) {
     const steps = CLD_STEPS.filter(w => w < photo.w)
-    return [...steps.map(w => ({ w, src: `${CLD_BASE}/f_auto,q_auto:best,c_limit,w_${w}/${CLD_FOLDER}/${photo.cld}` })), { w: photo.w, src: photoSrc(photo, 'l') }]
+    return [...steps.map(w => ({ w, src: `${CLD_BASE}/f_auto,q_auto:best,c_limit,w_${w}/${CLD_FOLDER}/${photo.cld}` })), { w: photo.w, src: photoSrc(photo, 'o') }]
   }
-  return ['s', 'm', 'l'].filter(size => photo.u?.[size]).map(size => ({ w: variantWidth(photo, size), src: photo.u[size] }))
+  return ['s', 'm', 'l', 'o'].filter(size => photo.u?.[size]).map(size => ({ w: variantWidth(photo, size), src: photo.u[size] }))
 }
 
 // Smallest source at least `px` wide (the largest if none is).
@@ -67,7 +67,7 @@ export function photoSrcset(photo) {
 }
 
 function variantWidth(photo, size) {
-  if (size === 'l') return photo.w
+  if (size === 'o') return photo.w
   const scale = Math.min(1, SIZES[size] / Math.max(photo.w, photo.h))
   return Math.round(photo.w * scale)
 }

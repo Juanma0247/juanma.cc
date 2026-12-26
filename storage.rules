@@ -29,7 +29,7 @@ service firebase.storage {
       allow read: if true;
       allow delete: if isOwner();
       allow create, update: if isOwner()
-        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.size < 60 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
 
