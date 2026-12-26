@@ -11,7 +11,11 @@
   flex-direction: column;
   height: 100%;
   font-family: var(--font-ui), system-ui, sans-serif;
+  color: var(--color-text);
 }
+/* The site centers every h2 and indents h3. */
+.rt :is(h2, h3) { text-align: left; margin-left: 0; }
+.rt .rt-tm--end h2 { text-align: center; }
 
 .rt-gate.nt { height: 100%; flex: 1; }
 .rt .rt-stage[hidden], .rt .rt-mini[hidden], .rt .rt-gate[hidden] { display: none; }

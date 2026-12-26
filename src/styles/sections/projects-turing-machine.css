@@ -41,6 +41,7 @@
 
 .tm-load-group {
   display: flex;
+  flex-wrap: wrap;
   gap: .35rem;
 }
 
@@ -145,6 +146,7 @@
 
 .tm-card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .4rem;
   margin-left: auto;
@@ -335,6 +337,7 @@
 
 .tm-speed-wrap {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: .5rem;
   margin-left: .5rem;
@@ -1060,6 +1063,9 @@ kbd {
   .tm-setup          { padding: .5rem .75rem; }
   .tm-alphabet-group { width: 100%; }
   .tm-controls-bar   { gap: .4rem; }
+  .tm-speed-wrap     { flex: 1 1 100%; margin-left: 0; }
+  .tm-speed-wrap input { flex: 1; min-width: 0; }
+  .tm-card-actions   { margin-left: 0; }
   .tm-info-bar       { gap: .5rem 1.25rem; }
   .tm-format-hint    { display: none; }
   .tm-def-inline     { display: none; }

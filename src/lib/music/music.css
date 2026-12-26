@@ -40,13 +40,14 @@
 .mu-search input {
   flex: 1;
   min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: none;
+  height: 100% !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: none !important;
   color: var(--nt-fg);
   font: inherit;
   font-size: 1rem;
+  padding: 0 !important;
 }
 .mu-search input::-webkit-search-cancel-button { display: none; }
 .mu-search__clear { width: 2.25rem; height: 2.25rem; }
@@ -269,7 +270,7 @@
 .mu-full__meta { min-width: 0; }
 .mu-full__meta h2 { margin: 0; text-align: left; color: var(--nt-fg); font-size: 1.45rem; line-height: 1.25; overflow-wrap: anywhere; }
 .mu-full__by { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.15rem 0.6rem; margin: 0.25rem 0 0; }
-.mu-full__artist { font-size: 1rem; color: var(--nt-soft); text-align: left; }
+.mu-full__artist { font-size: 1rem; text-align: left; }
 .mu-full__by .mu-score { font-size: 0.85rem; }
 .mu-full__artist:hover { text-decoration: underline; }
 .mu-full__times { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--nt-muted); font-variant-numeric: tabular-nums; }
@@ -295,6 +296,7 @@
 .mu-upnext {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.6rem;
   flex: 1;
   min-width: 0;
@@ -360,8 +362,8 @@
   .mu-full__artist { font-size: 1.15rem; }
   .mu-cover--xl { border-radius: 1.25rem; font-size: 8rem; }
 }
-.mu-about__p { margin: 0 0 0.6rem; line-height: 1.55; color: var(--nt-soft); }
-.mu-about__part { margin: 0.5rem 0 0; font-size: 1.05rem; }
+.mu-form .mu-about__p { margin: 0 0 0.6rem; line-height: 1.55; color: var(--nt-soft); }
+.mu-form .mu-about__part { margin: 0.5rem 0 0; font-size: 1.05rem; }
 .mu-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
 .mu-history li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.75rem; font-size: 0.88rem; line-height: 1.45; }
 .mu-history time { color: var(--nt-muted); font-variant-numeric: tabular-nums; }

@@ -7,7 +7,7 @@
 
 .ws-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.1rem; border: 1px solid var(--nt-line); border-radius: 1.25rem; background: var(--nt-panel); }
 .ws-card--wide { grid-column: 1 / -1; }
-.ws-card h2 { margin: 0; font-size: 1.05rem; font-family: var(--font-bold, var(--nt-ui)); }
+.ws-card h2 { margin: 0; text-align: left; font-size: 1.05rem; font-family: var(--font-bold, var(--nt-ui)); }
 .ws-desc { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--nt-muted); }
 
 .ws-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
@@ -26,7 +26,7 @@
 .ws-custom { display: flex; flex-direction: column; gap: 0.75rem; }
 .ws-colors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 .ws-color { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.6rem 0.4rem; border: 1px solid var(--nt-line); border-radius: 0.85rem; font-size: 0.82rem; cursor: pointer; }
-.ws-color input { width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--nt-line); border-radius: 50%; background: none; cursor: pointer; }
+.ws-color input { width: 2.5rem !important; height: 2.5rem; padding: 0 !important; border: 1px solid var(--nt-line); border-radius: 50% !important; background: none !important; cursor: pointer; }
 .ws-color input::-webkit-color-swatch-wrapper { padding: 0; }
 .ws-color input::-webkit-color-swatch { border: 0; border-radius: 50%; }
 .ws-color code { font-family: var(--nt-mono); font-size: 0.75rem; color: var(--nt-muted); }

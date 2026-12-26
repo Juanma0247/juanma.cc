@@ -354,29 +354,29 @@ textarea {
 
 :where(button, .btn) :where(svg, img) { width: 1.25rem; height: 1.25rem; display: block; flex-shrink: 0; }
 
-:where(button, .btn):hover { background: var(--color-hover); color: var(--color-text); }
-:where(button, .btn):active { background: var(--primary-15); }
+:where(button, .btn):not(:where(.nt *)):hover { background: var(--color-hover); color: var(--color-text); }
+:where(button, .btn):not(:where(.nt *)):active { background: var(--primary-15); }
 :where(button, .btn):focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
   outline-offset: 2px;
 }
 
-:where(button, .btn).is-solid {
+:where(button, .btn):not(:where(.nt *)).is-solid {
   color: #fff;
   background: var(--color-primary);
   border-color: var(--color-primary);
 }
-:where(button, .btn).is-solid:hover { color: #fff; background: var(--color-primary); filter: brightness(1.08); }
+:where(button, .btn):not(:where(.nt *)).is-solid:hover { color: #fff; background: var(--color-primary); filter: brightness(1.08); }
 
-:where(button, .btn).is-danger { color: #fff; background: var(--color-danger); border-color: var(--color-danger); }
-:where(button, .btn).is-danger:hover { color: #fff; background: var(--color-danger); filter: brightness(1.08); }
+:where(button, .btn):not(:where(.nt *)).is-danger { color: #fff; background: var(--color-danger); border-color: var(--color-danger); }
+:where(button, .btn):not(:where(.nt *)).is-danger:hover { color: #fff; background: var(--color-danger); filter: brightness(1.08); }
 
-:where(button, .btn).is-ghost { border-color: transparent; }
+:where(button, .btn):not(:where(.nt *)).is-ghost { border-color: transparent; }
 
-:where(button, .btn).is-sm { padding: .45rem .85rem; font-size: .85rem; gap: .35rem; }
-:where(button, .btn).is-sm svg { width: 1rem; height: 1rem; }
+:where(button, .btn):not(:where(.nt *)).is-sm { padding: .45rem .85rem; font-size: .85rem; gap: .35rem; }
+:where(button, .btn):not(:where(.nt *)).is-sm svg { width: 1rem; height: 1rem; }
 
-:where(button, .btn).is-icon {
+:where(button, .btn):not(:where(.nt *)).is-icon {
   width: var(--btn-height);
   height: var(--btn-height);
   padding: 0;
@@ -385,8 +385,8 @@ textarea {
   border-color: transparent;
   border-radius: .75rem;
 }
-:where(button, .btn).is-icon:hover { color: var(--color-text); }
-:where(button, .btn).is-icon.is-sm { width: 2.25rem; height: 2.25rem; border-radius: .6rem; }
+:where(button, .btn):not(:where(.nt *)).is-icon:hover { color: var(--color-text); }
+:where(button, .btn):not(:where(.nt *)).is-icon.is-sm { width: 2.25rem; height: 2.25rem; border-radius: .6rem; }
 
 /* Links styled as buttons must beat the global `a` and `a:hover` rules. */
 .btn { font-family: var(--font-ui); color: var(--color-text); }

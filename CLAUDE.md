@@ -76,6 +76,8 @@ Cómo funciona:
 - **Enlaces con forma de botón**: usar `class="btn"` (más variantes), no estilos propios.
 - **Selección** (pestañas, controles segmentados `.seg-ctrl`, chips como `.p18PickBtn`, `.mxCond`, `.settings-theme__btn`, y el ítem activo de la navbar): tinte teal suave con texto teal, como las pestañas de la app. El relleno teal sólido queda para la acción principal.
 - La página `/design-test` muestra la base.
+- **Botones de Space y especificidad** (desde el 26 dic 2026): el reinicio de botones de las herramientas es `:where(.nt) button` (en `notes.css`), para que cualquier clase suelta (`.ct-seg__btn { padding: … }`) le gane. Antes era `.nt button`, que anulaba en silencio relleno, margen, borde y fondo de esas clases y dejaba el texto pegado al borde. No subir su especificidad. En `forms.css`, el resaltado y las variantes (`is-solid`, `is-danger`…) excluyen `.nt` con `:not(:where(.nt *))`. La regla de `input` de `forms.css` sí es más específica que una clase: un campo con diseño propio necesita `!important`. La web también centra todo `h2` y le da sangría a `h3` (`typography.css`), y el color del texto no se hereda del `body`: una herramienta nueva de Space debe fijar `text-align` en sus títulos y `color` en su raíz.
+- **Filas de botones o etiquetas** en páginas del sitio: siempre con `flex-wrap: wrap`; revisar a 360 px de ancho que nada se corte ni se salga.
 
 ## Tarjetas y campos (mismo diseño que la app)
 

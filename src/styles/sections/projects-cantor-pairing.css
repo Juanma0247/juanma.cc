@@ -4,7 +4,10 @@
   margin-left: 1rem;
   margin-top: 1rem;
   margin-bottom: 2rem;
+  min-width: 0;
+  max-width: calc(100% - 1rem);
 }
+#p3CalcContainer .center { flex-wrap: wrap; }
 
 @media screen and (min-width: 900px) {
   #p3CalcContainer { width: 50%; }

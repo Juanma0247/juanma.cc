@@ -33,7 +33,9 @@
 
 .nt *, .nt *::before, .nt *::after { box-sizing: border-box; }
 .nt [hidden] { display: none !important; }
-.nt button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+/* Inside :where() so any single class of a tool beats this reset (with
+   `.nt button` it silently wiped their padding, margin and background). */
+:where(.nt) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
 .nt .nt-ic { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
 .nt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -54,7 +56,7 @@
   padding: 0 1.1rem !important;
   border: 1px solid var(--nt-line) !important;
   border-radius: 2rem;
-  font-size: 0.95rem;
+  font-size: inherit;
   text-decoration: none;
   color: var(--nt-fg);
   transition: background 0.15s;
@@ -72,7 +74,7 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.75rem;
-  color: var(--nt-soft);
+  color: inherit;
   flex-shrink: 0;
   text-decoration: none;
 }
