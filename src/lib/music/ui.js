@@ -926,17 +926,18 @@ export function mountMusic(root, opts) {
       settingObj(group)[key] = clamped
       input.value = clamped
       saveSettings()
+      if (key === 'trialSecs') player.reprioritize()
       d.querySelector('[data-set-ratio]').textContent = t('setRatio', { x: Math.round(Math.exp(RATING.spread)) })
       scheduleRender()
     }))
-    d.querySelector('[data-set-trial-first]').addEventListener('change', e => { RATING.trialFirst = e.target.checked; saveSettings() })
+    d.querySelector('[data-set-trial-first]').addEventListener('change', e => { RATING.trialFirst = e.target.checked; saveSettings(); player.reprioritize() })
     d.querySelector('[data-set-wifi]')?.addEventListener('change', e => { offline.setWifiOnly(e.target.checked); scheduleRender() })
     d.querySelector('[data-keys-toggle]')?.addEventListener('change', e => {
       try { localStorage.setItem(LS.keys, JSON.stringify(e.target.checked)) } catch {}
       syncKeys()
     })
     d.querySelector('[data-keys-settings]')?.addEventListener('click', () => hardKeys.openSettings())
-    d.querySelector('[data-set-reset]').addEventListener('click', () => { resetSettings(); scheduleRender(); openSettings() })
+    d.querySelector('[data-set-reset]').addEventListener('click', () => { resetSettings(); player.reprioritize(); scheduleRender(); openSettings() })
   }
 
   // The player leaves the deleted songs first, so the next one starts at once

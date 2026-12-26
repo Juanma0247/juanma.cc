@@ -16,6 +16,7 @@ const tick = (ms = 10) => new Promise(r => setTimeout(r, ms))
 function makeLib(ids) {
   const lib = {
     map: new Map(ids.map(id => [id, { id, title: id, url: `u/${id}` }])), trash: [], loaded: true,
+    get tracks() { return [...lib.map.values()] },
     get: id => lib.map.get(id), sorted: () => [...lib.map.values()],
     countStart() {}, countPlay() {}, addListened() {}, onTrial: () => false,
     remove(id) { const t = lib.map.get(id); lib.map.delete(id); lib.trash.push(t) },
@@ -111,6 +112,39 @@ for (const resolveSrc of [t => t.url, slowSrc]) {
   p = new Player({ library: lib, resolveSrc, mediaSession: null }); p.prime(); p.playList(['a', 'b'], 0); await tick(40)
   p.next(); p.audio.currentTime = 1; p.audio.dispatchEvent(new Event('timeupdate')); await tick(40); p.track(true)
   check('no stats leak to new track', !got.some(([id]) => id === 'b'), JSON.stringify(got))
+}
+
+console.log('--- songs never played first')
+{
+  for (const k in store) delete store[k]
+  const heard = { a: 100, b: 100, c: 100, d: 5 }
+  const make = ids => Object.assign(makeLib(ids), { score: () => 0.5, onTrial: id => (heard[id] || 0) < 30, unheard: id => !heard[id] })
+  const add = (lib, id) => lib.map.set(id, { id, title: id, url: `u/${id}` })
+  const start = lib => { const p = new Player({ library: lib, resolveSrc: t => t.url, mediaSession: null }); p.prime(); return p }
+  let lib = make(['a', 'b', 'c', 'd', 'n'])
+  let p = start(lib)
+  p.playList(['a', 'b', 'c', 'd', 'n'], -1, { shuffle: true }); await tick()
+  check('never played, then trial, then rated', p.queue[0] === 'n' && p.queue[1] === 'd', p.queue)
+  add(lib, 'new'); p.prune()
+  check('new song plays next', p.queue[1] === 'new' && p.backup.includes('new'), p.queue)
+  p.playNext('a'); add(lib, 'new2'); p.prune()
+  check('songs queued by hand stay ahead', p.queue[1] === 'a' && p.queue[2] === 'new2', p.queue)
+  p.move(p.queue.length - 1, 3); const moved = p.queue[3]; p.prune()
+  check('manual reordering kept', p.queue[3] === moved, p.queue)
+  p.drop(['new2']); p.prune()
+  check('deleted song does not come back', !p.queue.includes('new2'), p.queue)
+  p.next(); p.next(); await tick(); p.prune()
+  check('skipped song not repeated', !p.queue.slice(p.index).includes('n'), p.queue)
+  // Queue saved by the previous version: rated songs ahead, no `whole`
+  store['jm-music-player'] = JSON.stringify({ queue: ['a', 'b', 'c', 'd', 'n'], backup: ['a', 'b', 'c', 'd', 'n'], index: 0, shuffle: true, label: 'All songs' })
+  lib = make(['a', 'b', 'c', 'd', 'n', 'z']); p = start(lib)
+  check('old saved queue is fixed', p.queue.join() === 'a,z,n,d,b,c', p.queue)
+  p.playList(['a', 'b'], -1, { shuffle: true }); p.prune()
+  check('partial list stays as chosen', p.queue.length === 2, p.queue)
+  p.playList(['a', 'b', 'c', 'd', 'n', 'z'], 0, { shuffle: false }); p.prune()
+  check('no shuffle keeps order', p.queue.join() === 'a,b,c,d,n,z', p.queue)
+  p.setShuffle(true)
+  check('turning shuffle on', ['n', 'z'].includes(p.queue[1]) && ['n', 'z'].includes(p.queue[2]) && p.queue[3] === 'd', p.queue)
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK')
 process.exitCode = fails ? 1 : 0

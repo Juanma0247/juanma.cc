@@ -72,6 +72,7 @@ export class Library {
     this.loaded = Object.keys(this.raw).length > 0
     // True once the server answered (the cache may be stale until then).
     this.fresh = false
+    this.statsFresh = false
     this.stopped = false
     this.rebuild()
   }
@@ -81,7 +82,7 @@ export class Library {
       if (this.stopped) return
       const listen = (path, apply) => this.unsubs.push(onValue(ref(this.db, path), s => { apply(s.val() || {}); this.emit() }, err => console.warn('[music]', path, err)))
       listen(PATHS.tracks, v => { this.raw = v; this.loaded = true; this.fresh = true; writeCache(CACHE.tracks, v); this.rebuild() })
-      listen(PATHS.stats, v => { this.stats = v; writeCache(CACHE.stats, v) })
+      listen(PATHS.stats, v => { this.stats = v; this.statsFresh = true; writeCache(CACHE.stats, v) })
       listen(PATHS.trash, v => { this.trashRaw = v; writeCache(CACHE.trash, v); this.rebuild() })
     })
     return this
@@ -127,6 +128,8 @@ export class Library {
   // Songs heard for less than RATING.trialSecs in total are still on trial:
   // shuffle always puts them first so they get judged (kept or trashed).
   onTrial(id) { return this.listened(id) < RATING.trialSecs }
+
+  unheard(id) { return !this.stats[id]?.s && !this.listened(id) }
 
   // Share of each appearance that was actually listened (t / (starts × length)),
   // smoothed toward a neutral prior so one early skip or one full play does not

@@ -11,20 +11,26 @@ function shuffled(list) {
   return a
 }
 
-// Wraps navigator.mediaSession; the app passes a native plugin with the same shape.
-// Weighted shuffle (Efraimidis-Spirakis): each song draws key = u^(1/w), so
-// well rated songs tend to come first while any song can still lead. Songs on
-// trial (under 30 s heard in total) always go first, shuffled among themselves.
-export function smartShuffle(list, library) {
-  if (!library?.score) return shuffled(list)
-  const trial = []
-  const rest = []
-  for (const id of list) (RATING.trialFirst && library.onTrial(id) ? trial : rest).push(id)
-  const keyed = rest.map(id => [id, Math.random() ** (1 / Math.exp(RATING.spread * library.score(id)))])
-  keyed.sort((a, b) => b[1] - a[1])
-  return [...shuffled(trial), ...keyed.map(k => k[0])]
+// Shuffle order: 0 = never played, 1 = on trial (barely heard), 2 = rated.
+function tier(id, library) {
+  if (!RATING.trialFirst || !library.onTrial(id)) return 2
+  return library.unheard?.(id) ? 0 : 1
 }
 
+// Weighted shuffle (Efraimidis-Spirakis): each song draws key = u^(1/w), so
+// well rated songs tend to come first while any song can still lead. Songs
+// never played always go first, then the ones on trial.
+export function smartShuffle(list, library) {
+  if (!library?.score) return shuffled(list)
+  const tiers = [[], [], []]
+  for (const id of list) tiers[tier(id, library)].push(id)
+  const [unheard, trial, rest] = tiers
+  const keyed = rest.map(id => [id, Math.random() ** (1 / Math.exp(RATING.spread * library.score(id)))])
+  keyed.sort((a, b) => b[1] - a[1])
+  return [...shuffled(unheard), ...shuffled(trial), ...keyed.map(k => k[0])]
+}
+
+// Wraps navigator.mediaSession; the app passes a native plugin with the same shape.
 export function webMediaSession() {
   const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null
   if (!ms) return null
@@ -52,6 +58,10 @@ export class Player {
     this.shuffle = false
     this.repeat = 'off'
     this.label = ''
+    // The queue came from the whole library, so new songs may join it.
+    this.whole = false
+    this.dropped = new Set()
+    this.ordered = 0
     this.counted = false
     this.started = false
     this.trackedId = null
@@ -115,7 +125,7 @@ export class Player {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
         queue: this.queue, backup: this.backup, index: this.index, manualAhead: this.manualAhead,
-        shuffle: this.shuffle, repeat: this.repeat, label: this.label,
+        shuffle: this.shuffle, repeat: this.repeat, label: this.label, whole: this.whole,
         position: this.position, positionId: this.queue[this.index] ?? null,
       }))
     } catch {}
@@ -132,6 +142,8 @@ export class Player {
     this.shuffle = !!s.shuffle
     this.repeat = ['off', 'all', 'one'].includes(s.repeat) ? s.repeat : 'off'
     this.label = s.label || ''
+    // Queues saved before `whole` existed: most of the library means all of it.
+    this.whole = s.whole ?? (this.backup || this.queue).length > (this.library.tracks?.length || 0) / 2
     const id = this.queue[this.index]
     if (id && s.position && (s.positionId == null || s.positionId === id)) this.pending = { id, position: s.position }
   }
@@ -149,7 +161,42 @@ export class Player {
     if (!this.library.loaded) return
     const gone = [...new Set([...this.queue, ...(this.backup || [])])].filter(id => !this.lookup(id))
     if (gone.length) this.drop(gone)
-    else this.emit()
+    const changed = this.prioritize()
+    if (changed) this.save()
+    if (changed || !gone.length) this.emit()
+  }
+
+  // A shuffled queue is saved and lives for days, so songs added later have to
+  // be brought in: they go right after the current song and whatever was queued
+  // by hand. What was already in the queue is only put in order once per session
+  // (and again when the server stats arrive), so manual reordering is kept.
+  prioritize(force = false) {
+    const lib = this.library
+    if (!lib.loaded) return false
+    for (const id of this.dropped) if (!lib.get(id)) this.dropped.delete(id)
+    const level = lib.statsFresh ? 2 : 1
+    const reorder = force || level > this.ordered
+    this.ordered = Math.max(this.ordered, level)
+    if (!this.shuffle || !RATING.trialFirst || this.index < 0) return false
+    const known = new Set([...this.queue, ...(this.backup || [])])
+    const added = this.whole
+      ? (lib.tracks || []).map(t => t.id).filter(id => !known.has(id) && !this.dropped.has(id) && tier(id, lib) < 2)
+      : []
+    if (!added.length && !reorder) return false
+    const from = this.index + 1 + this.manualAhead
+    const before = this.queue
+    let tail = [...shuffled(added), ...before.slice(from)]
+    if (reorder) tail = [0, 1, 2].flatMap(n => tail.filter(id => tier(id, lib) === n))
+    this.queue = [...before.slice(0, from), ...tail]
+    if (this.backup) this.backup.push(...added)
+    return added.length > 0 || this.queue.some((id, i) => id !== before[i])
+  }
+
+  // For changes in the shuffle settings.
+  reprioritize() {
+    if (!this.prioritize(true)) return
+    this.save()
+    this.emit()
   }
 
   // Removes songs from the queue. If the current one goes, the next one takes
@@ -157,6 +204,8 @@ export class Player {
   // removed one was playing.
   drop(ids, { autoplay = null } = {}) {
     const gone = new Set(ids)
+    // Still in the library until the delete is written: must not come back as new.
+    ids.forEach(id => this.dropped.add(id))
     const keep = id => !gone.has(id)
     const curId = this.queue[this.index]
     const wasPlaying = this.playing
@@ -323,6 +372,7 @@ export class Player {
     this.backup = [...ids]
     this.manualAhead = 0
     this.label = label
+    this.whole = ids.length >= (this.library.tracks?.length ?? Infinity)
     if (this.shuffle) {
       const rest = this.mix(ids.filter(id => id !== startId))
       this.queue = start < 0 ? this.mix(ids) : [startId, ...rest]
@@ -409,9 +459,9 @@ export class Player {
     const cur = this.queue[this.index]
     if (on) {
       if (!this.backup) this.backup = [...this.queue]
-      const before = this.queue.slice(0, this.index + 1)
-      const after = this.mix(this.queue.slice(this.index + 1))
-      this.queue = [...before, ...after]
+      const from = this.index + 1 + this.manualAhead
+      this.queue = [...this.queue.slice(0, from), ...this.mix(this.queue.slice(from))]
+      this.prioritize()
     } else if (this.backup) {
       const manual = this.queue.slice(this.index + 1, this.index + 1 + this.manualAhead)
       const base = this.backup.filter(id => !manual.includes(id))
