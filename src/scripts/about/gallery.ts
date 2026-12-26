@@ -4,7 +4,7 @@ import { createLightbox } from './lightbox'
 type Photo = { id: string, w: number, h: number, t?: number, cld?: string, u?: Record<string, string> }
 
 const SWAP_MS = 3400
-const GAP = 6
+const GAP = 2
 
 const banner = document.getElementById('ab-banner') as HTMLElement
 const rowsEl = banner.querySelector('.ab-banner__rows') as HTMLElement
@@ -154,7 +154,8 @@ function renderGallery() {
   if (!width) return
   galleryWidth = width
   const rows = justify(galleryOrder, width, galleryRowHeight(), GAP)
-  const frag = document.createDocumentFragment()
+  const grid = document.createElement('div')
+  grid.className = 'ab-gallery__grid'
   let index = 0
   for (const row of rows) {
     const rowEl = document.createElement('div')
@@ -173,9 +174,9 @@ function renderGallery() {
       btn.append(el)
       rowEl.append(btn)
     }
-    frag.append(rowEl)
+    grid.append(rowEl)
   }
-  galleryBody.replaceChildren(frag)
+  galleryBody.replaceChildren(grid)
 }
 
 function openGallery(firstId?: string) {

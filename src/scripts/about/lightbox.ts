@@ -18,7 +18,10 @@ export function createLightbox() {
   document.body.appendChild(lb)
   const stage = lb.querySelector('.lightbox__stage') as HTMLElement
   const lbImg = document.getElementById('lb-img') as HTMLImageElement
+  const quality = document.getElementById('lb-quality') as HTMLElement
+  const qualityText = quality.querySelector('span') as HTMLElement
   const loaded = new Set<string>()
+  const natural = new Map<string, number>()
   let items: Item[] = []
   let index = 0
   let token = 0
@@ -34,7 +37,7 @@ export function createLightbox() {
     return new Promise<boolean>(resolve => {
       const im = new Image()
       im.decoding = 'async'
-      im.onload = () => { loaded.add(src); (im.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => resolve(true)) }
+      im.onload = () => { loaded.add(src); natural.set(src, im.naturalWidth); (im.decode?.() ?? Promise.resolve()).catch(() => {}).then(() => resolve(true)) }
       im.onerror = () => resolve(false)
       im.src = src
     })
@@ -51,6 +54,26 @@ export function createLightbox() {
     return steps
   }
 
+  // Corner badge: real pixel width of the version on screen, a spinning ring
+  // while a sharper one loads and a solid dot once the original is in.
+  let lastMark: [Item, string | null, boolean] | null = null
+  lbImg.addEventListener('load', () => {
+    const src = lbImg.getAttribute('src')
+    if (src && !natural.has(src)) {
+      natural.set(src, lbImg.naturalWidth)
+      if (lastMark?.[1] === src) mark(...lastMark)
+    }
+  })
+
+  function mark(item: Item, src: string | null, loading: boolean) {
+    lastMark = [item, src, loading]
+    const w = src ? natural.get(src) ?? 0 : 0
+    qualityText.textContent = w ? `${w} px` : ''
+    const original = item.sources[item.sources.length - 1].src
+    quality.classList.toggle('is-loading', loading)
+    quality.classList.toggle('is-final', !loading && src === original)
+  }
+
   async function show(i: number) {
     const my = ++token
     const item = items[i]
@@ -65,6 +88,7 @@ export function createLightbox() {
       from = have.w
     } else {
       lbImg.removeAttribute('src')
+      mark(item, null, true)
       const first = item.sources.find(s => s.w >= 480) ?? item.sources[0]
       lb.classList.add('is-loading')
       await load(first.src)
@@ -73,9 +97,13 @@ export function createLightbox() {
       from = first.w
     }
     lb.classList.remove('is-loading')
-    for (const step of ladder(item, from)) {
-      if (!(await load(step.src)) || my !== token) return
+    const steps = ladder(item, from)
+    mark(item, lbImg.getAttribute('src'), steps.length > 0)
+    for (const [k, step] of steps.entries()) {
+      if (!(await load(step.src))) { if (my === token) mark(item, lbImg.getAttribute('src'), false); return }
+      if (my !== token) return
       lbImg.src = step.src
+      mark(item, step.src, k < steps.length - 1)
     }
     // Warm the neighbours once this photo is complete.
     for (const d of [1, -1]) {

@@ -45,7 +45,7 @@
 /* ── Photo banner (collage of the photos chosen in Space > Content) ── */
 .ab-banner {
   --ab-row: 9.5rem;
-  --ab-gap: 6px;
+  --ab-gap: 2px;
   position: relative;
   margin-top: 1rem;
   border-radius: var(--radius-card);
@@ -161,10 +161,18 @@ html.ab-locked, html.ab-locked body { overflow: hidden; }
   scrollbar-gutter: stable;
 }
 
+/* Only the corners of the whole grid are rounded; between photos they stay square. */
+.ab-gallery__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
 .ab-gallery__row {
   display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 2px;
 }
 
 .ab-gallery__item {
@@ -174,7 +182,7 @@ html.ab-locked, html.ab-locked body { overflow: hidden; }
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   overflow: hidden;
   background: var(--color-card);
   cursor: zoom-in;
@@ -755,6 +763,42 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
 .lightbox.is-idle .lightbox__close,
 .lightbox.is-idle .lightbox__nav { opacity: 0; }
 .lightbox.is-idle { cursor: none; }
+
+.lightbox__quality {
+  position: absolute;
+  left: calc(0.9rem + env(safe-area-inset-left, 0px));
+  top: calc(1.1rem + env(safe-area-inset-top, 0px));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightbox__quality i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+}
+
+.lightbox__quality.is-loading i {
+  border-top-color: transparent;
+  animation: lb-spin 0.8s linear infinite;
+}
+
+.lightbox__quality.is-final i {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+@keyframes lb-spin {
+  to { transform: rotate(360deg); }
+}
 
 @media (hover: none) {
   .lightbox.is-idle .lightbox__close,

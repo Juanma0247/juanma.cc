@@ -1,7 +1,7 @@
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage'
-import { SIZES } from './photos.js'
+import { MAX_PIXELS, SIZES } from './photos.js'
 
-const QUALITY = { s: 0.78, m: 0.82, l: 0.86 }
+const QUALITY = { s: 0.78, m: 0.82, l: 0.92 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
 
@@ -18,7 +18,9 @@ export async function makeVariants(file) {
   const out = {}
   try {
     for (const size of ['l', 'm', 's']) {
-      const scale = Math.min(1, SIZES[size] / long)
+      const scale = size === 'l'
+        ? Math.min(1, Math.sqrt(MAX_PIXELS / (bitmap.width * bitmap.height)))
+        : Math.min(1, SIZES[size] / long)
       const w = Math.round(bitmap.width * scale)
       const h = Math.round(bitmap.height * scale)
       const canvas = document.createElement('canvas')
