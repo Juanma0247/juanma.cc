@@ -1,7 +1,8 @@
 // Fullscreen photo viewer. The photo keeps its final size from the start and
 // its quality only goes up: it shows the best version already in the browser,
-// then loads larger ones one after another up to the original. One click (or
-// tap) zooms in where it lands and another zooms out; dragging pans, two
+// then loads larger ones one after another up to the largest screen version;
+// the original file, often tens of megabytes, is fetched only once the photo
+// is zoomed in. One click (or tap) zooms in where it lands and another zooms out; dragging pans, two
 // fingers pinch, a horizontal swipe changes photo. Controls fade out while
 // the pointer rests.
 type Source = { w: number, src: string }
@@ -43,9 +44,14 @@ export function createLightbox() {
     })
   }
 
-  // From the current version, roughly doubling each time, ending at the original.
+  const originalOf = (item: Item) => item.sources[item.sources.length - 1]
+  // Every version but the original (a lone source is all there is).
+  const screenSources = (item: Item) => item.sources.length > 1 ? item.sources.slice(0, -1) : item.sources
+
+  // From the current version, roughly doubling each time, ending at the
+  // largest screen version.
   function ladder(item: Item, from: number) {
-    const bigger = item.sources.filter(s => s.w > from)
+    const bigger = screenSources(item).filter(s => s.w > from)
     const steps: Source[] = []
     let last = from
     for (const s of bigger) {
@@ -69,7 +75,7 @@ export function createLightbox() {
     lastMark = [item, src, loading]
     const w = src ? natural.get(src) ?? 0 : 0
     qualityText.textContent = w ? `${w} px` : ''
-    const original = item.sources[item.sources.length - 1].src
+    const original = originalOf(item).src
     quality.classList.toggle('is-loading', loading)
     quality.classList.toggle('is-final', !loading && src === original)
   }
@@ -99,24 +105,44 @@ export function createLightbox() {
     lb.classList.remove('is-loading')
     const steps = ladder(item, from)
     mark(item, lbImg.getAttribute('src'), steps.length > 0)
+    let shownW = from
     for (const [k, step] of steps.entries()) {
-      if (!(await load(step.src))) { if (my === token) mark(item, lbImg.getAttribute('src'), false); return }
+      if (!(await load(step.src))) { if (my === token && originalToken !== my) mark(item, lbImg.getAttribute('src'), false); return }
       if (my !== token) return
+      if (lbImg.getAttribute('src') === originalOf(item).src || step.w <= shownW) return
       lbImg.src = step.src
-      mark(item, step.src, k < steps.length - 1)
+      shownW = step.w
+      mark(item, step.src, k < steps.length - 1 || originalToken === my)
     }
     // Warm the neighbours once this photo is complete.
     for (const d of [1, -1]) {
       const n = items[(i + d + items.length) % items.length]
-      const mid = n.sources.find(s => s.w >= 1000) ?? n.sources[n.sources.length - 1]
+      const list = screenSources(n)
+      const mid = list.find(s => s.w >= 1000) ?? list[list.length - 1]
       if (my === token) load(mid.src)
     }
+  }
+
+  // The original, once: only after zooming in, and kept for this photo.
+  let originalToken = -1
+  async function loadOriginal() {
+    const my = token
+    const item = items[index]
+    const original = originalOf(item)
+    if (!item || originalToken === my || lbImg.getAttribute('src') === original.src) return
+    originalToken = my
+    mark(item, lbImg.getAttribute('src'), true)
+    const ok = await load(original.src)
+    if (my !== token) return
+    if (ok) lbImg.src = original.src
+    mark(item, lbImg.getAttribute('src'), false)
   }
 
   // ── Zoom and pan ──
   function apply() {
     lbImg.style.transform = scale === 1 ? '' : `translate(${panX}px, ${panY}px) scale(${scale})`
     lb.classList.toggle('is-zoomed', scale > 1)
+    if (scale > 1) loadOriginal()
   }
 
   function clamp() {
