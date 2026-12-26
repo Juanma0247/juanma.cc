@@ -177,6 +177,28 @@ function renderGallery() {
     grid.append(rowEl)
   }
   galleryBody.replaceChildren(grid)
+  roundEnd(grid)
+}
+
+// The grid only rounds its outer corners. When the last row stops short, its
+// last photo and the last photo of the row above become outer corners too:
+// both get the round bottom-right corner, and the step between them gets a
+// soft top-right corner. A full last row needs only its bottom-right corner.
+function roundEnd(grid: HTMLElement) {
+  const rowEls = grid.children
+  const lastRow = rowEls[rowEls.length - 1] as HTMLElement | undefined
+  const lastItem = lastRow?.lastElementChild as HTMLElement | null
+  if (!lastRow || !lastItem) return
+  lastItem.classList.add('is-br')
+  const short = grid.getBoundingClientRect().right - lastItem.getBoundingClientRect().right > 4
+  if (!short) return
+  const above = rowEls[rowEls.length - 2]?.lastElementChild as HTMLElement | null
+  if (above) {
+    above.classList.add('is-br')
+    lastItem.classList.add('is-step')
+  } else {
+    lastItem.classList.add('is-tr')
+  }
 }
 
 function openGallery(firstId?: string) {
