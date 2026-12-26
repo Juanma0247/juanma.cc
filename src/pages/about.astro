@@ -14,7 +14,7 @@ const photos = (await fetchPublic(8000)) ?? fallbackPhotos
 // The section is reviewed at least every 3 months (../auxfiles/sobre-mi/MANTENIMIENTO.md).
 const STALE_DAYS = 92
 const age = Math.floor((Date.now() - Date.parse(UPDATED)) / 86400000)
-if (age > STALE_DAYS) console.warn(`\n[about] «Lo que aporto» lleva ${age} días sin revisión (límite ${STALE_DAYS}). Ver auxfiles/sobre-mi/MANTENIMIENTO.md\n`)
+if (age > STALE_DAYS) console.warn(`\n[about] «Lo que te aporto» lleva ${age} días sin revisión (límite ${STALE_DAYS}). Ver auxfiles/sobre-mi/MANTENIMIENTO.md\n`)
 const updatedDate = new Date(UPDATED + 'T12:00:00Z')
 const monthYear = (lang: string) => updatedDate.toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const updated = { en: `Updated ${monthYear('en-US')}`, es: `Actualizado en ${monthYear('es-CO')}` }
@@ -47,7 +47,7 @@ const external = (href: string) => /^https?:/.test(href)
     <section class="ab-skills" id="skills" data-view="detail">
       <header class="ab-skills__head">
         <div>
-          <h2 class="section-label" data-i18n="home.skillsTitle">What I bring</h2>
+          <h2 class="section-label" data-i18n="home.skillsTitle">What I can do for you</h2>
           <Bi class="ab-skills__profile" as="p" t={PROFILE} />
         </div>
         <div class="seg-ctrl ab-skills__view" role="group" aria-label="View" data-i18n-aria-label="home.skillsView">
@@ -57,7 +57,7 @@ const external = (href: string) => /^https?:/.test(href)
       </header>
 
       <nav class="ab-skills__index" aria-labelledby="ab-skills-index">
-        <span id="ab-skills-index" hidden data-i18n="home.skillsTitle">What I bring</span>
+        <span id="ab-skills-index" hidden data-i18n="home.skillsTitle">What I can do for you</span>
         {AREAS.map((area, i) => (
           <a class="ab-card" href={`#skill-${area.id}`}>
             <span class="ab-card__top">
