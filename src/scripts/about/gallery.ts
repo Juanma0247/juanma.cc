@@ -1,4 +1,4 @@
-import { aspect, fetchPublic, justify, photoSources, photoSrcForWidth, photoSrcset, shuffle, toList } from '../../lib/content/photos.js'
+import { aspect, byNewest, fetchPublic, justify, photoSources, photoSrcForWidth, photoSrcset, toList } from '../../lib/content/photos.js'
 import { createLightbox } from './lightbox'
 
 type Photo = { id: string, w: number, h: number, t?: number, cld?: string, u?: Record<string, string> }
@@ -15,7 +15,7 @@ document.body.appendChild(gallery)
 const galleryBody = gallery.querySelector('.ab-gallery__body') as HTMLElement
 const altText = () => document.getElementById('ab-photo-alt')?.textContent?.trim() || 'Juan Manuel'
 
-let photos: Photo[] = toList(JSON.parse(document.getElementById('ab-photos')!.textContent || '{}'))
+let photos: Photo[] = toList(JSON.parse(document.getElementById('ab-photos')!.textContent || '{}')).sort(byNewest)
 const lightbox = createLightbox()
 
 const motionOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('collage-motion') === 'off'
@@ -43,7 +43,7 @@ function coverWidth(photo: Photo, tile: HTMLElement) {
   return Math.ceil(Math.max(tile.clientWidth, tile.clientHeight * aspect(photo)) * dpr)
 }
 
-// ── Banner: two justified rows of random photos that keep swapping ──────────
+// ── Banner: two justified rows, newest photos first, that keep swapping ─────
 let shown: Photo[] = []
 let queue: Photo[] = []
 let tiles: HTMLElement[] = []
@@ -60,7 +60,7 @@ function renderBanner() {
   const width = rowsEl.clientWidth
   if (!width || !photos.length) return
   lastWidth = width
-  const order = shuffle(photos)
+  const order = photos
   const rows = justify(order, width, bannerRowHeight(), GAP).slice(0, 2)
   shown = rows.flatMap(r => r.photos)
   queue = order.filter(p => !shown.includes(p))
@@ -141,7 +141,7 @@ banner.addEventListener('click', e => {
   openGallery(id)
 })
 
-// ── Gallery: every photo in justified rows, in random order ─────────────────
+// ── Gallery: every photo in justified rows, newest first ────────────────────
 let galleryOrder: Photo[] = []
 let galleryWidth = 0
 
@@ -183,11 +183,12 @@ function openGallery(firstId?: string) {
   gallery.classList.add('is-open')
   document.documentElement.classList.add('ab-locked')
   history.pushState({ abGallery: true }, '')
-  const first = photos.find(p => p.id === firstId)
-  galleryOrder = shuffle(photos.filter(p => p !== first))
-  if (first) galleryOrder.unshift(first)
+  galleryOrder = photos
   renderGallery()
   galleryBody.scrollTop = 0
+  // Coming from a banner photo: bring that photo into view.
+  const index = galleryOrder.findIndex(p => p.id === firstId)
+  if (index > 0) galleryBody.querySelector<HTMLElement>(`[data-index="${index}"]`)?.scrollIntoView({ block: 'center' })
   ;(gallery.querySelector('.ab-gallery__close') as HTMLElement).focus({ preventScroll: true })
   schedule()
 }
@@ -240,8 +241,8 @@ schedule()
 ;(window as any).afterLoad(async () => {
   const live = await fetchPublic()
   if (!live) return
-  const next = toList(live) as Photo[]
-  const key = (list: Photo[]) => list.map(p => p.id).sort().join()
+  const next = (toList(live) as Photo[]).sort(byNewest)
+  const key = (list: Photo[]) => list.map(p => `${p.id}:${p.t}:${p.w}`).join()
   if (key(next) === key(photos)) return
   photos = next
   setCount()

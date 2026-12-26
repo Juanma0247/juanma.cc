@@ -37,9 +37,49 @@ export async function makeVariants(file) {
   return out
 }
 
+// Capture time from the JPEG's EXIF (DateTimeOriginal, read as local time),
+// or null. Only the first 128 KB are read; the photo itself keeps no metadata.
+export async function takenAt(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer())
+    if (v.getUint16(0) !== 0xffd8) return null
+    let o = 2
+    while (o + 4 < v.byteLength) {
+      const marker = v.getUint16(o)
+      const len = v.getUint16(o + 2)
+      if (marker === 0xffe1 && v.getUint32(o + 4) === 0x45786966) return readExifDate(v, o + 10)
+      if ((marker & 0xff00) !== 0xff00) return null
+      o += 2 + len
+    }
+  } catch {}
+  return null
+}
+
+function readExifDate(v, tiff) {
+  const le = v.getUint16(tiff) === 0x4949
+  const u16 = at => v.getUint16(at, le)
+  const u32 = at => v.getUint32(at, le)
+  const find = (ifd, tag) => {
+    const n = u16(ifd)
+    for (let i = 0; i < n; i++) if (u16(ifd + 2 + i * 12) === tag) return ifd + 2 + i * 12
+    return -1
+  }
+  const ifd0 = tiff + u32(tiff + 4)
+  const exifPtr = find(ifd0, 0x8769)
+  const entry = exifPtr >= 0 ? find(tiff + u32(exifPtr + 8), 0x9003) : find(ifd0, 0x0132)
+  if (entry < 0) return null
+  const start = tiff + u32(entry + 8)
+  let text = ''
+  for (let i = 0; i < 19; i++) text += String.fromCharCode(v.getUint8(start + i))
+  const m = text.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/)
+  if (!m) return null
+  const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime()
+  return Number.isFinite(t) && t > 0 ? t : null
+}
+
 export async function uploadPhoto(storage, file, onProgress) {
   const id = newId()
-  const variants = await makeVariants(file)
+  const [variants, taken] = await Promise.all([makeVariants(file), takenAt(file)])
   const total = Object.values(variants).reduce((acc, v) => acc + v.blob.size, 0)
   const sent = {}
   const u = {}
@@ -58,7 +98,7 @@ export async function uploadPhoto(storage, file, onProgress) {
     u[size] = await getDownloadURL(task.snapshot.ref)
     paths[size] = path
   }))
-  return { id, record: { u, paths, w: variants.l.w, h: variants.l.h, taken: file.lastModified || Date.now(), added: Date.now(), name: file.name.slice(0, 120) } }
+  return { id, record: { u, paths, w: variants.l.w, h: variants.l.h, taken: taken || file.lastModified || Date.now(), added: Date.now(), name: file.name.slice(0, 120) } }
 }
 
 export async function deleteFiles(storage, photo) {

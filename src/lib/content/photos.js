@@ -79,6 +79,11 @@ export function publicEntry(photo) {
   return entry
 }
 
+// Newest first.
+export function byNewest(a, b) {
+  return (b.t ?? 0) - (a.t ?? 0)
+}
+
 export function toList(obj) {
   return Object.entries(obj ?? {})
     .filter(([, p]) => p && p.w > 0 && p.h > 0)
