@@ -44,7 +44,7 @@ export const en = {
   noChats: 'No conversations yet.', pickChat: 'Choose a conversation', youPrefix: 'You: ', replyMail: 'Reply by email', mailSubject: 'Your message on juanma.cc',
   unblock: 'Unblock', blocked: 'Blocked', toReview: 'To review', published: 'Published', approve: 'Publish', nothingPending: 'Nothing to review.',
   moderation: 'Review before publishing', modGuests: 'Without Google account', modAll: 'All', modNone: 'None', noComments: 'No comments published.', openSite: 'View on the site',
-  notifyChat: 'New message from {name}', notifyComment: 'New comment to review',
+  notifyChat: 'New message from {name}', notifyComment: 'New comment to review', notifyPublished: 'New comment from {name}',
 }
 
 export const es = {
@@ -85,7 +85,7 @@ export const es = {
   noChats: 'Todavía no hay conversaciones.', pickChat: 'Elige una conversación', youPrefix: 'Tú: ', replyMail: 'Responder por correo', mailSubject: 'Tu mensaje en juanma.cc',
   unblock: 'Desbloquear', blocked: 'Bloqueado', toReview: 'Por revisar', published: 'Publicados', approve: 'Publicar', nothingPending: 'No hay nada por revisar.',
   moderation: 'Revisar antes de publicar', modGuests: 'Sin cuenta de Google', modAll: 'Todos', modNone: 'Ninguno', noComments: 'No hay comentarios publicados.', openSite: 'Ver en el sitio',
-  notifyChat: 'Mensaje nuevo de {name}', notifyComment: 'Comentario nuevo por revisar',
+  notifyChat: 'Mensaje nuevo de {name}', notifyComment: 'Comentario nuevo por revisar', notifyPublished: 'Comentario nuevo de {name}',
 }
 
 const dicts = { en, es }

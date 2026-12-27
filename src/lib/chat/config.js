@@ -5,6 +5,8 @@ import { FIREBASE_CONFIG } from '../notes/config.js'
 // comments/authors/<id>   uid of the author, never public
 // chat/threads/<uid>      header of the private chat of a visitor
 // chat/messages/<uid>     its messages
+// chat/devices/<id>       phones that receive push notifications
+// chat/notified/<key>     time of the last message announced
 export const PATHS = {
   public: 'comments/public',
   pending: 'comments/pending',
@@ -14,6 +16,8 @@ export const PATHS = {
   threads: 'chat/threads',
   messages: 'chat/messages',
   blocked: 'chat/blocked',
+  devices: 'chat/devices',
+  notified: 'chat/notified',
 }
 
 export const MAX = { comment: 3000, message: 4000, name: 60, comments: 300, messages: 300 }

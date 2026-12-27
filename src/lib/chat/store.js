@@ -15,9 +15,20 @@ export function signature(user, identity) {
   return identity.mode === 'name' && name ? { kind: 'name', name } : { kind: 'anon' }
 }
 
+// Asks the site to send the push notification (pages/api/notify.ts). Never
+// waited for: the message is already saved.
+function announce(kind, id) {
+  fetch('/api/notify', { method: 'POST', keepalive: true, body: JSON.stringify({ kind, id }) }).catch(() => {})
+}
+
 // ---------- comments ----------
 export function watchComments(db, cb, onError) {
   return onValue(query(ref(db, PATHS.public), orderByChild('at'), limitToLast(MAX.comments)), snap => cb(toList(snap.val())), onError)
+}
+
+// Newest published comments of other people.
+export function watchLatest(db, cb, onError) {
+  return onValue(query(ref(db, PATHS.public), orderByChild('at'), limitToLast(5)), snap => cb(toList(snap.val()).filter(c => c.kind !== 'owner')), onError)
 }
 
 export function watchPending(db, cb, onError) {
@@ -42,6 +53,7 @@ export async function postComment(db, user, { text, parent, sign }) {
     [`${PATHS.authors}/${id}`]: user.uid,
     [`${PATHS.limits}/${user.uid}`]: serverTimestamp(),
   })
+  announce('comment', id)
   return { comment: { ...data, id, at: Date.now() }, pending }
 }
 
@@ -112,6 +124,7 @@ export async function sendAsVisitor(db, user, text, sign) {
     [`${thread}/visitorSeen`]: serverTimestamp(),
     ...(isNew ? { [`${thread}/created`]: serverTimestamp() } : {}),
   })
+  announce('chat', user.uid)
 }
 
 export function sendAsOwner(db, uid, text) {

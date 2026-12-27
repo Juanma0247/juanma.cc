@@ -62,6 +62,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
   let stops = []
   let stopTalk = null
   let replying = null
+  let wanted = null
 
   let toastTimer = 0
   function toast(msg) {
@@ -107,7 +108,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
       ${tool('delete-chat', 'trash', 'deleteChat')}`
   }
 
-  const visible = () => !document.hidden && !root.closest('[hidden]') && shell.dataset.view === 'talk'
+  const visible = () => !document.hidden && document.hasFocus() && !root.closest('[hidden]') && shell.dataset.view === 'talk'
   function seen() {
     const th = state.threads.find(x => x.id === state.uid)
     if (th && state.tab === 'chats' && visible() && unreadByOwner(th)) markSeen(db, th.id, 'owner').catch(() => {})
@@ -267,6 +268,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
         state.threads = list
         if (state.uid && !list.some(th => th.id === state.uid)) closeThread()
         else render()
+        if (wanted && list.some(th => th.id === wanted)) { openThread(wanted); wanted = null }
       }, fail),
       watchBlocked(db, set => { state.blocked = set; render() }),
       watchPending(db, list => { state.pending = list; render() }, fail),
@@ -275,12 +277,21 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
     ]
   })
   document.addEventListener('visibilitychange', seen)
+  window.addEventListener('focus', seen)
   const onLang = () => { replying = null; labels() }
   window.addEventListener('langchanged', onLang)
   gate('loading')
   labels()
 
   const api = {
+    // From a notification: { kind: 'chat', id: uid } or { kind: 'comment' }.
+    // The conversation may not have loaded yet, so it opens when it arrives.
+    open({ kind, id }) {
+      state.tab = kind === 'comment' ? 'comments' : 'chats'
+      if (kind === 'comment') { shell.dataset.view = 'talk'; render() }
+      else if (state.threads.some(th => th.id === id)) openThread(id)
+      else { wanted = id; render() }
+    },
     back() {
       if (replying) { replying = null; renderComments(); return true }
       if (shell.dataset.view === 'talk' && matchMedia('(max-width: 47.99rem)').matches) {
@@ -296,6 +307,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
       stop()
       stopAuth()
       document.removeEventListener('visibilitychange', seen)
+      window.removeEventListener('focus', seen)
       window.removeEventListener('langchanged', onLang)
     },
   }
