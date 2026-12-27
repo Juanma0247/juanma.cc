@@ -74,10 +74,13 @@ export function createShell({ root, platform, mounts, account = null, badges = {
   for (const [id, watch] of Object.entries(badges)) {
     const el = grid.querySelector(`[data-tool="${id}"]`)
     if (!el) continue
-    watch(n => {
-      el.querySelector('.tile__badge')?.remove()
-      if (n) el.insertAdjacentHTML('beforeend', `<span class="tile__badge">${Number(n)}</span>`)
-    })
+    // A badge is an extra: if it fails, the app must still open.
+    try {
+      watch(n => {
+        el.querySelector('.tile__badge')?.remove()
+        if (n) el.insertAdjacentHTML('beforeend', `<span class="tile__badge">${Number(n)}</span>`)
+      })
+    } catch (err) { console.error(err) }
   }
 
   const sections = new Map(tools.map(tool => {

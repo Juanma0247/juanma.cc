@@ -44,15 +44,15 @@ const external = (href: string) => /^https?:/.test(href)
       </div>
     </section>
 
-    <section class="ab-skills" id="skills" data-view="detail">
+    <section class="ab-skills" id="skills" data-view="summary">
       <header class="ab-skills__head">
         <div>
           <h2 class="section-label" data-i18n="home.skillsTitle">What I can do for you</h2>
           <Bi class="ab-skills__profile" as="p" t={PROFILE} />
         </div>
         <div class="seg-ctrl ab-skills__view" role="group" aria-label="View" data-i18n-aria-label="home.skillsView">
-          <button type="button" class="seg-opt is-active" data-view="detail" aria-pressed="true" data-i18n="home.skillsDetail">Detailed</button>
-          <button type="button" class="seg-opt" data-view="summary" aria-pressed="false" data-i18n="home.skillsSummary">Summary</button>
+          <button type="button" class="seg-opt" data-view="detail" aria-pressed="false" data-i18n="home.skillsDetail">Detailed</button>
+          <button type="button" class="seg-opt is-active" data-view="summary" aria-pressed="true" data-i18n="home.skillsSummary">Summary</button>
         </div>
       </header>
 
@@ -199,6 +199,12 @@ const external = (href: string) => /^https?:/.test(href)
   skills.querySelectorAll<HTMLAnchorElement>('.ab-card').forEach(card => card.addEventListener('click', () => {
     if (skills.dataset.view === 'summary') skills.querySelector<HTMLButtonElement>('.ab-skills__view [data-view="detail"]')!.click()
   }))
+
+  // A link straight to one area needs the detailed view, hidden by default.
+  if (/^#skill-/.test(location.hash)) {
+    skills.querySelector<HTMLButtonElement>('.ab-skills__view [data-view="detail"]')!.click()
+    document.querySelector(location.hash)?.scrollIntoView()
+  }
 
   // Preload the Google Maps minimaps so the popover shows instantly on
   // hover instead of loading the iframe on demand. These are heavy

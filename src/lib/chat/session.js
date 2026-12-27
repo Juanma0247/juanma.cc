@@ -24,7 +24,7 @@ async function create() {
     ? getApps().find(a => a.name === '[DEFAULT]') ?? initializeApp(FIREBASE_CONFIG)
     : getApps().find(a => a.name === VISITOR_APP) ?? initializeApp(FIREBASE_CONFIG, VISITOR_APP)
   const auth = getAuth(app)
-  const db = getDatabase(app)
+  const db = getDatabase(app, FIREBASE_CONFIG.databaseURL)
   await setPersistence(auth, browserLocalPersistence).catch(() => {})
   await auth.authStateReady()
   const listeners = new Set()

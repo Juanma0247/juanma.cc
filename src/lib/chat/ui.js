@@ -1,6 +1,6 @@
 import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
-import { isAllowed } from '../notes/config.js'
+import { FIREBASE_CONFIG, isAllowed } from '../notes/config.js'
 import { mailHref } from '../core/mail.js'
 import { LS } from './config.js'
 import {
@@ -20,7 +20,7 @@ const LEVELS = [['guests', 'modGuests'], ['all', 'modAll'], ['none', 'modNone']]
 // the comments of juanma.cc/about.
 export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
   const auth = getAuth(firebaseApp)
-  const db = getDatabase(firebaseApp)
+  const db = getDatabase(firebaseApp, FIREBASE_CONFIG.databaseURL)
   root.classList.add('ch', 'ib', 'nt', 'no-katex')
   root.innerHTML = `
     <div class="nt-gate">

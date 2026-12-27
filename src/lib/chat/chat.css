@@ -38,6 +38,8 @@
 
 .ch-avatar { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--c-tint); color: var(--c-primary); font-family: var(--c-strong); }
 .ch-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ch-avatar.is-owner { background: var(--c-primary); color: #fff; }
+.ch-avatar.is-owner svg { width: 56%; height: auto; }
 .ch-avatar.is-anon { background: var(--c-hover); color: var(--c-muted); }
 .ch .ch-name { font-family: var(--c-strong); font-size: 0.95rem; overflow-wrap: anywhere; }
 .ch-badge, .ch-tag { padding: 0.1rem 0.5rem; border-radius: 1rem; background: var(--c-tint); color: var(--c-primary); font-size: 0.72rem; }

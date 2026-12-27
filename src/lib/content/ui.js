@@ -1,7 +1,7 @@
 import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase, ref, onValue, update } from 'firebase/database'
 import { getStorage } from 'firebase/storage'
-import { isAllowed } from '../notes/config.js'
+import { FIREBASE_CONFIG, isAllowed } from '../notes/config.js'
 import { icon, GOOGLE } from '../notes/icons.js'
 import { PATHS, photoSrc, publicEntry, toList } from './photos.js'
 import { uploadPhoto, deleteFiles } from './upload.js'
@@ -21,7 +21,7 @@ const byDate = (a, b) => (b.taken || b.added || 0) - (a.taken || a.added || 0)
 export function mountContent(root, opts) {
   const { firebaseApp, signIn, onHome = null } = opts
   const auth = getAuth(firebaseApp)
-  const db = getDatabase(firebaseApp)
+  const db = getDatabase(firebaseApp, FIREBASE_CONFIG.databaseURL)
   const storage = getStorage(firebaseApp)
 
   root.classList.add('ct', 'nt', 'no-katex')

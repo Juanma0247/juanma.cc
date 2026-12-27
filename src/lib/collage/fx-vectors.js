@@ -1338,3 +1338,18 @@ define('ludix', {
     fx.pop(fx.el(9), s.t + 900, { k: 1.25 })
   },
 })
+
+// Chat: a message lights up in one bubble and the other one answers, its three
+// dots bouncing in turn as if someone were writing.
+define('chat', {
+  track: [[[0, 4], [0.8, 4], [4, 4.8], [4, 7], [4, 12]], [[4, 4.8], [7.6, 7.8], [9.4, 7.8], [11.2, 7.8], [13.2, 8], [14, 8]]],
+  stop(fx, s) {
+    if (at(s, 4, 4.8)) {
+      fx.trace('M2.4 3h4.6', s.t, { dur: 320 })
+      fx.trace('M2.4 4.8h2.8', s.t + 120, { dur: 260 })
+    }
+    if (at(s, 9.4, 7.8) && !fx.busy('typing', 700)) {
+      for (const k of [0, 1, 2]) fx.pop(fx.el(4 + k), s.t + k * 130, { k: 1.7 })
+    }
+  },
+})

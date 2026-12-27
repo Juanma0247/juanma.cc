@@ -1,11 +1,11 @@
 import { currentLang } from '../notes/i18n.js'
-import { icon } from './icons.js'
+import { icon, ISOTYPE } from './icons.js'
 import { t } from './i18n.js'
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 export function avatar({ kind, name, photo }) {
-  if (kind === 'owner') return '<span class="ch-avatar is-owner"><img src="https://juanma.cc/brand/favicon/apple-touch-icon.png" alt=""></span>'
+  if (kind === 'owner') return `<span class="ch-avatar is-owner">${ISOTYPE}</span>`
   if (photo) return `<span class="ch-avatar"><img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
   if (name) return `<span class="ch-avatar" aria-hidden="true">${esc([...name][0].toUpperCase())}</span>`
   return `<span class="ch-avatar is-anon">${icon('mask')}</span>`

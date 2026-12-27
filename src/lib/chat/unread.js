@@ -1,12 +1,12 @@
 import { getAuth, onAuthStateChanged } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
-import { isAllowed } from '../notes/config.js'
+import { FIREBASE_CONFIG, isAllowed } from '../notes/config.js'
 import { unreadByOwner, watchPending, watchThreads } from './store.js'
 
 // Chats and comments waiting for the owner, for the badge of the tool in the
 // Space menu and the desktop notifications: cb({ total, threads, pending }).
 export function watchInbox(firebaseApp, cb) {
-  const db = getDatabase(firebaseApp)
+  const db = getDatabase(firebaseApp, FIREBASE_CONFIG.databaseURL)
   let stops = []
   const off = () => { stops.forEach(fn => fn()); stops = [] }
   const stopAuth = onAuthStateChanged(getAuth(firebaseApp), user => {
