@@ -295,6 +295,8 @@
 .rt-tm__ring path:last-child { stroke: var(--rt-teal); stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset 0.25s linear; }
 .rt-tm--rest .rt-tm__ring path:last-child, .rt-tm--pause .rt-tm__ring path:last-child { stroke: var(--color-muted); }
 .rt-tm__clock { position: relative; border: 0; background: none; color: inherit; font: inherit; font-size: 3.4rem; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* The site dims every disabled button; this one is a readout. */
+.rt-tm__clock:disabled { opacity: 1; cursor: default; }
 .rt-tm__clock[data-tm] { width: calc(100% - 1.4rem); height: calc(100% - 1.4rem); border-radius: 999px; background: var(--rt-teal); color: #fff; font-size: 1.5rem; cursor: pointer; }
 .rt-tm__next { margin: 0; text-align: center; font-size: 0.85rem; color: var(--color-muted); }
 .rt-tm__main { width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--rt-teal); color: #fff; }

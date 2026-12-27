@@ -9,9 +9,9 @@ import { t } from './i18n.js'
 const LS_USER = 'jm-websettings-user'
 const FONTS = [['__default', null], ['inter', 'Inter'], ['roboto', 'Roboto'], ['playfair', 'Playfair Display'], ['montserrat', 'Montserrat'], ['fira-code', 'Fira Code']]
 const COLORS = ['primary', 'text', 'bg', 'muted']
-const DEFAULT_COLORS = { primary: '#008888', text: '#000000', bg: '#ffffff', muted: '#888888' }
+const DEFAULT_COLORS = { primary: '#008888', text: '#000000', bg: '#ffffff', muted: '#666666' }
 const PRESETS = {
-  grayscale: { primary: '#555555', text: '#111111', bg: '#f5f5f5', muted: '#888888' },
+  grayscale: { primary: '#555555', text: '#111111', bg: '#f5f5f5', muted: '#666666' },
   pastels: { primary: '#6b9fae', text: '#2c4a52', bg: '#f0fafc', muted: '#8fb0bc' },
   warm: { primary: '#c07840', text: '#2a1a00', bg: '#fdf4e8', muted: '#a07850' },
   vintage: { primary: '#8b6914', text: '#2c1a00', bg: '#f5ecd7', muted: '#9a8050' },

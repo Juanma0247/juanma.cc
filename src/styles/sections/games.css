@@ -475,7 +475,7 @@
 .j3ElementFlag { background-color: transparent; }
 .auxIconSVG { width: 1.5rem; height: 1.5rem; }
 
-.mine-stat { color: var(--color-primary); opacity: .8; }
+.mine-stat { color: var(--color-primary); }
 
 .mine-title {
   font-family: var(--font-bold);
@@ -510,8 +510,8 @@
 /* ── Sudoku ───────────────────────────────────────────────── */
 
 /* JS-created grid elements — keep original names */
-.j4Grid { color: var(--color-bg); margin-top: 1rem; margin-left: 1rem; }
+.j4Grid { color: var(--color-text); margin-top: 1rem; margin-left: 1rem; }
 .j4Row { display: flex; }
-.j4InternalGrid { background-color: var(--color-text); margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; }
+.j4InternalGrid { background-color: var(--color-panel); margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; }
 .j4InternalRow { display: flex; }
-.j4Element { text-align: center; justify-content: center; font-family: ComputerModern; background-color: var(--color-text); height: 1.5rem; width: 1.5rem; margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; font-size: 1.2rem; }
+.j4Element { text-align: center; justify-content: center; font-family: ComputerModern; background-color: var(--color-bg); height: 1.5rem; width: 1.5rem; margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; font-size: 1.2rem; }

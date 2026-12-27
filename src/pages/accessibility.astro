@@ -67,9 +67,9 @@ import MainLayout from '../layouts/MainLayout.astro'
               <span class="settings-custom__hex" id="cp-bg-hex">#ffffff</span>
             </label>
             <label class="settings-custom__item">
-              <input type="color" id="cp-muted" value="#888888" />
+              <input type="color" id="cp-muted" value="#666666" />
               <span class="settings-custom__item-name" data-i18n="settings.theme.colorMuted">Muted</span>
-              <span class="settings-custom__hex" id="cp-muted-hex">#888888</span>
+              <span class="settings-custom__hex" id="cp-muted-hex">#666666</span>
             </label>
           </div>
           <div class="cp-preview" id="cp-preview">
@@ -438,10 +438,10 @@ import MainLayout from '../layouts/MainLayout.astro'
   const CUSTOM_KEY = 'site-theme-custom'
   const DEFAULT_THEME = 'system'
 
-  const DEFAULTS = { primary: '#008888', text: '#000000', bg: '#ffffff', muted: '#888888' }
+  const DEFAULTS = { primary: '#008888', text: '#000000', bg: '#ffffff', muted: '#666666' }
 
   const PRESETS: Record<string, typeof DEFAULTS> = {
-    grayscale: { primary: '#555555', text: '#111111', bg: '#f5f5f5', muted: '#888888' },
+    grayscale: { primary: '#555555', text: '#111111', bg: '#f5f5f5', muted: '#666666' },
     pastels:   { primary: '#6b9fae', text: '#2c4a52', bg: '#f0fafc', muted: '#8fb0bc' },
     warm:      { primary: '#c07840', text: '#2a1a00', bg: '#fdf4e8', muted: '#a07850' },
     vintage:   { primary: '#8b6914', text: '#2c1a00', bg: '#f5ecd7', muted: '#9a8050' },

@@ -490,8 +490,8 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
 .br-contrast-chip { width: 3rem; height: 2rem; border-radius: 0.4rem; display: grid; place-items: center; font-family: var(--br-font); font-weight: 700; border: 1px solid var(--br-line); }
 .br-contrast-ratio { font-family: var(--font-mono); min-width: 5.5rem; }
 .br-level { font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 1rem; }
-.br-level--ok { background: color-mix(in srgb, var(--br-green) 18%, transparent); color: var(--br-green); }
-.br-level--mid { background: color-mix(in srgb, #D99A00 18%, transparent); color: #B27F00; }
+.br-level--ok { background: color-mix(in srgb, var(--br-green) 18%, transparent); color: color-mix(in srgb, var(--br-green) 70%, var(--color-text)); }
+.br-level--mid { background: color-mix(in srgb, #D99A00 18%, transparent); color: color-mix(in srgb, #B27F00 70%, var(--color-text)); }
 .br-level--no { background: var(--br-soft); color: var(--color-muted); }
 .br-toast {
   position: fixed;

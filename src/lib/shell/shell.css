@@ -5,7 +5,8 @@
   --color-primary: #008888;
   --color-text: #111111;
   --color-bg: #ffffff;
-  --color-muted: #888888;
+  --color-muted: #666666;
+  --color-danger: #d0343b;
   --font-ui: 'Plus Jakarta Sans';
   --font-mono: JetBrainsMono, ui-monospace, Consolas, monospace;
   color-scheme: light dark;
@@ -16,6 +17,7 @@
     --color-text: #f2f2f2;
     --color-bg: #0d0d0d;
     --color-muted: #8a8a8a;
+    --color-danger: #e5484d;
   }
 }
 
