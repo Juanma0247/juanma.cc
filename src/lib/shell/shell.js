@@ -13,8 +13,9 @@ const LAST = 'jm-app-tool'
 // and the last open tool. Each host only supplies `mounts`, a map from tool id
 // to `(el, shell) => instance`; the instance may expose back() and flush().
 // `account` ({ watch, signIn, signOut, isAllowed }) puts the session on the
-// home screen, the only place where it is opened or closed.
-export function createShell({ root, platform, mounts, account = null, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
+// home screen, the only place where it is opened or closed. `badges` maps a
+// tool id to `cb => …`, which reports how many items wait in that tool.
+export function createShell({ root, platform, mounts, account = null, badges = {}, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
   const lang = currentLang()
   const s = STR[lang] ?? STR.en
   const pick = v => v[lang] ?? v.en
@@ -69,6 +70,15 @@ export function createShell({ root, platform, mounts, account = null, initial = 
     const el = e.target.closest('[data-tool]')
     if (el) shell.show(el.dataset.tool)
   })
+
+  for (const [id, watch] of Object.entries(badges)) {
+    const el = grid.querySelector(`[data-tool="${id}"]`)
+    if (!el) continue
+    watch(n => {
+      el.querySelector('.tile__badge')?.remove()
+      if (n) el.insertAdjacentHTML('beforeend', `<span class="tile__badge">${Number(n)}</span>`)
+    })
+  }
 
   const sections = new Map(tools.map(tool => {
     let el = root.querySelector(`#tool-${tool.id}`)

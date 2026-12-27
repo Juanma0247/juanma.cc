@@ -1,0 +1,48 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro'
+---
+
+<MainLayout
+  workspace
+  title="Chat"
+  section="Space"
+  titleKey="space.chat"
+  description="Espacio personal de Juan Manuel Díaz: mensajes privados y comentarios de juanma.cc."
+>
+  <div id="chat-inbox"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#chat-inbox), html:has(#chat-inbox) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#chat-inbox) { padding-top: 0; min-height: 0; }
+</style>
+
+<script>
+  import '../../lib/notes/notes.css'
+  import '../../lib/chat/chat.css'
+  import { getApps, initializeApp } from 'firebase/app'
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
+  import { FIREBASE_CONFIG } from '../../lib/notes/config.js'
+  import { mountChat } from '../../lib/chat/ui.js'
+
+  const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
+  const auth = getAuth(app)
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
+
+  async function signIn() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    try {
+      await signInWithPopup(auth, provider)
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') await signInWithRedirect(auth, provider)
+      else if (err?.code !== 'auth/popup-closed-by-user' && err?.code !== 'auth/cancelled-popup-request') throw err
+    }
+  }
+
+  mountChat(document.getElementById('chat-inbox')!, {
+    firebaseApp: app,
+    signIn,
+    onHome: () => { location.href = '/space/apps' },
+  })
+</script>

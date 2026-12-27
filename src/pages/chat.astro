@@ -1,0 +1,27 @@
+---
+import MainLayout from '../layouts/MainLayout.astro'
+---
+
+<MainLayout
+  title="Chat privado con Juanma"
+  navTitle="Private chat"
+  titleKey="nav.chat"
+  titleHref="/contact"
+  description="Escríbele en privado a Juan Manuel Díaz, sin crear una cuenta."
+  i18nRuntime={false}
+>
+  <div id="chat-root" class="nt"></div>
+</MainLayout>
+
+<style is:global>
+  html:has(#chat-root), html:has(#chat-root) body { overflow: hidden; overscroll-behavior: none; }
+  .contenedor:has(#chat-root) { padding-top: 0; min-height: 0; }
+</style>
+
+<script>
+  import '../lib/notes/notes.css'
+  import '../lib/chat/chat.css'
+  import { mountVisitorChat } from '../lib/chat/visitor.js'
+
+  mountVisitorChat(document.getElementById('chat-root')!, { onOwner: () => location.replace('/space/chat') })
+</script>

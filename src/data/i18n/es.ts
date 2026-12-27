@@ -2,6 +2,7 @@ import type { I18n } from './en'
 
 export const es: I18n = {
   nav: {
+    chat: 'Chat privado',
     home: 'Inicio',
     projects: 'Proyectos',
     scripts: 'Scripts',
@@ -1087,6 +1088,7 @@ export const es: I18n = {
     storageNote: 'Los ajustes se almacenan en tu navegador y persisten entre visitas. Pueden perderse si borras los datos de navegación o el historial del sitio. Inicia sesión para conservarlos en tu cuenta.',
   },
   space: {
+    chat: 'Chat',
     title: 'Space',
     music: 'Música',
     library: 'Library',
@@ -1137,6 +1139,10 @@ export const es: I18n = {
     goSpace: 'Abrir Space',
   },
   home: {
+    commentsTitle: '¿Qué piensas de mí?',
+    commentsLead: 'Quizá trabajamos juntos, compartimos un salón o un sendero, o acabas de encontrar esta página. Cuéntame con sinceridad y respeto qué piensas de mí o de lo que hago: lo bueno me anima y lo que puedo mejorar me sirve todavía más. Leo todo.',
+    commentsChat: 'Chat privado',
+    commentsChatText: '¿Prefieres contármelo solo a mí?',
     galleryOpen: 'Ver todas las fotos',
     galleryTitle: 'Fotos',
     photoAlt: 'Foto de Juanma',
@@ -1168,6 +1174,8 @@ export const es: I18n = {
     builtCard7Desc: 'Droguería en línea de Pasto, Colombia: medicamentos, cuidado personal y productos de salud con entrega a domicilio.',
   },
   contact: {
+    chatName: 'Chat privado',
+    chatDesc: 'Sin crear una cuenta',
     intro: '¿Hablamos? Elige el canal que más te guste y escríbeme, me encantará leerte.',
     saveContact: 'Guardar contacto',
   },

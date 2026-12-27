@@ -1,0 +1,25 @@
+import { getAuth, onAuthStateChanged } from 'firebase/auth'
+import { getDatabase } from 'firebase/database'
+import { isAllowed } from '../notes/config.js'
+import { unreadByOwner, watchPending, watchThreads } from './store.js'
+
+// Chats and comments waiting for the owner, for the badge of the tool in the
+// Space menu and the desktop notifications: cb({ total, threads, pending }).
+export function watchInbox(firebaseApp, cb) {
+  const db = getDatabase(firebaseApp)
+  let stops = []
+  const off = () => { stops.forEach(fn => fn()); stops = [] }
+  const stopAuth = onAuthStateChanged(getAuth(firebaseApp), user => {
+    off()
+    let threads = []
+    let pending = []
+    const emit = () => cb({ total: threads.length + pending.length, threads, pending })
+    if (!isAllowed(user)) { emit(); return }
+    const quiet = () => {}
+    stops = [
+      watchThreads(db, list => { threads = list.filter(unreadByOwner); emit() }, quiet),
+      watchPending(db, list => { pending = list; emit() }, quiet),
+    ]
+  })
+  return () => { stopAuth(); off() }
+}

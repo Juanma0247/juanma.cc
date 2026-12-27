@@ -94,3 +94,16 @@
   color: var(--card-color);
   transform: translateX(2px);
 }
+
+.social-card[data-private-chat] { position: relative; }
+
+.social-card[data-private-chat].has-reply::after {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-danger);
+}

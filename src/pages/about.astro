@@ -132,6 +132,16 @@ const external = (href: string) => /^https?:/.test(href)
       <Bi class="ab-skills__updated" as="p" t={updated} />
     </section>
 
+    <section class="ab-comments" id="comments" aria-labelledby="ab-comments-title">
+      <h2 class="section-label" id="ab-comments-title" data-i18n="home.commentsTitle">What do you think of me?</h2>
+      <p class="ab-comments__lead" data-i18n="home.commentsLead">We may have worked together, shared a classroom or a trail, or you may have just found this page. Tell me honestly and respectfully what you think of me or my work: the good encourages me, and what I can improve helps me even more. I read everything.</p>
+      <p class="ab-comments__private">
+        <span data-i18n="home.commentsChatText">Would you rather tell only me?</span>
+        <a class="btn is-sm" href="/chat" data-private-chat><Icon name="lock" /><span data-i18n="home.commentsChat">Private chat</span></a>
+      </p>
+      <div id="comments-root"></div>
+    </section>
+
   </div>
 
   <div class="ab-gallery" id="ab-gallery" role="dialog" aria-modal="true" aria-labelledby="ab-gallery-title">
@@ -162,6 +172,20 @@ const external = (href: string) => /^https?:/.test(href)
 
 <script>
   import '../scripts/about/gallery'
+
+  import { markReplies } from '../lib/chat/reply-badge.js'
+
+  markReplies(document.querySelectorAll('[data-private-chat]'))
+
+  // The comments are the last thing on the page: nothing of them loads until
+  // the reader gets close.
+  const commentsRoot = document.getElementById('comments-root')!
+  const commentsWatch = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return
+    commentsWatch.disconnect()
+    Promise.all([import('../lib/chat/comments.js'), import('../lib/chat/chat.css')]).then(([m]) => m.mountComments(commentsRoot))
+  }, { rootMargin: '800px 0px' })
+  commentsWatch.observe(commentsRoot)
 
   const skills = document.getElementById('skills')!
   skills.querySelectorAll<HTMLButtonElement>('.ab-skills__view [data-view]').forEach(btn => btn.addEventListener('click', () => {

@@ -44,6 +44,14 @@ export const TOOLS = [
     icon: '<path d="M4.5 3A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 15.5 3h-11Zm3 3.25a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM4.5 14.4l3.3-3.6a.75.75 0 0 1 1.08-.02l1.62 1.6 2.9-3.4a.75.75 0 0 1 1.14 0l1.96 2.33v3.19a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-.1Z"/>',
   },
   {
+    id: 'chat',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/chat',
+    name: { en: 'Chat', es: 'Chat' },
+    desc: { en: 'Private messages and comments of juanma.cc', es: 'Mensajes privados y comentarios de juanma.cc' },
+    icon: '<path d="M4.5 3A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H6v2.6a.5.5 0 0 0 .81.39L10.5 14h5a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 15.5 3h-11Zm2.25 3.5h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5Zm0 3h4a.75.75 0 0 1 0 1.5h-4a.75.75 0 0 1 0-1.5Z"/>',
+  },
+  {
     id: 'routine',
     platforms: ['web', 'android', 'desktop'],
     web: '/space/routine',

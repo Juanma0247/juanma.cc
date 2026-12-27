@@ -15,7 +15,7 @@ let fsPromise = null
 function firestore() {
   if (!fsPromise) {
     fsPromise = Promise.all([import('firebase/app'), import('firebase/firestore')]).then(([fa, fs]) => {
-      const app = fa.getApps().length ? fa.getApps()[0] : fa.initializeApp(firebaseConfig)
+      const app = fa.getApps().find(a => a.name === '[DEFAULT]') ?? fa.initializeApp(firebaseConfig)
       const db = fs.getFirestore(app)
       return { fs, webDocRef: fs.doc(db, 'settings', 'web'), userDocRef: uid => fs.doc(db, 'users', uid) }
     })

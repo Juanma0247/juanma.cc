@@ -40,6 +40,16 @@ const links: SocialLink[] = [
     <p class="contact-intro" data-i18n="contact.intro">Let's talk! Pick whichever channel feels right and send me a message — I'd love to hear from you.</p>
 
     <div class="social-grid">
+      <a class="social-card" href="/chat" data-private-chat style="--card-color: var(--color-primary)">
+        <span class="social-card__icon"><img src={inlineSvg('/img/chat.svg')} alt="" aria-hidden="true" width="24" height="24" /></span>
+        <span class="social-card__body">
+          <span class="social-card__name" data-i18n="contact.chatName">Private chat</span>
+          <span class="social-card__handle" data-i18n="contact.chatDesc">No account needed</span>
+        </span>
+        <svg class="social-card__action" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M12.293 4.293a1 1 0 0 1 1.414 0l5 5a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414-1.414L15.586 11H4a1 1 0 1 1 0-2h11.586l-3.293-3.293a1 1 0 0 1 0-1.414Z" clip-rule="evenodd" />
+        </svg>
+      </a>
       {links.map(link => (
         <a
           class="social-card"
@@ -69,6 +79,12 @@ const links: SocialLink[] = [
     </div>
   </div>
 </MainLayout>
+
+<script>
+  import { markReplies } from '../lib/chat/reply-badge.js'
+
+  markReplies(document.querySelectorAll('[data-private-chat]'))
+</script>
 
 <style>
   @import '../styles/sections/contact.css';

@@ -552,6 +552,51 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
   text-align: right;
 }
 
+/* Touch screens never open the map popover, and hidden it still widened the page. */
+@media (hover: none) { .geo-pop { display: none; } }
+
+/* ── Comments (lib/chat, mounted when the reader gets close) ── */
+.ab-comments {
+  border-top: 1px solid var(--color-line);
+  padding: 2.5rem 0 1rem;
+  scroll-margin-top: 4rem;
+}
+
+.ab-comments .section-label { margin: 0 0 0.75rem; text-align: left; }
+
+.ab-comments__lead {
+  max-width: 44rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ab-comments__private {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.95rem;
+  color: var(--color-soft);
+}
+
+.ab-comments__private svg { width: 1rem; height: 1rem; }
+
+[data-private-chat] { position: relative; }
+
+[data-private-chat].has-reply::after {
+  content: '';
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+#comments-root { min-height: 24rem; }
+
 /* ── Built ── */
 .built-grid {
   display: flex;

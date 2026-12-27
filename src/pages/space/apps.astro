@@ -61,6 +61,7 @@ const dict = (lang: 'en' | 'es') => ({
   .sp-home__login:not([hidden]) { min-height: calc(100dvh - 4.25rem); display: grid; }
   .sp-home__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.85rem; }
   .sp-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -79,6 +80,7 @@ const dict = (lang: 'en' | 'es') => ({
   .sp-tile.is-soon { opacity: 0.45; }
   .sp-tile__icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--color-tint); color: var(--color-primary); }
   .sp-tile__icon svg { width: 1.3rem; height: 1.3rem; }
+  .sp-tile :global(.sp-tile__badge) { position: absolute; top: 0.85rem; right: 0.85rem; display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.45rem; border-radius: 1rem; background: var(--color-primary); color: #fff; font-size: 0.8rem; font-weight: bold; }
   .sp-tile__name { font-family: var(--font-bold); font-size: 1.05rem; color: var(--color-text); }
   .sp-tile__desc { font-size: 0.85rem; color: var(--color-muted); line-height: 1.35; }
 </style>
@@ -89,6 +91,7 @@ const dict = (lang: 'en' | 'es') => ({
   import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence } from 'firebase/auth'
   import { FIREBASE_CONFIG, isAllowed } from '../../lib/notes/config.js'
   import { mountAccount } from '../../lib/shell/account.js'
+  import { watchInbox } from '../../lib/chat/unread.js'
 
   const app = getApps()[0] ?? initializeApp(FIREBASE_CONFIG)
   const auth = getAuth(app)
@@ -116,5 +119,11 @@ const dict = (lang: 'en' | 'es') => ({
     signIn,
     signOut: () => signOut(auth),
     isAllowed,
+  })
+
+  const chatTile = home.querySelector('[data-tool="chat"]')!
+  watchInbox(app, ({ total }: { total: number }) => {
+    chatTile.querySelector('.sp-tile__badge')?.remove()
+    if (total) chatTile.insertAdjacentHTML('beforeend', `<span class="sp-tile__badge">${total}</span>`)
   })
 </script>

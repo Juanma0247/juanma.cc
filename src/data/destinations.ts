@@ -16,6 +16,7 @@ const SECTIONS: Destination[] = [
   { label: 'Games',    value: '/games',    group: 'Sections' },
   { label: 'Scripts',  value: '/scripts',  group: 'Sections' },
   { label: 'Contact',  value: '/contact',  group: 'Sections' },
+  { label: 'Private chat', value: '/chat',  group: 'Sections' },
   { label: 'About me', value: '/about',    group: 'Sections' },
   { label: 'Accessibility', value: '/accessibility', group: 'Sections' },
   { label: 'Brand',    value: '/brand',    group: 'Sections' },

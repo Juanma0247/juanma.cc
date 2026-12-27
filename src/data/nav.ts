@@ -11,6 +11,7 @@ export interface Crumb {
 export const CRUMBS: Record<string, Crumb> = {
   '/projects': { label: 'Projects', key: 'nav.projects' },
   '/tools': { label: 'Tools', key: 'nav.tools' },
+  '/contact': { label: 'Contact', key: 'nav.contact' },
   '/games': { label: 'Games', key: 'nav.games' },
   [MECHANICS_BASE]: { label: 'Classical Mechanics', key: 'pageNames.fisica-mecanica', parent: '/projects' },
   '/tools/autowifiunal': { label: 'WiFi UNAL', key: 'pageNames.autowifiunal', parent: '/tools' },

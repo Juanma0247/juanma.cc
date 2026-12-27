@@ -9,6 +9,7 @@
     "start": "node server.mjs",
     "cloudinary:upload": "node scripts/upload-cloudinary.mjs",
     "test:player": "node scripts/player-sim.mjs",
+    "test:chat": "firebase emulators:exec --only database --project demo-chat \"node scripts/chat-rules-test.mjs\"",
     "test:notes": "firebase emulators:exec --only database --project demo-notes \"node scripts/notes-sync-test.mjs\""
   },
   "dependencies": {

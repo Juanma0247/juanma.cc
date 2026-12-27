@@ -1,5 +1,6 @@
 export interface I18n {
   nav: {
+    chat: string
     home: string
     projects: string
     scripts: string
@@ -196,6 +197,7 @@ export interface I18n {
     storageNote: string
   }
   space: {
+    chat: string
     title: string
     music: string
     library: string
@@ -246,6 +248,10 @@ export interface I18n {
     goSpace: string
   }
   home: {
+    commentsTitle: string
+    commentsLead: string
+    commentsChat: string
+    commentsChatText: string
     tagline: string
     galleryOpen: string
     galleryTitle: string
@@ -277,6 +283,8 @@ export interface I18n {
     builtCard7Desc: string
   }
   contact: {
+    chatName: string
+    chatDesc: string
     intro: string
     saveContact: string
   }
@@ -451,6 +459,7 @@ export interface I18n {
 
 export const en: I18n = {
   nav: {
+    chat: 'Private chat',
     home: 'Home',
     projects: 'Projects',
     scripts: 'Scripts',
@@ -1536,6 +1545,7 @@ export const en: I18n = {
     storageNote: 'Settings are stored in your browser and persist between visits. They may be lost if you clear your browsing data or site history. Sign in to keep them on your account.',
   },
   space: {
+    chat: 'Chat',
     title: 'Space',
     music: 'Music',
     library: 'Library',
@@ -1586,6 +1596,10 @@ export const en: I18n = {
     goSpace: 'Open Space',
   },
   home: {
+    commentsTitle: 'What do you think of me?',
+    commentsLead: 'We may have worked together, shared a classroom or a trail, or you may have just found this page. Tell me honestly and respectfully what you think of me or my work: the good encourages me, and what I can improve helps me even more. I read everything.',
+    commentsChat: 'Private chat',
+    commentsChatText: 'Would you rather tell only me?',
     galleryOpen: 'See all photos',
     galleryTitle: 'Photos',
     photoAlt: 'Photo of Juanma',
@@ -1617,6 +1631,8 @@ export const en: I18n = {
     builtCard7Desc: 'Online pharmacy from Pasto, Colombia: medicines, personal care and health products with home delivery.',
   },
   contact: {
+    chatName: 'Private chat',
+    chatDesc: 'No account needed',
     intro: "Let's talk! Pick whichever channel feels right and send me a message — I'd love to hear from you.",
     saveContact: 'Save contact',
   },

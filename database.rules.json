@@ -138,6 +138,172 @@
           }
         }
       }
+    },
+    "comments": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      "config": {
+        ".read": true,
+        "moderation": {
+          ".validate": "newData.isString() && newData.val().matches(/^(all|guests|none)$/)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "public": {
+        ".read": true,
+        ".indexOn": [
+          "at"
+        ],
+        "$id": {
+          ".write": "(auth != null && !root.child('chat/blocked/' + auth.uid).exists() && !data.exists() && newData.exists() && newData.child('at').val() == now && newData.parent().parent().child('authors/' + $id).val() == auth.uid && newData.parent().parent().child('limits/' + auth.uid).val() == now && (!newData.child('parent').exists() || (root.child('comments/public/' + newData.child('parent').val()).exists() && !root.child('comments/public/' + newData.child('parent').val() + '/parent').exists())) && (newData.child('kind').val() == 'google' ? (auth.token.email_verified == true && newData.child('name').val() == auth.token.name) : (newData.child('kind').val() == 'anon' || newData.child('kind').val() == 'name')) && (root.child('comments/config/moderation').val() == 'none' || (root.child('comments/config/moderation').val() != 'all' && newData.child('kind').val() == 'google'))) || (auth != null && data.exists() && !newData.exists() && root.child('comments/authors/' + $id).val() == auth.uid)",
+          ".validate": "newData.hasChildren(['kind', 'text', 'at'])",
+          "kind": {
+            ".validate": "newData.isString() && newData.val().matches(/^(anon|name|google|owner)$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && newData.parent().child('kind').val() != 'anon'"
+          },
+          "photo": {
+            ".validate": "newData.isString() && newData.val().length < 500 && newData.val().beginsWith('https://lh3.googleusercontent.com/') && newData.parent().child('kind').val() == 'google'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 3000"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "parent": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "pending": {
+        "$id": {
+          ".read": "auth != null && root.child('comments/authors/' + $id).val() == auth.uid",
+          ".write": "(auth != null && !root.child('chat/blocked/' + auth.uid).exists() && !data.exists() && newData.exists() && newData.child('at').val() == now && newData.parent().parent().child('authors/' + $id).val() == auth.uid && newData.parent().parent().child('limits/' + auth.uid).val() == now && (!newData.child('parent').exists() || (root.child('comments/public/' + newData.child('parent').val()).exists() && !root.child('comments/public/' + newData.child('parent').val() + '/parent').exists())) && (newData.child('kind').val() == 'google' ? (auth.token.email_verified == true && newData.child('name').val() == auth.token.name) : (newData.child('kind').val() == 'anon' || newData.child('kind').val() == 'name'))) || (auth != null && data.exists() && !newData.exists() && root.child('comments/authors/' + $id).val() == auth.uid)",
+          ".validate": "newData.hasChildren(['kind', 'text', 'at'])",
+          "kind": {
+            ".validate": "newData.isString() && newData.val().matches(/^(anon|name|google|owner)$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60 && newData.parent().child('kind').val() != 'anon'"
+          },
+          "photo": {
+            ".validate": "newData.isString() && newData.val().length < 500 && newData.val().beginsWith('https://lh3.googleusercontent.com/') && newData.parent().child('kind').val() == 'google'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 3000"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "parent": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "authors": {
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.val() == auth.uid && !root.child('comments/public/' + $id).exists() && !root.child('comments/pending/' + $id).exists()) || (data.val() == auth.uid && !newData.exists()))",
+          ".validate": "newData.isString()"
+        }
+      },
+      "limits": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && newData.val() == now && (!data.exists() || data.val() < now - 15000)"
+        }
+      }
+    },
+    "chat": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      "threads": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && data.exists() && !newData.exists()",
+          "name": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().length <= 60 && (newData.parent().child('kind').val() != 'google' || (auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')) || newData.val() == auth.token.name)"
+          },
+          "kind": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.val() == 'anon' || newData.val() == 'name' || (newData.val() == 'google' && auth.token.email_verified == true)"
+          },
+          "photo": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().length < 500 && newData.val().beginsWith('https://lh3.googleusercontent.com/')"
+          },
+          "email": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.val() == auth.token.email && auth.token.email_verified == true"
+          },
+          "created": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists() && !data.exists() && newData.val() == now",
+            ".validate": "newData.isNumber()"
+          },
+          "sent": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists() && newData.val() == now && (!data.exists() || data.val() < now - 1000)",
+            ".validate": "newData.isNumber()"
+          },
+          "last": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists() && newData.val() == now",
+            ".validate": "newData.isNumber()"
+          },
+          "lastText": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "lastFrom": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.val() == 'visitor' || (newData.val() == 'owner' && (auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')))"
+          },
+          "visitorSeen": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists()",
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "ownerSeen": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "messages": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && data.exists() && !newData.exists()",
+          "$id": {
+            ".write": "auth.uid == $uid && auth != null && !root.child('chat/blocked/' + auth.uid).exists() && !data.exists() && newData.child('from').val() == 'visitor' && newData.child('at').val() == now && newData.parent().parent().parent().child('threads/' + $uid + '/sent').val() == now",
+            ".validate": "newData.hasChildren(['from', 'text', 'at'])",
+            "from": {
+              ".validate": "newData.val() == 'visitor' || (newData.val() == 'owner' && (auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')))"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "blocked": {
+        "$uid": {
+          ".validate": "newData.isNumber()"
+        }
+      }
     }
   }
 }
