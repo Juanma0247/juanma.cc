@@ -66,6 +66,7 @@
 .nt-btn--primary:hover { filter: brightness(1.08); }
 .nt-btn--danger { background: var(--nt-error) !important; border-color: var(--nt-error) !important; color: #fff !important; }
 .nt-btn--ghost { border-color: transparent !important; }
+.nt-btn:disabled { opacity: 0.45; pointer-events: none; }
 .nt-btn--light { background: var(--nt-bg) !important; }
 
 .nt-icon {
@@ -239,7 +240,7 @@
 }
 .nt-card:hover { border-color: color-mix(in srgb, var(--nt-primary) 45%, transparent); }
 .nt-card:active { transform: scale(0.98); background: var(--nt-accent); }
-.nt-card__head { display: flex; align-items: flex-start; gap: 0.5rem; padding-right: 1.5rem; }
+.nt-card__head { display: flex; align-items: flex-start; gap: 0.4rem; padding-right: 1.15rem; }
 .nt-card__icon { width: 1.15rem !important; height: 1.15rem !important; margin-top: 0.1rem; color: var(--nt-soft); }
 .nt-card--folder .nt-card__icon { color: var(--nt-primary); }
 .nt-card__title {
@@ -253,6 +254,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .nt-card__pin { width: 0.9rem !important; height: 0.9rem !important; color: var(--nt-primary); margin-top: 0.2rem; }
 .nt-card__excerpt {
