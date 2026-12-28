@@ -88,7 +88,7 @@ export const DISTRIBUTIONS: DistributionMeta[] = [
     formulaTex: 'f(x;d_1,d_2)=\\frac{1}{B\\!\\left(\\frac{d_1}{2},\\frac{d_2}{2}\\right)}\\left(\\frac{d_1}{d_2}\\right)^{\\frac{d_1}{2}}x^{\\frac{d_1}{2}-1}\\left(1+\\frac{d_1}{d_2}x\\right)^{-\\frac{d_1+d_2}{2}}',
     support: '[0,\\infty)',
     mean: '\\frac{d_2}{d_2-2} \\ (d_2>2)',
-    variance: '\\text{(depends on } d_1,d_2\\text{)} \\ (d_2>4)',
+    variance: '\\frac{2d_2^2(d_1+d_2-2)}{d_1(d_2-2)^2(d_2-4)} \\ (d_2>4)',
     params: [
       { key: 'df1', symbol: 'd_1', min: 1, max: 30, step: 1, default: 5, integer: true },
       { key: 'df2', symbol: 'd_2', min: 1, max: 30, step: 1, default: 10, integer: true },

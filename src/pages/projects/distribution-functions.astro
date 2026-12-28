@@ -35,9 +35,9 @@ const nameKey = (key: string) => `name${key[0].toUpperCase()}${key.slice(1)}`
 
           {DISTRIBUTIONS.map(d => (
             <div class="p18Facts" data-dist={d.key} hidden={d.key !== 'normal'}>
-              <span>{`\\(\\text{Support: }${d.support}\\)`}</span>
-              <span>{`\\(\\text{Mean: }${d.mean}\\)`}</span>
-              <span>{`\\(\\text{Var: }${d.variance}\\)`}</span>
+              <span><span data-i18n="pd.distributions.supportLabel">Support:</span> {`\\(${d.support}\\)`}</span>
+              <span><span data-i18n="pd.distributions.meanLabel">Mean:</span> {`\\(${d.mean}\\)`}</span>
+              <span><span data-i18n="pd.distributions.varianceLabel">Variance:</span> {`\\(${d.variance}\\)`}</span>
             </div>
           ))}
 

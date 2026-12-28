@@ -1156,6 +1156,8 @@ export const en: I18n = {
     },
     cantorPairing: {
       generate: 'Generate',
+      pLabel: '\\(p\\) (\\(x\\) axis)',
+      qLabel: '\\(q\\) (\\(y\\) axis)',
       presentation: 'Presentation',
       p1: "\\(f\\) represents Cantor's pairing function for a \\(\\mathbb{Q^{+}}\\) of the form \\(\\frac{p}{q}\\)",
       p3: 'Substituting \\(p\\) and \\(q\\) into \\(f\\) we get',
@@ -1190,6 +1192,9 @@ export const en: I18n = {
       introLead: 'A probability distribution describes how likely each possible value of a random quantity is. Pick one below to graph it with adjustable parameters, or scroll down for the theory, history, and a practical use case behind each one.',
       paramsTitle: 'Parameters',
       evalLabel: 'Evaluate at',
+      supportLabel: 'Support:',
+      meanLabel: 'Mean:',
+      varianceLabel: 'Variance:',
       theoryLabel: 'Theory',
       historyLabel: 'History',
       useCaseLabel: 'Practical use',

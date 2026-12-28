@@ -699,6 +699,8 @@ export const es: I18n = {
     },
     cantorPairing: {
       generate: 'Generar',
+      pLabel: '\\(p\\) (eje \\(x\\))',
+      qLabel: '\\(q\\) (eje \\(y\\))',
       presentation: 'Presentación',
       p1: '\\(f\\) representa la función de emparejamiento de Cantor para un \\(\\mathbb{Q^{+}}\\) de la forma \\(\\frac{p}{q}\\)',
       p3: 'Sustituyendo \\(p\\) y \\(q\\) en \\(f\\) obtenemos',
@@ -733,6 +735,9 @@ export const es: I18n = {
       introLead: 'Una distribución de probabilidad describe qué tan probable es cada valor posible de una cantidad aleatoria. Elige una a continuación para graficarla con parámetros ajustables, o desplázate hacia abajo para ver la teoría, la historia y un caso práctico detrás de cada una.',
       paramsTitle: 'Parámetros',
       evalLabel: 'Evaluar en',
+      supportLabel: 'Soporte:',
+      meanLabel: 'Media:',
+      varianceLabel: 'Varianza:',
       theoryLabel: 'Teoría',
       historyLabel: 'Historia',
       useCaseLabel: 'Uso práctico',
