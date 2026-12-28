@@ -215,6 +215,13 @@ Cómo funciona:
 - `BuiltProject` acepta `urlLabel` (texto del botón del enlace, por defecto "Ir al sitio") y `download` (`AppDownload`: `href`, `version`, `size`, `qr` opcional, `note` y `steps`). Con `download`, la página `/projects/built/<slug>` muestra "Descargar para Android" en la cabecera y la sección "Instalar en Android" con QR y pasos.
 - **Diagnóstico de cultivos** (`diagnostico-cultivos`): proyecto final de PDI (código en `D:\Sistema\Carpetas\Programacion\Movil\diagnostico-de-enfermedades-en-cultivos`). El APK se descarga de los Releases de GitHub (`releases/latest/download/diagnostico-cultivos.apk`), así que una versión nueva solo requiere un Release nuevo con el mismo nombre de archivo; actualizar `version` y `size` aquí. QR en `public/img/built/diagnostico-cultivos-qr.svg` (apunta a esa URL fija).
 
+## Textos de Proyectos (desde el 27 dic 2026)
+
+- Siguen la voz de la marca: primero qué hace y para qué te sirve, luego lo técnico, explicado; frases cortas, sin guiones largos ni jerga.
+- Todo proyecto interactivo empieza con una o dos frases que dicen qué hace y cómo usarlo. Las páginas sin introducción propia usan `<p class="project-intro">` (`projects.css`; `is-center` si la página va centrada) con `pd.<proyecto>.intro`. Comprobar en el código que la frase describa lo que la página hace de verdad.
+- Datos confirmados por Juanma: en Ludix **no** hizo el tutor de IA ni el fondo animado (asesoró, corrigió errores e hizo piezas puntuales); en Prevensur trabajó en 2023; Arcur se hizo sin ayuda de IA; las capturas de El Cóndor tienen datos de prueba y la empresa autorizó mostrarlas; la cuenta de demostración de Icfes sigue activa y no puede modificar nada.
+- Los títulos de `cardTitles` deben caber en la tarjeta a 360 px de ancho.
+
 ## Rendimiento de carga (ver `ANALISIS-OPTIMIZACION-CARGA.md`)
 
 Meta: que `/`, `/projects`, `/scripts` y `/contact` se vean completas en el primer pintado, también en gama baja y redes lentas.

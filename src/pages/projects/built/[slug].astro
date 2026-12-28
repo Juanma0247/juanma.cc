@@ -107,7 +107,7 @@ const { project } = Astro.props
     </section>
 
     <section class="built-section">
-      <h2><span data-lang="en">Tech behind it</span><span data-lang="es">Tecnologías detrás</span></h2>
+      <h2><span data-lang="en">What it is made with</span><span data-lang="es">Con qué está hecho</span></h2>
       <ul class="built-stack">
         {project.stack.map(item => (
           <li class="built-stack__item">
@@ -120,7 +120,7 @@ const { project } = Astro.props
 
     {project.highlights.length > 0 && (
       <section class="built-section">
-        <h2><span data-lang="en">Highlights</span><span data-lang="es">Lo más llamativo</span></h2>
+        <h2><span data-lang="en">Highlights</span><span data-lang="es">Lo más destacado</span></h2>
         <div class="built-highlights">
           {project.highlights.map(h => (
             <article class="built-highlight">

@@ -6,7 +6,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
   <link slot="head" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.css" />
   <div class="p11Content">
     <header class="p11Intro">
-      <p class="p11Lead" data-i18n="pd.fanctal.introLead">A fanctal is a family of self-similar circular fractals, built by dividing a disk into equal angular sectors and inscribing, in some of them, a smaller tangent disk that repeats the same construction inside itself, indefinitely. Varying how many sectors there are and how many are recursed traces out an entire family of shapes — from sparse, spidery patterns to dense, almost space-filling ones — all sharing the same self-similar logic. Explore that family below, or read the summary and download a Python implementation further down the page.</p>
+      <p class="p11Lead" data-i18n="pd.fanctal.introLead">Divide a circle into equal parts, draw a smaller circle in some of them and repeat. That is a fanctal. Change how many parts there are and how many are used, and you go from open, branching figures to others that almost fill the space. Try it here, or read the summary below and download the code.</p>
     </header>
 
     <div class="p11Layout">
@@ -61,7 +61,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
       <div class="p11AboutGrid">
         <div class="p11AboutCard">
           <h4 data-i18n="pd.fanctal.resultAreaLabel">Main result</h4>
-          <p data-i18n="pd.fanctal.resultAreaText">The shaded area equals \(\pi R^2/4\) — proved by two independent methods. The perimeter added at each generation is invariant, \(\pi R + 6R\), but the sum over all generations diverges.</p>
+          <p data-i18n="pd.fanctal.resultAreaText">The shaded area equals \(\pi R^2/4\), proved by two independent methods. The perimeter added at each generation is invariant, \(\pi R + 6R\), but the sum over all generations diverges.</p>
         </div>
         <div class="p11AboutCard">
           <h4 data-i18n="pd.fanctal.generalizationLabel">Generalization</h4>
@@ -69,7 +69,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
         </div>
         <div class="p11AboutCard">
           <h4 data-i18n="pd.fanctal.dimensionLabel">Fractal dimension</h4>
-          <p data-i18n="pd.fanctal.dimensionText">The family's self-similar attractor has Hausdorff dimension \(\dim_H(K) = \dfrac&#123;\log a&#125;&#123;-\log k&#125;\), which equals exactly \(1\) when \(ak=1\) — the same condition connected to the invariant perimeter of the original fanctal.</p>
+          <p data-i18n="pd.fanctal.dimensionText">The family's self-similar attractor has Hausdorff dimension \(\dim_H(K) = \dfrac&#123;\log a&#125;&#123;-\log k&#125;\), which equals exactly \(1\) when \(ak=1\), the same condition connected to the invariant perimeter of the original fanctal.</p>
         </div>
       </div>
 

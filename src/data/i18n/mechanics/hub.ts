@@ -1,7 +1,7 @@
 // Hub of Física Mecánica (pd.mechanics.hub).
 
 const en = {
-  lead: String.raw`An interactive laboratory for the first part of a university mechanics course: from the position of a particle on a line to Newton’s laws, momentum, collisions and the rotation of a rigid body. Each topic combines the theory (after Resnick), simulations you can play and scrub, and a solver that takes the data of <b>any</b> statement, in the style of Serway’s problems, picks the right equation of the invariant, isolates the unknown and shows every step, with the notation of the course notes.`,
+  lead: String.raw`A laboratory for the first part of a university mechanics course: from the motion of a particle to collisions and the rotation of a rigid body. Each topic has theory, simulations and a solver. Enter the data of <b>any</b> problem, leave blank what it asks for, and you will see which equation is used and every step to the answer. The theory follows Resnick and the problems follow Serway.`,
   kinematics: 'Kinematics: describing motion',
   kinematicsLead: 'How things move: position, velocity and acceleration in a line, in the plane and on a circle.',
   dynamics: 'Dynamics: the causes of motion',
@@ -39,7 +39,7 @@ const en = {
 }
 
 const es: typeof en = {
-  lead: String.raw`Un laboratorio interactivo para la primera parte de un curso universitario de mecánica: desde la posición de una partícula en una recta hasta las leyes de Newton, la cantidad de movimiento, las colisiones y la rotación del cuerpo rígido. Cada tema combina la teoría (según Resnick), simulaciones que puedes reproducir y recorrer, y un solver que toma los datos de <b>cualquier</b> enunciado, al estilo de los problemas de Serway, elige la ecuación adecuada de la invariante, despeja la incógnita y muestra cada paso, con la notación del material de clase.`,
+  lead: String.raw`Un laboratorio para la primera parte de un curso universitario de mecánica: desde el movimiento de una partícula hasta las colisiones y la rotación del cuerpo rígido. Cada tema tiene teoría, simulaciones y un solucionador. Escribe los datos de <b>cualquier</b> problema, deja vacío lo que pide y verás qué ecuación se usa y cada paso hasta la respuesta. La teoría sigue a Resnick y los problemas, a Serway.`,
   kinematics: 'Cinemática: describir el movimiento',
   kinematicsLead: 'Cómo se mueven las cosas: posición, velocidad y aceleración en una recta, en el plano y en una circunferencia.',
   dynamics: 'Dinámica: las causas del movimiento',
@@ -67,7 +67,7 @@ const es: typeof en = {
   how: [
     { title: 'Datos e incógnitas', text: 'Escribe los valores que da el enunciado, con sus unidades, y deja vacío lo que pide. Cada casilla vacía es una incógnita; marca con ★ las que pide el problema.' },
     { title: 'La invariante y la variante', text: 'Las ecuaciones generales del tema (la invariante) están siempre a la vista; las condiciones del enunciado (parte del reposo, llega al suelo, a punto de deslizar…) las convierten en la variante del curso.' },
-    { title: 'Paso a paso', text: 'El solver explica por qué elige cada ecuación, despeja la incógnita simbólicamente, sustituye los números con unidades y enmarca el resultado. Las cuadráticas conservan ambas raíces y descartan las que no tienen sentido físico.' },
+    { title: 'Paso a paso', text: 'El solucionador explica por qué elige cada ecuación, despeja la incógnita simbólicamente, sustituye los números con unidades y enmarca el resultado. Las cuadráticas conservan ambas raíces y descartan las que no tienen sentido físico.' },
     { title: 'Simulación y gráficas', text: 'El movimiento que determinan los datos se anima, y sus gráficas lo acompañan: arrastra sobre una gráfica para recorrer el tiempo. Los eventos notables (cima, suelo, frenado) se calculan con su propia deducción.' },
     { title: 'Diagramas de cuerpo libre', text: 'En dinámica cada cuerpo se dibuja con sus fuerzas, componentes y aceleración, y los resultados se verifican cuerpo por cuerpo con ΣF = m a.' },
   ],

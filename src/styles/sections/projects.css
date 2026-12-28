@@ -1,5 +1,17 @@
 /* Shared styles used across multiple project pages */
 
+.project-intro {
+  max-width: 42rem;
+  margin: .5rem 0 1.75rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--color-text);
+}
+
+.project-intro.is-center { margin-inline: auto; text-align: center; }
+.project-intro code { white-space: nowrap; }
+
 .latex {
   margin-top: 0.625rem;
   margin-left: 0.9375rem;

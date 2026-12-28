@@ -5,7 +5,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
 <ProjectLayout slug="nonlinear-systems">
   <div class="p20Content">
     <header class="p20Intro">
-      <p class="p20Lead" data-i18n="pd.nonlinearSystems.introLead">A nonlinear system \(\dot x = f(x, y)\), \(\dot y = g(x, y)\) can almost never be solved with a formula, and chapter 6 of Strogatz's <em>Nonlinear Dynamics and Chaos</em> answers it with a picture instead. Write the two equations below: the page finds every equilibrium in the window, linearizes the flow around each one with the Jacobian, classifies it with the trace and determinant of chapter 5, draws the stable and unstable manifolds that organize the portrait, and says how much of that verdict survives the nonlinear terms.</p>
+      <p class="p20Lead" data-i18n="pd.nonlinearSystems.introLead">Write two equations and watch how the system moves. A nonlinear system \(\dot x = f(x, y)\), \(\dot y = g(x, y)\) can almost never be solved with a formula, but it can be drawn. The page finds the equilibrium points in view, says what type each one is and draws the curves that organize the motion. It also tells you when that classification is certain and when it is not. It follows chapter 6 of <em>Nonlinear Dynamics and Chaos</em>, by Strogatz.</p>
     </header>
 
     <div class="p20Layout">
@@ -143,7 +143,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
 
     <section class="p20GlobalSection">
       <h3 data-i18n="pd.nonlinearSystems.globalTitle">Structure of the system</h3>
-      <p data-i18n="pd.nonlinearSystems.globalIntro">Three questions about the system as a whole, rather than about one fixed point. The first two are exactly the tests that rescue a borderline center, and the third is the bookkeeping of index theory.</p>
+      <p data-i18n="pd.nonlinearSystems.globalIntro">Three questions about the whole system, not about a single equilibrium point. The first two help decide whether a center really is one when linearizing is not enough. The third uses index theory.</p>
       <div id="p20Global" class="p20Global"></div>
     </section>
 

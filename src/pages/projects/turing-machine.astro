@@ -110,7 +110,7 @@ const firebaseConfig = {
 
       <!-- Table-specific extras -->
       <div id="tm-vs-table-extras" class="tm-vs-extras">
-        <span class="tm-format-hint" data-i18n="projects.tm.tableHint">Formato: <code>símbolo Dirección estado</code> — ej. <code>1Rq0</code> &nbsp;·&nbsp; <code>#Lq2</code></span>
+        <span class="tm-format-hint" data-i18n="projects.tm.tableHint">Formato: <code>símbolo Dirección estado</code>: ej. <code>1Rq0</code> &nbsp;·&nbsp; <code>#Lq2</code></span>
         <div class="tm-card-actions">
           <button id="tm-btn-clear" class="tm-io-btn" data-i18n-title="projects.tm.clearTitle" title="Borrar todas las instrucciones">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -268,7 +268,7 @@ const firebaseConfig = {
   <div class="tm-card tm-card--history">
     <div class="tm-card-head">
       <span class="tm-card-title" data-i18n="projects.tm.history">Historial de configuraciones</span>
-      <span class="tm-format-hint" data-i18n="projects.tm.historyHint">u <em>q</em> v — contenido alrededor del cabezal</span>
+      <span class="tm-format-hint" data-i18n="projects.tm.historyHint">u <em>q</em> v: contenido alrededor del cabezal</span>
       <button class="tm-help-btn" data-theory="history" title="Teoría: lenguaje aceptado">?</button>
     </div>
     <div class="tm-hist-header">
@@ -309,11 +309,11 @@ const firebaseConfig = {
       </div>
       <div class="tm-json-field">
         <code class="tm-json-key">alphabet</code><span class="tm-json-type">string</span>
-        <p data-i18n="projects.tm.jsonFieldAlphabetDesc">Símbolos de entrada separados por espacios — Σ. <strong>Nunca incluyas <code>#</code></strong>: es el blanco implícito. Ej. <em>"1 0 a"</em>.</p>
+        <p data-i18n="projects.tm.jsonFieldAlphabetDesc">Símbolos de entrada separados por espacios (Σ). <strong>Nunca incluyas <code>#</code></strong>: es el blanco implícito. Ej. <em>"1 0 a"</em>.</p>
       </div>
       <div class="tm-json-field">
         <code class="tm-json-key">states</code><span class="tm-json-type">string[]</span>
-        <p data-i18n="projects.tm.jsonFieldStatesDesc">Arreglo de nombres de estado — K. Deben seguir el patrón <code>q0, q1, q2 …</code> Ej. <em>["q0","q1","q2"]</em>.</p>
+        <p data-i18n="projects.tm.jsonFieldStatesDesc">Arreglo de nombres de estado (K). Deben seguir el patrón <code>q0, q1, q2 …</code> Ej. <em>["q0","q1","q2"]</em>.</p>
       </div>
       <div class="tm-json-field">
         <code class="tm-json-key">initState</code><span class="tm-json-type">string</span>
@@ -337,14 +337,14 @@ const firebaseConfig = {
           <span class="tm-json-trans-val">"t D q<em>j</em>"</span>
         </div>
         <ul class="tm-json-trans-legend" data-i18n="projects.tm.jsonTransLegend">
-          <li><code>q<em>i</em></code> — estado actual</li>
-          <li><code>s</code> — símbolo leído (Σ ∪ &#123;#&#125;)</li>
-          <li><code>t</code> — símbolo a escribir (Σ ∪ &#123;#&#125;)</li>
-          <li><code>D</code> — dirección: <code>R</code> (derecha) o <code>L</code> (izquierda)</li>
-          <li><code>q<em>j</em></code> — estado siguiente</li>
+          <li><code>q<em>i</em></code>: estado actual</li>
+          <li><code>s</code>: símbolo leído (Σ ∪ &#123;#&#125;)</li>
+          <li><code>t</code>: símbolo a escribir (Σ ∪ &#123;#&#125;)</li>
+          <li><code>D</code>: dirección: <code>R</code> (derecha) o <code>L</code> (izquierda)</li>
+          <li><code>q<em>j</em></code>: estado siguiente</li>
         </ul>
       </div>
-      <p class="tm-json-note" data-i18n="projects.tm.jsonNoteHalt">La máquina se <strong>detiene</strong> al alcanzar un par estado-símbolo sin transición definida — llamado <em>combinación final</em>.</p>
+      <p class="tm-json-note" data-i18n="projects.tm.jsonNoteHalt">La máquina se <strong>detiene</strong> al alcanzar un par estado-símbolo sin transición definida, llamado <em>combinación final</em>.</p>
 
       <h4 data-i18n="projects.tm.jsonExample">Ejemplo</h4>
       <pre id="tm-json-example-pre" class="tm-json-example"></pre>
@@ -361,10 +361,10 @@ const firebaseConfig = {
           <span class="tm-json-trans-val">"t D @machine-id:q<em>j</em>"</span>
         </div>
         <ul class="tm-json-trans-legend">
-          <li><code>t</code> — símbolo a escribir (Σ ∪ &#123;#&#125;)</li>
-          <li><code>D</code> — dirección: <code>R</code> o <code>L</code></li>
-          <li><code>@machine-id</code> — ID de la máquina a invocar (ver tarjeta en librería)</li>
-          <li><code>:q<em>j</em></code> — estado en que reanuda <em>esta</em> máquina al terminar <strong>(opcional)</strong></li>
+          <li><code>t</code>: símbolo a escribir (Σ ∪ &#123;#&#125;)</li>
+          <li><code>D</code>: dirección: <code>R</code> o <code>L</code></li>
+          <li><code>@machine-id</code>: ID de la máquina a invocar (ver tarjeta en librería)</li>
+          <li><code>:q<em>j</em></code>: estado en que reanuda <em>esta</em> máquina al terminar <strong>(opcional)</strong></li>
         </ul>
       </div>
 
@@ -402,7 +402,7 @@ const firebaseConfig = {
           <label class="tm-gen-label" for="tm-gen-alphabet">
             Alfabeto Σ <span class="tm-gen-required">*</span>
           </label>
-          <span class="tm-gen-hint">Símbolos separados por espacio. <strong>Nunca incluyas <code>#</code></strong> — es el blanco implícito de la cinta.</span>
+          <span class="tm-gen-hint">Símbolos separados por espacio. <strong>Nunca incluyas <code>#</code></strong>: es el blanco implícito de la cinta.</span>
           <input id="tm-gen-alphabet" class="tm-json-gen-input" type="text"
             autocomplete="off" placeholder="Ej: 0 1   ·   a b c   ·   0 1 X Y">
         </div>
@@ -849,7 +849,7 @@ const firebaseConfig = {
       console.warn(`[TM Orchestrator] Máquina "@${machineId}" no encontrada en la librería`)
       // Mostrar error en el status y dejar la máquina padre detenida
       if (tm.elStatus) {
-        tm.elStatus.textContent = `@${machineId} — máquina no encontrada`
+        tm.elStatus.textContent = `@${machineId}: máquina no encontrada`
         tm.elStatus.className   = 'tm-status tm-s-loop'
       }
       return

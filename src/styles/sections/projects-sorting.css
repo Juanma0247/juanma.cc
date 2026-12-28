@@ -74,6 +74,12 @@
 }
 
 .p12Panel.is-collapsed .p12Toggle svg { transform: rotate(-90deg); }
+.p12Intro {
+  margin: 0 0 .9rem;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
 .p12Panel.is-collapsed .p12PanelBody { display: none; }
 .p12Panel.is-collapsed { padding-bottom: .7rem; }
 

@@ -7,7 +7,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
     <div id="p13canvas"></div>
 
     <div class="p13Panel p13Panel--top">
-      <p class="p13Intro" data-i18n="pd.crossMatrix.introText">This renders a cost matrix as a 3D terrain and finds the cheapest path across it: starting at the row you pick, moving one column at a time, free to step to the row above or below at each step. The highlighted path is the minimum-cost route, found with dynamic programming. Drag to rotate, scroll to zoom.</p>
+      <p class="p13Intro" data-i18n="pd.crossMatrix.introText">Find the cheapest path across a terrain, where height is the cost. Choose the starting row: at each step you move one column and can go up or down one row. The highlighted path costs the least, and it is found with dynamic programming. Drag to rotate and use the wheel to zoom.</p>
 
       <div class="control">
         <label><span data-i18n="pd.crossMatrix.startLabel">Start:</span> <span id="p13StartRowValue">0</span></label>

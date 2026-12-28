@@ -492,7 +492,7 @@ const es: typeof en = {
     nothingToDo: 'Todas las magnitudes ya están dadas; no queda nada por resolver.',
     noPhysical: 'No hay un valor físicamente válido de {u} para estos datos: {why}.',
     missing: 'Los datos no alcanzan para hallar {list}. Agrega un dato más: cada magnitud conocida quita un grado de libertad, y la invariante solo puede fijar tantas incógnitas como ecuaciones independientes tiene.',
-    inconsistent: 'Los datos son inconsistentes: no cumplen la ecuación {eq}. Con los valores dados sus dos lados no coinciden, así que un dato contradice a los demás. Deja uno de ellos vacío y deja que el solver lo calcule.',
+    inconsistent: 'Los datos son inconsistentes: no cumplen la ecuación {eq}. Con los valores dados sus dos lados no coinciden, así que un dato contradice a los demás. Deja uno de ellos vacío y deja que el solucionador lo calcule.',
     summary: 'Resultados',
     outOfDomain: 'el valor {v} queda fuera de su rango físico',
     negativeRoot: 'requeriría la raíz cuadrada de un número negativo',
@@ -825,7 +825,7 @@ const es: typeof en = {
     },
   },
   fbdLead: 'Cada cuerpo se aísla de los demás y se dibuja con todas las fuerzas externas que actúan sobre él, incluido su propio peso. Los ejes se eligen en la dirección del movimiento y perpendicular a ella, para que solo sobreviva una componente de la aceleración.',
-  problemsLead: 'Problemas adaptados de Serway (capítulos 2, 4, 5, 6, 9 y 10), de Resnick y del material de clase. Carga cualquiera en el laboratorio: los datos llenan el panel y el solver hace el resto, así que luego puedes cambiar cualquier valor y ver cómo reacciona la respuesta.',
+  problemsLead: 'Problemas adaptados de Serway (capítulos 2, 4, 5, 6, 9 y 10), de Resnick y del material de clase. Carga cualquiera en el laboratorio: los datos llenan el panel y el solucionador hace el resto, así que luego puedes cambiar cualquier valor y ver cómo reacciona la respuesta.',
 }
 
 export const common = { en, es }
