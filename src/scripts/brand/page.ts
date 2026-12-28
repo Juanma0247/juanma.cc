@@ -7,30 +7,81 @@ declare global {
 const t = (key: string, fallback: string) =>
   window.i18nGet ? window.i18nGet(`pd.brand.${key}`, fallback) : fallback
 
-const FACTS: Record<number, string> = { 0: 'f0', 1: 'f1', 8: 'f8', 10: 'f10', 16: 'f16', 31: 'f31', 32: 'f32', 42: 'f42', 53: 'f53', 64: 'f64' }
+const FACTS = new Set([0, 1, 8, 10, 16, 31, 32, 42, 53, 64, 103, 128, 226, 247])
 
 function initPower() {
   const range = document.getElementById('br-pow-range') as HTMLInputElement | null
   if (!range) return
   const xEl = document.getElementById('br-pow-x')!
   const val = document.getElementById('br-pow-val')!
-  const digits = document.getElementById('br-pow-digits')!
-  const bin = document.getElementById('br-pow-bin')!
   const fact = document.getElementById('br-pow-fact')!
+  const stops = document.querySelectorAll<HTMLButtonElement>('#br-stops button')
+
+  // The box keeps its height: the number shrinks until it fits inside it.
+  const fit = () => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    let lo = 0.6 * rem
+    let hi = 2.6 * rem
+    const fits = (size: number) => {
+      val.style.fontSize = `${size}px`
+      return val.scrollHeight <= val.clientHeight && val.scrollWidth <= val.clientWidth
+    }
+    if (fits(hi)) return
+    while (hi - lo > 0.5) {
+      const mid = (lo + hi) / 2
+      if (fits(mid)) lo = mid
+      else hi = mid
+    }
+    fits(lo)
+  }
+
   const render = () => {
     const x = Number(range.value)
-    const n = (2n ** BigInt(x)).toString()
     xEl.textContent = String(x)
-    val.textContent = n.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
-    digits.textContent = String(n.length)
-    bin.textContent = '1' + '0'.repeat(x)
-    const key = `concept.${FACTS[x] ?? 'fDefault'}`
-    fact.innerHTML = `<span data-i18n="pd.brand.${key}">${t(key, '')}</span>`
+    val.textContent = (2n ** BigInt(x)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+    fit()
+    const key = `concept.${FACTS.has(x) ? `f${x}` : 'fDefault'}`
+    if (fact.dataset.i18n !== `pd.brand.${key}`) {
+      fact.dataset.i18n = `pd.brand.${key}`
+      fact.innerHTML = t(key, '')
+    }
+    stops.forEach(b => b.classList.toggle('is-active', Number(b.dataset.x) === x))
     range.style.setProperty('--p', `${(x / Number(range.max)) * 100}%`)
   }
   range.addEventListener('input', render)
-  window.addEventListener('langchanged', render)
+  stops.forEach(b => b.addEventListener('click', () => {
+    range.value = b.dataset.x!
+    render()
+  }))
+  let width = 0
+  new ResizeObserver(() => {
+    if (val.clientWidth === width) return
+    width = val.clientWidth
+    fit()
+  }).observe(val)
+  document.fonts?.ready.then(fit)
   render()
+}
+
+function initDownloads() {
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#br-tabs [role="tab"]')]
+  const select = (tab: HTMLButtonElement) => tabs.forEach(b => {
+    const on = b === tab
+    b.setAttribute('aria-selected', String(on))
+    b.tabIndex = on ? 0 : -1
+    document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !on
+  })
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab))
+    tab.addEventListener('keydown', e => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (!step) return
+      e.preventDefault()
+      const next = tabs[(i + step + tabs.length) % tabs.length]
+      select(next)
+      next.focus()
+    })
+  })
 }
 
 function initCopy() {
@@ -101,4 +152,5 @@ export function initBrandPage() {
   initTester()
   initAlign()
   initToc()
+  initDownloads()
 }
