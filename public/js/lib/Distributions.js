@@ -1,6 +1,6 @@
 import PlotBoard from '/js/core/PlotBoard.js'
 import ExtText from '/js/core/ExtText.js'
-import jStat from 'https://cdn.jsdelivr.net/npm/jstat@1.9.6/+esm'
+import jStat from '/vendor/jstat-1.9.6/jstat.min.js'
 
 // Per-distribution math: jStat bindings + the plot domain each needs. Kept
 // separate from src/data/distributions.ts (build-time-only metadata for the
