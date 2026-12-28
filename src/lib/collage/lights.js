@@ -1,5 +1,5 @@
 // Quality levels: 2 full (pulses and vector animations), 1 lite (fewer,
-// shorter pulses, no vector animations). Level 0 never creates the lights.
+// shorter pulses, no vector animations).
 const LEVELS = {
   2: { maxPulses: 90, tail: 6, rate: 1, dpr: 2 },
   1: { maxPulses: 36, tail: 3, rate: 1.7, dpr: 1.25 },

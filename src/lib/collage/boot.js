@@ -6,17 +6,22 @@ import { createRenderer } from './render.js'
 import { SKELETONS } from './skeleton.js'
 
 const MOTION_KEY = 'collage-motion'
-// Animation quality: 2 full, 1 lite (pulses only), 0 static. It starts from
-// what the device says about itself, then the lights measure real frame
-// times and step it down if the device cannot keep up. A downgrade is
-// remembered for a while so the next visit starts where it ended.
+// Animation quality: 2 full, 1 lite (pulses only). It starts from what the
+// device says about itself, then the lights measure real frame times and step
+// it down if the device cannot keep up. A downgrade lasts for the visit
+// (sessionStorage) and never turns the lights off: only the visitor does.
 const QUALITY_KEY = 'collage-quality'
-const QUALITY_DAYS = 14
 
 const store = {
   get: k => { try { return localStorage.getItem(k) } catch (e) { return null } },
   set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} },
   del: k => { try { localStorage.removeItem(k) } catch (e) {} },
+}
+
+const visit = {
+  get: k => { try { return sessionStorage.getItem(k) } catch (e) { return null } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v) } catch (e) {} },
+  del: k => { try { sessionStorage.removeItem(k) } catch (e) {} },
 }
 
 export function startCollage(stage, library, settings) {
@@ -53,12 +58,9 @@ export function startCollage(stage, library, settings) {
   }
 
   function initialQuality() {
-    const q = qualityHint()
-    try {
-      const saved = JSON.parse(store.get(QUALITY_KEY))
-      if (saved && saved.until > Date.now() && saved.level < q.level) return { level: saved.level }
-    } catch (e) {}
-    return q
+    // Downgrades used to be kept in localStorage for 14 days.
+    store.del(QUALITY_KEY)
+    return visit.get(QUALITY_KEY) === '1' ? { level: 1 } : qualityHint()
   }
 
   const quality = { ...initialQuality(), strikes: 0 }
@@ -241,9 +243,9 @@ self.onmessage = ({ data }) => {
   }
 
   async function initLights() {
-    if (!state.motion || state.lights || quality.level === 0) return
+    if (!state.motion || state.lights) return
     const Lights = await loadLights()
-    if (!state.motion || state.lights || quality.level === 0) return
+    if (!state.motion || state.lights) return
     const m = state.metrics
     fx.refresh(accentColor())
     fx.setEnabled(quality.level >= 2)
@@ -255,21 +257,20 @@ self.onmessage = ({ data }) => {
   }
 
   function onStats({ median, p90 }) {
-    if (quality.level === 0) return
+    if (quality.level < 2) return
     // Frames while the chunks are still being inserted do not count.
     const t = state.timings
     if (!t || !t.total || performance.now() - (t.start + t.total) < 1000) return
-    const slow = quality.level === 2 ? median > 22 || p90 > 50 : median > 36
+    // An even 30 fps is a browser or battery saver cap, not a struggling device.
+    const capped = median > 30 && median < 36 && p90 < 40
+    const slow = !capped && (median > 22 || p90 > 50)
     // Two slow windows in a row step down; a very slow one (under ~22 fps) at once.
     quality.strikes = slow ? quality.strikes + (median > 45 ? 2 : 1) : 0
     if (quality.strikes < 2) return
-    quality.level--
+    quality.level = 1
     quality.strikes = 0
-    store.set(QUALITY_KEY, JSON.stringify({ level: quality.level, until: Date.now() + QUALITY_DAYS * 864e5 }))
-    if (quality.level === 0) {
-      destroyLights()
-      if (state.focus) renderer.highlight(edgesNear(state.focus, 3))
-    } else if (state.lights) state.lights.setLevel(quality.level)
+    visit.set(QUALITY_KEY, '1')
+    if (state.lights) state.lights.setLevel(1)
   }
 
   function destroyLights() {
@@ -360,7 +361,7 @@ self.onmessage = ({ data }) => {
     store.set(MOTION_KEY, on ? 'on' : 'off')
     // Turning animations on by hand forgets an automatic downgrade.
     if (on) {
-      store.del(QUALITY_KEY)
+      visit.del(QUALITY_KEY)
       Object.assign(quality, qualityHint(), { strikes: 0 })
       initLights()
     } else {
