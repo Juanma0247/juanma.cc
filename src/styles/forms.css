@@ -45,7 +45,7 @@ select:focus {
    label overlap the value). DOM order stays input-then-label so the `~`
    sibling selector can still react to :focus. Some fields have a 3rd
    sibling after the label (a hint or error message, e.g. hill-cipher's
-   `.p1Error`) — `order` pulls only the label to the front instead of
+   `.p1Hint`) — `order` pulls only the label to the front instead of
    reversing the whole list, so that trailing sibling still renders
    after the input, not above the label. */
 

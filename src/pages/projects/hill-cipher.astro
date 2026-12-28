@@ -3,61 +3,99 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
 ---
 
 <ProjectLayout slug="hill-cipher">
-  <div class="field">
-    <input id="p1i1" required type="text" placeholder=" " />
-    <label class="field-label" data-i18n="pd.hillCipher.alphabet">Alphabet</label>
-  </div>
-  <div class="field">
-    <input id="p1i2" required type="text" placeholder=" " />
-    <label class="field-label" data-i18n="pd.hillCipher.keyText">Key text</label>
-    <p class="p1Error" id="p1e1"></p>
-  </div>
-  <div class="field">
-    <input id="p1i3" required type="text" placeholder=" " />
-    <label class="field-label" data-i18n="pd.hillCipher.textToProcess">Text to encrypt or decrypt</label>
-  </div>
+  <div class="p1Root" id="p1Root" data-mode="encrypt">
+    <div class="field">
+      <input id="p1i1" required type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <label class="field-label" for="p1i1" data-i18n="pd.hillCipher.alphabet">Alphabet</label>
+    </div>
+    <div class="field">
+      <input id="p1i2" required type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <label class="field-label" for="p1i2" data-i18n="pd.hillCipher.keyText">Key text</label>
+      <p class="p1Hint" id="p1KeyHint" hidden></p>
+    </div>
 
-  <div class="center">
-    <p class="p1result-label" data-i18n="pd.hillCipher.encryptedText">Encrypted text</p>
-    <input class="result" id="p1r1" placeholder="..." />
-  </div>
-  <div class="center">
-    <p class="p1result-label" data-i18n="pd.hillCipher.decryptedText">Decrypted text</p>
-    <input class="result" id="p1r2" placeholder="..." />
-  </div>
+    <div class="p1Notice" id="p1Notice" role="status" hidden>
+      <p class="p1NoticeTitle" data-i18n="pd.hillCipher.noInverse">No modular inverse</p>
+      <p id="p1Why"></p>
+      <p data-when="decrypt" data-i18n="pd.hillCipher.checkKey">Check that the alphabet and the key are the same ones the text was encrypted with.</p>
+      <div class="p1Suggest" data-when="encrypt">
+        <span id="p1SuggestText"></span>
+        <span id="p1SuggestKey"></span>
+        <button type="button" class="btn is-sm" id="p1UseKey" data-i18n="pd.hillCipher.useKey">Use this key</button>
+      </div>
+    </div>
 
-  <div class="p1ContOptions">
-    <h2 id="p1Introduction" class="p1Option" data-i18n="pd.hillCipher.introduction">Introduction</h2>
-    <h2 id="p1Instructions" class="p1Option" data-i18n="pd.hillCipher.instructions">Instructions</h2>
-    <h2 id="p1Process" class="p1Option" data-i18n="pd.hillCipher.process">Process</h2>
-  </div>
+    <div class="seg-ctrl p1Mode" id="p1Mode" role="group" aria-label="What to do with the text" data-i18n-aria-label="pd.hillCipher.mode">
+      <button type="button" class="seg-opt is-active" data-value="encrypt" aria-pressed="true" data-i18n="pd.hillCipher.encrypt">Encrypt</button>
+      <button type="button" class="seg-opt" data-value="decrypt" aria-pressed="false" data-i18n="pd.hillCipher.decrypt">Decrypt</button>
+    </div>
 
-  <div id="p1ContIntroduction" style="display: none;">
-    <p class="p1Descripcion" data-i18n="pd.hillCipher.introDesc">The Hill cipher hides a text using matrices. The mathematician Lester S. Hill published it in 1929. It splits the message into blocks and multiplies each one by a key matrix. Today it is not secure, but it is a good way to learn how linear algebra is used in cryptography.</p>
-  </div>
+    <div class="field">
+      <input id="p1i3" required type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <label class="field-label" for="p1i3">
+        <span data-when="encrypt" data-i18n="pd.hillCipher.textToEncrypt">Text to encrypt</span>
+        <span data-when="decrypt" data-i18n="pd.hillCipher.textToDecrypt">Text to decrypt</span>
+      </label>
+      <p class="p1Hint" id="p1TextHint" hidden></p>
+    </div>
+    <div class="field">
+      <input id="p1r1" readonly type="text" placeholder="..." />
+      <label class="field-label" for="p1r1">
+        <span data-when="encrypt" data-i18n="pd.hillCipher.encryptedText">Encrypted text</span>
+        <span data-when="decrypt" data-i18n="pd.hillCipher.decryptedText">Decrypted text</span>
+      </label>
+    </div>
+    <button type="button" class="btn is-sm p1Reuse" id="p1Reuse" data-when="encrypt" data-i18n="pd.hillCipher.decryptThis" hidden>Decrypt this text</button>
 
-  <div id="p1ContInstructions" style="display: none;">
-    <p class="p1Descripcion" data-i18n="pd.hillCipher.instrDesc">
-      1. Define your alphabet in the first field.<br />
-      2. Enter a key text (at least 4 characters). The matrix size is derived from the square root of its length.<br />
-      3. Enter the text you want to encrypt or decrypt.<br />
-      4. The results appear automatically.
-    </p>
-  </div>
+    <div class="p1ContOptions">
+      <h2 id="p1Introduction" class="p1Option" data-i18n="pd.hillCipher.introduction">Introduction</h2>
+      <h2 id="p1Instructions" class="p1Option" data-i18n="pd.hillCipher.instructions">Instructions</h2>
+      <h2 id="p1Process" class="p1Option" data-i18n="pd.hillCipher.process">Process</h2>
+    </div>
 
-  <div id="p1ContProcess" style="display: none;">
-    <h3 class="latex" data-i18n="pd.hillCipher.charTable">Character table</h3>
-    <div id="p1TablaDeCaracteres" class="latex"></div>
-    <h3 class="latex" data-i18n="pd.hillCipher.cipherMatrix">Cipher matrix (MC)</h3>
-    <div id="p1MatrizDeCifrado" class="latex"></div>
-    <h3 class="latex" data-i18n="pd.hillCipher.messageMatrices">Message matrices</h3>
-    <div id="p1Matries" class="latex"></div>
-    <h3 class="latex" data-i18n="pd.hillCipher.mcMatrices">MC × Matrices</h3>
-    <div id="p1MCPorMatrices" class="latex"></div>
-    <h3 class="latex" data-i18n="pd.hillCipher.mcInverse">MC inverse</h3>
-    <div id="p1MCInversa" class="latex"></div>
-    <h3 class="latex" data-i18n="pd.hillCipher.mcInvMatrices">MC⁻¹ × Matrices</h3>
-    <div id="p1MCIPorMatrices" class="latex"></div>
+    <div id="p1ContIntroduction" hidden>
+      <p class="p1Descripcion" data-i18n="pd.hillCipher.introDesc">The Hill cipher hides a text using matrices. The mathematician Lester S. Hill published it in 1929. It splits the message into blocks and multiplies each one by a key matrix. To read it again, each block is multiplied by the inverse of that matrix. Today it is not secure, but it is a good way to learn how linear algebra is used in cryptography.</p>
+    </div>
+
+    <div id="p1ContInstructions" hidden>
+      <p class="p1Descripcion" data-i18n="pd.hillCipher.instrDesc">
+        1. Define your alphabet in the first field. Each symbol counts once, and the last one fills the end of the text if a block is incomplete.<br />
+        2. Write a key text of at least 4 characters. The size of the matrix comes from the square root of its length.<br />
+        3. Choose whether to encrypt or decrypt and write the text. The result appears on its own.<br />
+        4. To decrypt, use the same alphabet and the same key the text was encrypted with.
+      </p>
+    </div>
+
+    <div id="p1ContProcess" hidden>
+      <section class="p1Step">
+        <h3 class="latex" data-i18n="pd.hillCipher.charTable">Character table</h3>
+        <div id="p1Table" class="latex"></div>
+      </section>
+      <section class="p1Step">
+        <h3 class="latex" data-i18n="pd.hillCipher.cipherMatrix">Cipher matrix (MC)</h3>
+        <div id="p1KeyMatrix" class="latex"></div>
+      </section>
+      <section class="p1Step">
+        <h3 class="latex">
+          <span data-when="encrypt" data-i18n="pd.hillCipher.messageMatrices">Message matrices</span>
+          <span data-when="decrypt" data-i18n="pd.hillCipher.encryptedMatrices">Encrypted text matrices</span>
+        </h3>
+        <div id="p1Blocks" class="latex"></div>
+        <p class="p1Hint" id="p1More" hidden></p>
+      </section>
+      <section class="p1Step">
+        <h3 class="latex" data-i18n="pd.hillCipher.mcMatrices">MC × Matrices</h3>
+        <div id="p1Products" class="latex"></div>
+      </section>
+      <section class="p1Step">
+        <h3 class="latex" data-i18n="pd.hillCipher.mcInverse">MC inverse</h3>
+        <div id="p1Inverse" class="latex"></div>
+      </section>
+      <section class="p1Step">
+        <h3 class="latex" data-i18n="pd.hillCipher.mcInvMatrices">MC⁻¹ × Matrices</h3>
+        <div id="p1InverseProducts" class="latex"></div>
+      </section>
+    </div>
   </div>
 
   <div class="space-bottom"></div>
@@ -68,7 +106,7 @@ import ProjectLayout from '../../layouts/ProjectLayout.astro'
 </style>
 
 <script type="module" is:inline>
-  import HillCipher from '/js/lib/HillCipher.js'
+  import HillCipher from '/js/lib/HillCipher.js?v=2'
   const p1 = new HillCipher()
   p1.starter()
   p1.main()
