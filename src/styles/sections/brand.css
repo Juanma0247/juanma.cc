@@ -597,6 +597,16 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
 .br-lic li svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; margin-top: 0.15rem; color: var(--br-green); }
 .br-lic--must li svg { color: var(--br-teal); }
 
+/* ── Voice and tone ── */
+.br-voice-ex { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.br-voice-ex li { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.br-voice-ex span { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.84rem; }
+.br-voice-ex svg { width: 1rem; height: 1rem; }
+.br-voice-ex .is-no svg { color: var(--br-red); }
+.br-voice-ex .is-yes svg { color: var(--br-green); }
+.br-voice-ex p { margin: 0.3rem 0 0; font-size: 1rem; }
+.br-voice-ex .is-no p { color: var(--color-muted); }
+
 /* ── Applications ── */
 .br-apps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem 1rem; align-items: start; }
 .br-app a { display: block; border-radius: 0.7rem; overflow: hidden; border: 1px solid var(--br-line); background: #E9EEF0; transition: transform var(--transition), box-shadow var(--transition); }
@@ -743,6 +753,7 @@ html[data-theme="dark"] .br { --br-teal: #00A3A3; }
 @media (max-width: 36rem) {
   .br { padding: 0.5rem 1rem 4rem; }
   .br-h2 { font-size: 1.6rem; }
+  .br-voice-ex li { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .br-values > div, .br-scale li { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
   .br-scale li { gap: 0.7rem; }
   .br-co-main { padding: 1.1rem; }

@@ -23,7 +23,7 @@ const vertical = lockup('imagotipo-vertical-light.svg')
 const ISO = geo.pieces.iso
 const ISO_BOX = '0 -1000 1175 1000'
 
-const NAV = ['foundations', 'story', 'concept', 'build', 'logos', 'color', 'type', 'apps', 'usage', 'downloads']
+const NAV = ['foundations', 'story', 'concept', 'build', 'logos', 'color', 'type', 'voice', 'apps', 'usage', 'downloads']
 const navKey = (id: string) => `page.nav${id[0].toUpperCase()}${id.slice(1)}`
 
 const v = geo.view
@@ -538,6 +538,31 @@ const FAVICONS = [16, 32, 64].flatMap(px => [
           <ul>{[1, 2, 3, 4].map(n => <li><Icon name="info" /><T k={`type.must${n}`} /></li>)}</ul>
         </article>
       </div>
+    </section>
+
+    <!-- Voice and tone -->
+    <section class="br-section" id="voice">
+      <T k="voice.title" as="h2" class="br-h2" />
+      <T k="voice.intro" as="p" class="br-intro" />
+      <dl class="br-values">
+        {[1, 2, 3, 4].map(n => <div><T k={`voice.v${n}`} as="dt" /><T k={`voice.v${n}Text`} as="dd" /></div>)}
+      </dl>
+
+      <T k="voice.exTitle" as="h3" class="br-h3 br-h3--space" />
+      <ul class="br-voice-ex">
+        {[1, 2, 3].map(n => (
+          <li class="br-card">
+            <div class="is-no"><span><Icon name="x" /><T k="voice.no" /></span><T k={`voice.n${n}`} as="p" /></div>
+            <div class="is-yes"><span><Icon name="check" /><T k="voice.yes" /></span><T k={`voice.y${n}`} as="p" /></div>
+          </li>
+        ))}
+      </ul>
+
+      <T k="voice.toneTitle" as="h3" class="br-h3 br-h3--space" />
+      <dl class="br-values">
+        {[1, 2, 3, 4, 5].map(n => <div><T k={`voice.t${n}`} as="dt" /><T k={`voice.t${n}Text`} as="dd" /></div>)}
+      </dl>
+      <T k="voice.never" as="p" class="br-co-note" />
     </section>
 
     <!-- Applications -->
