@@ -41,6 +41,8 @@
   text-align: justify;
   margin-bottom: 2.5rem;
 }
+.hero-bio p { font-size: inherit; }
+.hero-bio p + p { margin-top: 0.9rem; }
 
 /* ── Photo banner (collage of the photos chosen in Space > Content) ── */
 .ab-banner {
@@ -698,7 +700,7 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
 
 @media (max-width: 26rem) {
   .hero-name { font-size: 1.65rem; }
-  .hero-bio  { font-size: 0.95rem; }
+  .hero-bio  { font-size: 0.95rem; text-align: left; }
 }
 
 /* ── Lightbox ── */

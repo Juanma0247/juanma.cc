@@ -26,8 +26,8 @@ export interface Area {
 export const UPDATED = '2026-12-26'
 
 export const PROFILE: LangText = {
-  en: 'A computer scientist who turns new problems into systems that work: I define what to build and why, direct AI agents to build it, and use mathematics and theory to check that the result is correct.',
-  es: 'Científico de la computación que convierte problemas nuevos en sistemas que funcionan: defino qué construir y por qué, dirijo agentes de IA para construirlo y uso las matemáticas y la teoría para comprobar que el resultado es correcto.',
+  en: 'I\'m a Computer Science student and I turn new problems into systems that work. I decide what to build and why, direct AI agents to build it and use mathematics to check that the result is correct.',
+  es: 'Soy estudiante de Ciencias de la Computación y convierto problemas nuevos en sistemas que funcionan. Decido qué construir y por qué, dirijo agentes de IA para construirlo y compruebo con matemáticas que el resultado es correcto.',
 }
 
 const t = (en: string, es: string): LangText => ({ en, es })
@@ -42,8 +42,8 @@ export const AREAS: Area[] = [
       'Algoritmos demostrables, complejidad y modelos matemáticos: la base para saber cuándo una solución es correcta y no solo parece funcionar.',
     ),
     detail: t(
-      'I design algorithms for new problems and prove them correct with invariants and induction. I can tell when a problem has no efficient solution (reductions, NP-completeness) and which approximation to use instead. I model phenomena with calculus, differential equations and dynamical systems, and simulate them with numerical methods.',
-      'Diseño algoritmos para problemas nuevos y demuestro que son correctos con invariantes e inducción. Sé reconocer cuándo un problema no admite una solución eficiente (reducciones, NP-completitud) y qué aproximación usar en su lugar. Modelo fenómenos con cálculo, ecuaciones diferenciales y sistemas dinámicos, y los simulo con métodos numéricos.',
+      'I design algorithms for new problems and prove them correct with invariants and induction. I can tell when a problem cannot be solved quickly in every case (NP-completeness) and which approximation to use instead. I model phenomena with calculus, differential equations and dynamical systems, and simulate them with numerical methods.',
+      'Diseño algoritmos para problemas nuevos y demuestro que son correctos con invariantes e inducción. Reconozco cuándo un problema no se puede resolver rápido en todos los casos (NP-completitud) y qué aproximación usar en su lugar. Modelo fenómenos con cálculo, ecuaciones diferenciales y sistemas dinámicos, y los simulo con métodos numéricos.',
     ),
     points: [
       t('Algorithm design and correctness: invariants, induction, complexity analysis.', 'Diseño de algoritmos y su corrección: invariantes, inducción y análisis de complejidad.'),
@@ -98,8 +98,8 @@ export const AREAS: Area[] = [
       'Explicar ideas complejas con visualizaciones interactivas y diseñar experiencias que enseñan.',
     ),
     detail: t(
-      'I am fascinated by how people learn and by what makes an explanation work. I turn concepts from mathematics and computing into interactive tools that are understood by playing with them, and I design interfaces starting from what the user actually needs. The 2ˣ identity of this site is my own geometric construction.',
-      'Me apasiona cómo aprende una persona y qué hace que una explicación funcione. Convierto conceptos de matemáticas y computación en herramientas interactivas que se entienden manipulándolas, y diseño interfaces partiendo de lo que el usuario necesita de verdad. La identidad 2ˣ de este sitio es una construcción geométrica propia.',
+      'I am interested in how people learn and in what makes an explanation work. I turn concepts from mathematics and computing into interactive tools that are understood by playing with them, and I design interfaces starting from what the user actually needs. The 2ˣ identity of this site is my own geometric construction.',
+      'Me interesa cómo aprende una persona y qué hace que una explicación funcione. Convierto conceptos de matemáticas y computación en herramientas interactivas que se entienden manipulándolas, y diseño interfaces partiendo de lo que el usuario necesita de verdad. La identidad 2ˣ de este sitio es una construcción geométrica propia.',
     ),
     points: [
       t('Interactive visualizations to teach mathematics, physics and the theory of computation.', 'Visualizaciones interactivas para enseñar matemáticas, física y teoría de la computación.'),
@@ -125,8 +125,8 @@ export const AREAS: Area[] = [
       'Entender lo que un cliente necesita de verdad, diseñar la arquitectura y responder por el sistema en producción.',
     ),
     detail: t(
-      'I was building software for real clients years before AI wrote code, and that left me with what is hardest to delegate: gathering requirements, estimating honestly, deciding the architecture and answering when something fails. Today I design complete ecosystems, like this site, connected in real time with my own Android and Windows apps.',
-      'Ya construía software para clientes reales años antes de que la IA escribiera código, y eso me dejó lo más difícil de delegar: levantar requisitos, estimar con honestidad, decidir la arquitectura y responder cuando algo falla. Hoy diseño ecosistemas completos, como este sitio, conectado en tiempo real con mis propias apps de Android y Windows.',
+      'I was building software for real clients years before AI wrote code, and that left me with what is hardest to delegate: gathering requirements, estimating honestly, deciding the architecture and answering when something fails. Today I design complete systems, like this site, connected in real time with my own Android and Windows apps.',
+      'Ya construía software para clientes reales años antes de que la IA escribiera código, y eso me dejó lo más difícil de delegar: levantar requisitos, estimar con honestidad, decidir la arquitectura y responder cuando algo falla. Hoy diseño sistemas completos, como este sitio, conectado en tiempo real con mis propias apps de Android y Windows.',
     ),
     points: [
       t('Requirements gathering, estimation and scope negotiation with clients.', 'Levantamiento de requisitos, estimación y negociación de alcance con clientes.'),
@@ -159,7 +159,7 @@ export const AREAS: Area[] = [
     points: [
       t('Directing coding agents on large projects: specification, context and review by outcome.', 'Dirección de agentes de código en proyectos grandes: especificación, contexto y revisión por el resultado.'),
       t('Agent environments: project instructions, custom commands, permissions, memory and MCP servers.', 'Entornos de agentes: instrucciones de proyecto, comandos propios, permisos, memoria y servidores MCP.'),
-      t('Deep learning and computer vision with PyTorch; on-device inference.', 'Aprendizaje profundo y visión por computador con PyTorch; inferencia en el dispositivo.'),
+      t('Deep learning and computer vision with PyTorch; models that run on the phone, without internet.', 'Aprendizaje profundo y visión por computador con PyTorch; modelos que funcionan en el teléfono, sin internet.'),
       t('Systematic prompt and context design; agents with tools.', 'Diseño sistemático de prompts y contexto; agentes con herramientas.'),
     ],
     evidence: [
@@ -178,8 +178,8 @@ export const AREAS: Area[] = [
       'Explicar lo técnico para que otros decidan bien, enseñar y cumplir lo que prometo.',
     ),
     detail: t(
-      'I explain technical problems to non-technical people so they can make good decisions, I have been a university tutor and teaching assistant, and I coordinate projects with teams. The discipline that marathons and mountains gave me shows at work: I prioritize, meet deadlines and never leave things half done.',
-      'Explico problemas técnicos a personas no técnicas para que tomen buenas decisiones, he sido monitor y tutor universitario, y coordino proyectos con equipos. La disciplina que me dejan la maratón y la montaña se nota en el trabajo: priorizo, cumplo fechas y no dejo nada a medias.',
+      'I explain technical problems to non-technical people so they can make good decisions, I have been a university tutor and teaching assistant, and I coordinate projects with teams. The discipline that marathons and mountains gave me shows at work: I prioritize, meet deadlines and finish what I start.',
+      'Explico problemas técnicos a personas no técnicas para que tomen buenas decisiones, he sido monitor y tutor universitario, y coordino proyectos con equipos. La disciplina que me dejan la maratón y la montaña se nota en el trabajo: priorizo, cumplo fechas y termino lo que empiezo.',
     ),
     points: [
       t('Communication with clients and users; patient, honest support.', 'Comunicación con clientes y usuarios; soporte paciente y sincero.'),
@@ -201,8 +201,8 @@ export const AREAS: Area[] = [
 export const LEARNING: LangText[] = [
   t('Compilers and domain-specific languages', 'Compiladores y lenguajes de dominio específico'),
   t('Formal methods (Lean, TLA+)', 'Métodos formales (Lean, TLA+)'),
-  t('Retrieval-augmented generation and semantic search', 'Generación aumentada con recuperación (RAG) y búsqueda semántica'),
-  t('Local and on-device models', 'Modelos locales y en el dispositivo'),
+  t('AI that answers from documents (RAG) and search by meaning', 'IA que responde a partir de documentos (RAG) y búsqueda por significado'),
+  t('AI models that run on your own device', 'Modelos de IA que funcionan en el propio equipo'),
   t('High-performance computing: GPU, parallelism, WebAssembly', 'Computación de alto rendimiento: GPU, paralelismo y WebAssembly'),
   t('Evaluation and security of AI systems', 'Evaluación y seguridad de sistemas con IA'),
   t('Web accessibility (WCAG)', 'Accesibilidad web (WCAG)'),
