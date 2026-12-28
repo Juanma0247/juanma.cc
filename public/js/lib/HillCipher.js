@@ -1,5 +1,4 @@
 import ExtText from '/js/core/ExtText.js'
-import math from '/vendor/mathjs-12.4.3/fraction.min.js'
 
 const t = (key, fallback) =>
   typeof window !== 'undefined' && window.i18nGet ? window.i18nGet(`pd.hillCipher.${key}`, fallback) : fallback
@@ -49,8 +48,7 @@ class HillCipher {
         mat.push(sub)
       }
       const last = mat[mat.length - 1]
-      if (last[rows - 1] >= 0) return mat
-      for (let i = 0; i < rows - last.length + 1; i++) last.push([chars.length - 1])
+      while (last.length < rows) last.push([chars.length - 1])
       return mat
     } catch { return 0 }
   }
@@ -69,63 +67,42 @@ class HillCipher {
     return res
   }
 
-  determinanteSarrus(mat) {
-    const n = mat.length
-    if (n === 1) return mat[0][0]
-    if (n === 2) return mat[0][0] * mat[1][1] - mat[0][1] * mat[1][0]
-    const ex = mat.map(r => [...r, ...r.slice(0, n - 1)])
-    let s = 0, r = 0
-    for (let i = 0; i < n; i++) {
-      let pm = 1, rm = 1
-      for (let j = 0; j < n; j++) { pm *= ex[j][j + i]; rm *= ex[n - j - 1][j + i] }
-      s += pm; r -= rm
-    }
-    return s + r
-  }
-
-  matrizInversa(_mat) {
-    const mat = _mat, n = mat.length
-    const res = this.crearIdentidad(n)
-    for (let i = 0; i < n; i++) {
-      if (mat[i][i] === 0)
-        for (let j = i + 1; j < n; j++)
-          if (mat[j][i] !== 0) { this.intercambiarFilas(mat, i, j); this.intercambiarFilas(res, i, j); break }
-      const pivot = mat[i][i]
-      for (let j = 0; j < n; j++) { mat[i][j] /= pivot; res[i][j] /= pivot }
-      for (let j = 0; j < n; j++) {
-        if (j !== i) {
-          const f = mat[j][i]
-          for (let k = 0; k < n; k++) { mat[j][k] -= f * mat[i][k]; res[j][k] -= f * res[i][k] }
-        }
+  // Bareiss elimination on BigInt: exact for any size, unlike Sarrus or floats.
+  determinant(mat) {
+    const m = mat.map(row => row.map(BigInt)), n = m.length
+    let sign = 1n, prev = 1n
+    for (let k = 0; k < n - 1; k++) {
+      if (m[k][k] === 0n) {
+        const swap = m.findIndex((row, i) => i > k && row[k] !== 0n)
+        if (swap < 0) return 0n
+        ;[m[k], m[swap]] = [m[swap], m[k]]
+        sign = -sign
       }
+      for (let i = k + 1; i < n; i++)
+        for (let j = k + 1; j < n; j++)
+          m[i][j] = (m[i][j] * m[k][k] - m[i][k] * m[k][j]) / prev
+      prev = m[k][k]
     }
-    return res
+    return n ? sign * m[n - 1][n - 1] : 1n
   }
 
-  intercambiarFilas(mat, f1, f2) { const t = mat[f1]; mat[f1] = mat[f2]; mat[f2] = t; return mat }
-
-  crearIdentidad(n) {
-    return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 1 : 0))
+  adjugate(mat) {
+    return mat.map((_, i) => mat.map((_, j) => {
+      const minor = mat.filter((_, r) => r !== j).map(row => row.filter((_, c) => c !== i))
+      return (i + j) % 2 ? -this.determinant(minor) : this.determinant(minor)
+    }))
   }
 
-  matizAFraciones(mat) {
-    return mat.map(row => row.map(v => { const f = math.fraction(v); return `${f.s * f.n}/${f.d}` }))
+  toFraction(num, den) {
+    let a = num < 0n ? -num : num, b = den < 0n ? -den : den
+    while (b) [a, b] = [b, a % b]
+    const g = den < 0n ? -a : a
+    return `${num / g}/${den / g}`
   }
 
-  modularFraccion(frac, mod) {
-    const [num, den] = frac.split('/').map(Number)
-    const nMod = num < 0 ? mod - ((-num) % mod) : num % mod
-    const dMod = this.encontrarInversoModular(den % mod, mod)
-    return (nMod * dMod) % mod
-  }
-
-  inversaModulada(mi, mod) {
-    return mi.map(row => row.map(v => this.modularFraccion(v, mod)))
-  }
-
-  encontrarInversoModular(n, mod) {
-    for (let x = 1; x < mod; x++) if (((n % mod) * (x % mod)) % mod === 1) return x
-    return 1
+  modularInverse(value, mod) {
+    for (let x = 1; x < mod; x++) if ((value * x) % mod === 1) return x
+    return 0
   }
 
   crearLtxTablaCaracteres(chars) {
@@ -222,65 +199,62 @@ class HillCipher {
   }
 
   starter() {
+    this.contextSeters()
     this.i1.value = 'abcdefghijklmnopqrstuvwxyz1234567890 '
     this.i2.value = '2024'
     this.i3.value = ''
     ;[this.i1, this.i2, this.i3].forEach(el => el.addEventListener('input', () => {
+      for (const el of [this.i2, this.i3])
+        if (this.i1.value) el.value = [...el.value].filter(ch => this.i1.value.includes(ch)).join('')
       this.main()
-      const regex = new RegExp(`[^${this.i1.value}\\s]`)
-      this.i2.value = this.i2.value.replace(regex, '')
-      this.i3.value = this.i3.value.replace(regex, '')
     }))
   }
 
+  showError(message) {
+    this.e1.style.display = 'block'
+    this.e1.textContent = message
+  }
+
   main() {
-    this.contextSeters()
-    document.getElementById('p1ContProcess')?.click()
     this.e1.style.display = 'none'
-    if (this.i2.value.length <= 3) return
+    this.r1.value = this.r2.value = ''
+    for (const id of ['p1TablaDeCaracteres', 'p1MatrizDeCifrado', 'p1Matries', 'p1MCPorMatrices', 'p1MCInversa', 'p1MCIPorMatrices'])
+      document.getElementById(id).textContent = ''
 
     const chars = this.i1.value
     const keyText = this.i2.value
     const text = this.i3.value
+    if (keyText.length <= 3 || chars.length < 2) return
+
     const n = Math.floor(Math.sqrt(keyText.length))
-    const tMC = n * n
     const mod = chars.length
+    const mc = this.crearMatrizMC(chars, keyText, n * n, n)
 
-    const mc    = this.crearMatrizMC(chars, keyText, tMC, n)
-    const auxMC = this.crearMatrizMC(chars, keyText, tMC, n)
-    const aux2  = this.crearMatrizMC(chars, keyText, tMC, n)
-    const mats  = this.crearMatrices(chars, text, text.length, n)
-    const mpm   = this.multiplicarMCporMatrices(aux2, mats)
-    const mpmM  = this.modularMatrices(mpm, mod)
-    const cipher = this.matricesAMensaje(mpmM, chars)
-    const det   = this.determinanteSarrus(auxMC)
+    const det = this.determinant(mc)
+    if (det === 0n) return this.showError(t('detZero', 'Determinant = 0'))
+    const toMod = v => Number(((v % BigInt(mod)) + BigInt(mod)) % BigInt(mod))
+    const detInv = this.modularInverse(toMod(det), mod)
+    if (!detInv) return this.showError(t('noInverse', 'No modular inverse'))
+    if (!text) return
 
-    if (det === 0) { this.e1.style.display = 'block'; this.e1.textContent = t('detZero', 'Determinant = 0'); return }
+    const adj = this.adjugate(mc)
+    const invFrac = adj.map(row => row.map(v => this.toFraction(v, det)))
+    const invMod = adj.map(row => row.map(v => (toMod(v) * detInv) % mod))
 
-    const inv = this.matrizInversa(auxMC)
-    const invFrac = this.matizAFraciones(inv)
-    const invMod  = this.inversaModulada(invFrac, mod)
-
-    const cipherMats = this.crearMatrices(chars, cipher, cipher.length, n)
-    const mpmCI  = this.multiplicarMCporMatrices(invMod, cipherMats)
+    const mats = this.crearMatrices(chars, text, text.length, n)
+    const mpm = this.multiplicarMCporMatrices(mc, mats)
+    const mpmM = this.modularMatrices(mpm, mod)
+    const mpmCI = this.multiplicarMCporMatrices(invMod, mpmM)
     const mpmCIM = this.modularMatrices(mpmCI, mod)
-    const decrypted = this.matricesAMensaje(mpmCIM, chars)
 
-    const check = this.matricesAMensaje(this.modularMatrices(this.multiplicarMCporMatrices(this.inversaModulada(this.matizAFraciones(this.matrizInversa(this.crearMatrizMC(chars, keyText, tMC, n))), mod), this.crearMatrices(chars, text, text.length, n)), mod), chars)
-
-    if (text.slice(0, Math.floor(text.length / 2)) === check.slice(0, Math.floor(text.length / 2))) {
-      this.r1.value = cipher
-      this.r2.value = decrypted
-      this.crearLtxTablaCaracteres(chars)
-      this.crearLtxMC(mc, keyText, n)
-      this.crearLtxMatrices(cipherMats)
-      this.crearLtxMCPorMatrices(mc, mats, mpm, mpmM, n, mod)
-      this.crearLtxMCInversa(mc, invFrac, invMod, n, mod)
-      this.crearLtxMCIPorMatrices(invMod, cipherMats, mpmCI, mpmCIM, n, mod)
-    } else {
-      this.e1.style.display = 'block'
-      this.e1.textContent = t('noInverse', 'No modular inverse')
-    }
+    this.r1.value = this.matricesAMensaje(mpmM, chars)
+    this.r2.value = this.matricesAMensaje(mpmCIM, chars)
+    this.crearLtxTablaCaracteres(chars)
+    this.crearLtxMC(mc, keyText, n)
+    this.crearLtxMatrices(mats)
+    this.crearLtxMCPorMatrices(mc, mats, mpm, mpmM, n, mod)
+    this.crearLtxMCInversa(mc, invFrac, invMod, n, mod)
+    this.crearLtxMCIPorMatrices(invMod, mpmM, mpmCI, mpmCIM, n, mod)
   }
 }
 
