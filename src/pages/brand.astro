@@ -23,7 +23,7 @@ const vertical = lockup('imagotipo-vertical-light.svg')
 const ISO = geo.pieces.iso
 const ISO_BOX = '0 -1000 1175 1000'
 
-const NAV = ['story', 'concept', 'build', 'logos', 'color', 'type', 'apps', 'usage', 'downloads']
+const NAV = ['foundations', 'story', 'concept', 'build', 'logos', 'color', 'type', 'apps', 'usage', 'downloads']
 const navKey = (id: string) => `page.nav${id[0].toUpperCase()}${id.slice(1)}`
 
 const v = geo.view
@@ -75,6 +75,33 @@ const STOPS = [0, 1, 8, 10, 16, 31, 32, 42, 53, 64, 103, 128, 226, 247]
 const FONTS = [
   { k: 'jk', name: 'Plus Jakarta Sans', family: 'var(--br-font)', by: 'Gumpita Rahayu (Tokotype)', copy: '© 2020 The Plus Jakarta Sans Project Authors', ofl: '/brand/licencias/plus-jakarta-sans-OFL.txt', repo: 'https://github.com/tokotype/PlusJakartaSans', google: 'https://fonts.google.com/specimen/Plus+Jakarta+Sans', text: 'downloads.fontText' },
   { k: 'jb', name: 'JetBrains Mono', family: 'var(--font-mono)', by: 'Philipp Nurullin, Konstantin Bulenkov (JetBrains)', copy: '© 2020 The JetBrains Mono Project Authors', ofl: '/brand/licencias/jetbrains-mono-OFL.txt', repo: 'https://github.com/JetBrains/JetBrainsMono', google: 'https://fonts.google.com/specimen/JetBrains+Mono', text: 'downloads.monoText' },
+]
+
+// Type scale: size = base * 2^x.
+const SCALE = [
+  { k: 'szDisplay', x: 2, label: '2', w: 700, lh: 1.05, tr: -0.03 },
+  { k: 'szTitle', x: 1, label: '1', w: 700, lh: 1.15, tr: -0.02 },
+  { k: 'szSubtitle', x: 0.5, label: '½', w: 700, lh: 1.25, tr: -0.01 },
+  { k: 'szLead', x: 0.25, label: '¼', w: 400, lh: 1.6, tr: 0 },
+  { k: 'szBody', x: 0, label: '0', w: 400, lh: 1.65, tr: 0 },
+  { k: 'szNote', x: -0.25, label: '−¼', w: 400, lh: 1.5, tr: 0 },
+].map(s => ({ ...s, rem: +(2 ** s.x).toFixed(2), px: Math.round(16 * 2 ** s.x) }))
+
+const VALUES = [1, 2, 3, 4, 5, 6, 7]
+
+// Placeholder logos (shape + wordmark bar), H = 1000 tall, for the co-branding cases.
+const other = (x: number, kind: number) => {
+  const shape = [
+    `<circle cx="${x + 500}" cy="500" r="500"/>`,
+    `<path d="M${x} 1000L${x + 575} 0L${x + 1150} 1000Z"/>`,
+  ][kind]
+  return `<g class="co-other">${shape}<rect x="${x + 1350}" y="300" width="2300" height="400" rx="200"/></g>`
+}
+const mine = (x: number, mono = false) => `<g class="${mono ? 'co-mono' : ''}" transform="translate(${x} 0)">${horizontal.body}</g>`
+const CO_CASES = [
+  { k: 'coOwn', w: 11000, body: `${mine(0)}<path class="co-line" d="M6861 0V1000"/>${other(7311, 0)}` },
+  { k: 'coGuest', w: 11000, body: `${other(0, 0)}<path class="co-line" d="M4100 0V1000"/>${mine(4550)}` },
+  { k: 'coMany', w: 15650, body: `<g class="co-mono">${mine(0, true)}${other(7311, 0)}${other(11861, 1)}</g>` },
 ]
 
 const WEIGHTS = [200, 300, 400, 500, 600, 700, 800]
@@ -168,6 +195,15 @@ const FAVICONS = [16, 32, 64].flatMap(px => [
         {NAV.map(id => <li><a href={`#${id}`} data-toc={id}><T k={navKey(id)} /></a></li>)}
       </ul>
     </nav>
+
+    <!-- Foundations -->
+    <section class="br-section" id="foundations">
+      <T k="foundations.title" as="h2" class="br-h2" />
+      <T k="foundations.intro" as="p" class="br-intro" />
+      <dl class="br-values">
+        {VALUES.map(n => <div><T k={`foundations.v${n}`} as="dt" /><T k={`foundations.v${n}Text`} as="dd" /></div>)}
+      </dl>
+    </section>
 
     <!-- Story -->
     <section class="br-section" id="story">
@@ -459,6 +495,22 @@ const FAVICONS = [16, 32, 64].flatMap(px => [
         <div><dt><T k="type.roleCode" /></dt><dd><code class="br-role-sample br-role-code">C = (350, 650)</code><T k="type.roleCodeText" as="p" /></dd></div>
       </dl>
 
+      <T k="type.scaleTitle" as="h3" class="br-h3 br-h3--space" />
+      <T k="type.scaleIntro" as="p" class="br-lic-intro" />
+      <ul class="br-scale">
+        {SCALE.map(s => (
+          <li>
+            <T k={`type.${s.k}`} as="span" class="br-jakarta br-scale-sample" style={`font-size:${s.rem}rem;font-weight:${s.w};line-height:${s.lh};letter-spacing:${s.tr}em`} />
+            <div class="br-scale-spec">
+              <b>{s.rem} rem · {s.px} px</b>
+              <span>x = {s.label} · {s.w}</span>
+              <span><T k="type.lh" /> {s.lh}{s.tr !== 0 && <> · <T k="type.tr" /> {String(s.tr).replace('-', '−')} em</>}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <T k="type.scaleNote" as="p" class="br-caption" />
+
       <T k="type.licTitle" as="h3" class="br-h3 br-h3--space" />
       <T k="type.licIntro" as="p" class="br-lic-intro" />
       <div class="br-fonts">
@@ -575,6 +627,34 @@ const FAVICONS = [16, 32, 64].flatMap(px => [
           </ul>
         </div>
       </div>
+
+      <T k="usage.coTitle" as="h3" class="br-h3 br-h3--space" />
+      <T k="usage.coIntro" as="p" class="br-lic-intro" />
+      <div class="br-co-main">
+        <svg viewBox="-150 -620 13800 2000" aria-hidden="true">
+          <path class="co-guide" d="M-150 0H13650M-150 1000H13650" />
+          <Fragment set:html={mine(0)} />
+          <path class="co-line" d="M6861 0V1000" />
+          <g class="co-other">
+            <circle cx="7811" cy="500" r="500" />
+            <T k="usage.coOther" as="text" x="8550" y="1000" class="br-jakarta co-word" />
+          </g>
+          <path class="co-dim" d="M6411 -150H6861M6861 -150H7311M6411 -230V-70M6861 -230V-70M7311 -230V-70" />
+          <text class="co-h" x="6636" y="-290" text-anchor="middle">h</text>
+          <text class="co-h" x="7086" y="-290" text-anchor="middle">h</text>
+        </svg>
+        <ul class="br-co-rules">{[1, 2, 3].map(n => <T k={`usage.co${n}`} as="li" />)}</ul>
+      </div>
+      <ul class="br-co-cases">
+        {CO_CASES.map(c => (
+          <li class="br-card">
+            <svg viewBox={`0 -100 ${c.w} 1424`} aria-hidden="true" set:html={c.body} />
+            <T k={`usage.${c.k}`} as="h4" class="br-h4" />
+            <T k={`usage.${c.k}Text`} as="p" />
+          </li>
+        ))}
+      </ul>
+      <T k="usage.coNote" as="p" class="br-co-note" />
 
       <T k="usage.contextsTitle" as="h3" class="br-h3 br-h3--space" />
       <ul class="br-contexts">
