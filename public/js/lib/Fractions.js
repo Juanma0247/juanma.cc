@@ -1,5 +1,5 @@
 import ExtText from '/js/core/ExtText.js'
-import math from 'https://cdn.jsdelivr.net/npm/mathjs@12.4.3/+esm'
+import math from '/vendor/mathjs-12.4.3/fraction.min.js'
 
 class Fractions {
     fLtx(f) {

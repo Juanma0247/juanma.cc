@@ -1,5 +1,5 @@
 import ExtText from '/js/core/ExtText.js'
-import math from 'https://cdn.jsdelivr.net/npm/mathjs@12.4.3/+esm'
+import math from '/vendor/mathjs-12.4.3/fraction.min.js'
 
 const t = (key, fallback) =>
   typeof window !== 'undefined' && window.i18nGet ? window.i18nGet(`pd.hillCipher.${key}`, fallback) : fallback
