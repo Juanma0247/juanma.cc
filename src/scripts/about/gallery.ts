@@ -8,6 +8,7 @@ const GAP = 2
 
 const banner = document.getElementById('ab-banner') as HTMLElement
 const rowsEl = banner.querySelector('.ab-banner__rows') as HTMLElement
+const nameEl = banner.querySelector('.ab-banner__name') as HTMLElement
 const countEls = document.querySelectorAll<HTMLElement>('[data-ab-count]')
 const gallery = document.getElementById('ab-gallery') as HTMLElement
 // Out of `.contenedor` (its own stacking context) so it covers the navbar.
@@ -22,7 +23,7 @@ const motionOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches |
 
 function setCount() {
   countEls.forEach(el => { el.textContent = String(photos.length) })
-  banner.hidden = photos.length === 0
+  banner.classList.toggle('is-empty', photos.length === 0)
 }
 
 function img(eager = false) {
@@ -43,7 +44,7 @@ function coverWidth(photo: Photo, tile: HTMLElement) {
   return Math.ceil(Math.max(tile.clientWidth, tile.clientHeight * aspect(photo)) * dpr)
 }
 
-// ── Banner: two justified rows that go through every photo in order ─────────
+// ── Banner: three rows around the name that go through every photo in order ──
 let page: HTMLElement | null = null
 let pageStart = 0
 let pageCount = 0
@@ -55,35 +56,58 @@ let visible = true
 let hovering = false
 
 function bannerRowHeight() {
-  return rowsEl.clientHeight / 2 - GAP / 2
+  return (rowsEl.clientHeight - GAP * 2) / 3
 }
 
 const paused = () => motionOff() || !visible || hovering || document.hidden || gallery.classList.contains('is-open')
 
 function buildPage(start: number, fade: boolean) {
-  const order = [...photos.slice(start), ...photos.slice(0, start)]
-  const rows = justify(order, rowsEl.clientWidth, bannerRowHeight(), GAP).slice(0, 2)
+  const height = bannerRowHeight()
+  const shown: Photo[] = []
+  // Takes the next photos while they bring the row closer to its width, so
+  // they are cropped as little as possible.
+  const take = (width: number) => {
+    const row: Photo[] = []
+    let sum = 0
+    for (;;) {
+      const photo = photos[(start + shown.length) % photos.length]
+      const next = sum + aspect(photo)
+      const target = Math.max(width - GAP * row.length, 1) / height
+      if (row.length && Math.abs(Math.log(next / target)) >= Math.abs(Math.log(sum / target))) return row
+      row.push(photo)
+      shown.push(photo)
+      sum = next
+    }
+  }
+  const full = rowsEl.clientWidth
+  const side = (full - nameEl.offsetWidth) / 2 - GAP
   const el = document.createElement('div')
   el.className = fade ? 'ab-banner__page is-next' : 'ab-banner__page'
-  const shown = rows.flatMap(r => r.photos) as Photo[]
-  rows.forEach((row, r) => {
-    const rowEl = document.createElement('div')
-    rowEl.className = 'ab-banner__row'
-    for (const photo of row.photos) {
+  const strip = (width: number, className: string, eager = false) => {
+    const box = document.createElement('div')
+    box.className = className
+    for (const photo of take(width)) {
       const tile = document.createElement('span')
       tile.className = 'ab-banner__tile'
       tile.style.flexGrow = String(aspect(photo))
       tile.dataset.id = photo.id
-      const image = img(!fade && r === 0)
+      const image = img(eager)
       if (fade) {
         image.loading = 'eager'
         image.className = ''
       }
       tile.append(image)
-      rowEl.append(tile)
+      box.append(tile)
     }
-    el.append(rowEl)
-  })
+    return box
+  }
+  const middle = document.createElement('div')
+  middle.className = 'ab-banner__row'
+  const hole = document.createElement('span')
+  hole.className = 'ab-banner__hole'
+  el.append(strip(full, 'ab-banner__row', !fade))
+  middle.append(strip(side, 'ab-banner__side'), hole, strip(side, 'ab-banner__side'))
+  el.append(middle, strip(full, 'ab-banner__row'))
   return { el, shown }
 }
 
@@ -114,7 +138,7 @@ async function showPage(start: number, fade = false, force = false) {
     setTimeout(() => { while (el.previousElementSibling) el.previousElementSibling.remove() }, 800)
   } else {
     rowsEl.replaceChildren(el)
-    banner.classList.add('is-ready')
+    rowsEl.classList.add('is-ready')
   }
   page = el
   pageStart = start
@@ -147,6 +171,7 @@ new ResizeObserver(() => {
 }).observe(rowsEl)
 
 banner.addEventListener('click', e => {
+  if (nameEl.contains(e.target as Node)) return
   const id = (e.target as HTMLElement).closest<HTMLElement>('.ab-banner__tile')?.dataset.id
   openGallery(id)
 })
