@@ -5,6 +5,7 @@ import tools from '../data/tools.json'
 interface Props {
   slug: string
   title?: string
+  shareTitle?: string
   description?: string
   titleHref?: string
   navTitle?: string
@@ -12,7 +13,7 @@ interface Props {
   i18nExtra?: { ns: string; en: Record<string, unknown>; es: Record<string, unknown> }
 }
 
-const { slug, title, description, titleHref = '/tools', navTitle, titleKey, i18nExtra } = Astro.props
+const { slug, title, shareTitle, description, titleHref = '/tools', navTitle, titleKey, i18nExtra } = Astro.props
 
 const tool = tools.find(t => t.slug === slug)
 if (!tool) throw new Error(`Tool not found: "${slug}"`)
@@ -21,6 +22,7 @@ if (!tool) throw new Error(`Tool not found: "${slug}"`)
 <MainLayout
   math
   title={title ?? tool.pageTitle}
+  shareTitle={shareTitle}
   navTitle={navTitle ?? tool.navTitle}
   titleKey={titleKey ?? `pageNames.${slug}`}
   section="Tools"

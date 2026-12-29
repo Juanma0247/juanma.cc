@@ -311,24 +311,30 @@ export interface I18n {
   }
   tools: {
     minecraft: {
-      subtitle: string
       desc: string
       coordsLabel: string
+      coordsHint: string
+      coordsError: string
       overworldToNether: string
       netherToOverworld: string
     }
     stringTool: {
-      subtitle: string
-      sourceString: string
-      prefixWhole: string
-      suffixWhole: string
-      charPrefix: string
-      charSuffix: string
+      desc: string
+      order: string
+      source: string
+      find: string
+      replace: string
+      charBefore: string
+      charAfter: string
+      start: string
+      end: string
       repeat: string
-      truncate: string
-      splitBy: string
-      joinBy: string
-      length: string
+      parts: string
+      numberError: string
+      lengthError: string
+      count: string
+      countOne: string
+      result: string
     }
   }
   games: {
@@ -526,7 +532,6 @@ export const en: I18n = {
     minecraft: 'Minecraft',
     coordinates: 'Coordinates',
     gaming: 'Gaming',
-    strings: 'Strings',
     text: 'Text',
     utility: 'Utility',
     android: 'Android',
@@ -558,8 +563,8 @@ export const en: I18n = {
     'tic-tac-toe': 'Tic-Tac-Toe',
     minesweeper: 'Minesweeper',
     sudoku: 'Sudoku',
-    'minecraft-coords': 'Minecraft Coords',
-    'string-tool': 'String Tool',
+    'minecraft-coords': 'Minecraft Coordinates',
+    'string-tool': 'Transform Text',
     autowifiunal: 'WiFi UNAL',
   },
   cardTitles: {
@@ -585,8 +590,8 @@ export const en: I18n = {
     'tic-tac-toe': 'Tic-Tac-Toe',
     minesweeper: 'Minesweeper',
     sudoku: 'Sudoku',
-    'minecraft-coords': 'Minecraft Coords',
-    'string-tool': 'String Tool',
+    'minecraft-coords': 'Minecraft Coordinates',
+    'string-tool': 'Transform Text',
   },
   pd: {
     nonlinearSystems: {
@@ -1690,24 +1695,30 @@ export const en: I18n = {
   },
   tools: {
     minecraft: {
-      subtitle: 'Minecraft Coordinates',
-      desc: 'Convert between Overworld and Nether coordinates (× 8 / ÷ 8).',
-      coordsLabel: 'Coordinates (space-separated)',
-      overworldToNether: 'Overworld → Nether (× 8)',
-      netherToOverworld: 'Nether → Overworld (÷ 8)',
+      desc: 'Work out where to build a portal so that it links to another one. One block in the Nether equals 8 in the Overworld, the normal world.',
+      coordsLabel: 'Your coordinates: X\u00a0Y\u00a0Z, separated by spaces',
+      coordsHint: 'The height (Y) does not change. If you type only two numbers, they count as X and Z.',
+      coordsError: 'Type three numbers (X\u00a0Y\u00a0Z) or just two (X\u00a0Z).',
+      overworldToNether: 'From the Overworld to the Nether (÷ 8)',
+      netherToOverworld: 'From the Nether to the Overworld (× 8)',
     },
     stringTool: {
-      subtitle: 'String Tool',
-      sourceString: 'Source string',
-      prefixWhole: 'Prefix (whole string)',
-      suffixWhole: 'Suffix (whole string)',
-      charPrefix: 'Char prefix',
-      charSuffix: 'Char suffix',
-      repeat: 'Repeat ×',
-      truncate: 'Truncate ÷',
-      splitBy: 'Split by',
-      joinBy: 'Join by',
-      length: 'Length:',
+      desc: 'Change a text without doing it by hand: repeat it, trim it, replace parts of it or add something to every character.',
+      order: 'The changes are applied in the order you see the fields.',
+      source: 'Your text',
+      find: 'Find',
+      replace: 'Replace with',
+      charBefore: 'Add before each character',
+      charAfter: 'Add after each character',
+      start: 'Add at the start',
+      end: 'Add at the end',
+      repeat: 'Times to repeat it',
+      parts: 'Split into N and keep the first part',
+      numberError: 'Type a whole number greater than 0.',
+      lengthError: 'The result would be longer than 1,000,000 characters. Try repeating it fewer times.',
+      count: 'Your text: {n} characters. Result: {m}.',
+      countOne: 'Your text: 1 character. Result: {m}.',
+      result: 'Result',
     },
   },
   games: {

@@ -184,6 +184,7 @@ html[lang="es"] .mosaic-card__eyebrow [data-lang="en"] { display: none; }
   .mosaic-grid { grid-template-columns: 1fr; }
   .mosaic-card[data-size="wide"],
   .mosaic-card[data-size="feature"] { grid-column: span 1; }
+  [data-size="wide"] .mosaic-card__arrow { display: none; }
 }
 
 /* Long one-word titles must fit in the two-column cards of narrow phones. */

@@ -36,7 +36,6 @@
   text-underline-offset: .15em;
 }
 
-.awuContent i[data-feather],
 .awuContent svg.feather {
   width: 1.1rem;
   height: 1.1rem;
@@ -91,6 +90,10 @@
   color: var(--color-primary);
   font-family: var(--font-bold);
   font-size: .9rem;
+}
+
+.awuTry {
+  margin: .7rem 0 0;
 }
 
 .awuLead {
@@ -295,8 +298,7 @@
   color: var(--color-primary);
 }
 
-.awuDocLink .awuChevron,
-.awuDocLink svg:last-child {
+.awuDocLink .awuChevron {
   margin-left: auto;
   color: var(--color-muted);
 }
@@ -413,6 +415,11 @@
 
   .awuHeroTitle {
     font-size: 1.9rem;
+  }
+
+  .awuTable th,
+  .awuTable td {
+    padding-inline: .5rem;
   }
 
   .awuTable td:first-child {

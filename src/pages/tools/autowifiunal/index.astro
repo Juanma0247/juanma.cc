@@ -28,10 +28,10 @@ const FEATURES = [
   { icon: 'zap', k: 'f3' },
   { icon: 'message-square', k: 'f4' },
   { icon: 'lock', k: 'f5' },
-  { icon: 'moon', k: 'f6' },
+  { icon: 'feather', k: 'f6' },
 ]
 
-const PERMS = ['Net', 'Wifi', 'Boot', 'Fgs', 'Bio', 'Turbo']
+const PERMS = ['Net', 'Wifi', 'Boot', 'Fgs', 'Bio', 'Battery', 'Turbo']
 
 const DOCS = [
   { href: '/tools/autowifiunal/terms', icon: 'file-text', k: 'terms' },
@@ -41,7 +41,8 @@ const DOCS = [
 ---
 <ToolLayout
   slug="autowifiunal"
-  description="WiFi UNAL: Android app that signs in to the EstudiantesUN network of the Universidad Nacional de Colombia automatically. No data collected."
+  shareTitle="WiFi UNAL: conexión automática a EstudiantesUN"
+  description="App para Android que inicia sesión por ti en la red EstudiantesUN de la Universidad Nacional de Colombia. Escribes tu contraseña una sola vez y se guarda cifrada en tu teléfono."
   i18nExtra={i18nExtra}
 >
   <div class="awuContent">
@@ -51,6 +52,7 @@ const DOCS = [
         <h2 class="awuHeroTitle">WiFi UNAL</h2>
         <T k="page.tagline" as="p" class="awuTagline" />
         <span class="awuBadge"><Icon name="clock" /><T k="page.status" /></span>
+        <T k="page.tryIt" as="p" class="awuTry" />
       </div>
     </header>
 
@@ -122,7 +124,7 @@ const DOCS = [
       <T k="page.legalIntro" as="p" class="awuIntro" />
       <ul class="awuDocs">
         {DOCS.map(d => (
-          <li><a class="awuDocLink" href={d.href}><Icon name={d.icon} /><T k={`common.${d.k}`} /><i data-feather="chevron-right" class="awuChevron"></i></a></li>
+          <li><a class="awuDocLink" href={d.href}><Icon name={d.icon} /><T k={`common.${d.k}`} /><Icon name="chevron-right" class="awuChevron" /></a></li>
         ))}
       </ul>
     </section>

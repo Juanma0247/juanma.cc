@@ -1,39 +1,42 @@
 ---
+import Icon from '../../components/Icon.astro'
 import ToolLayout from '../../layouts/ToolLayout.astro'
+import { es } from '../../data/i18n/es'
+
+const RESULTS = [
+  { id: 1, key: 'overworldToNether', label: 'From the Overworld to the Nether (÷ 8)', example: '12 64 25' },
+  { id: 2, key: 'netherToOverworld', label: 'From the Nether to the Overworld (× 8)', example: '800 64 1600' },
+]
 ---
 
-<ToolLayout slug="minecraft-coords">
-  <p class="description" data-i18n="tools.minecraft.desc">Convert between Overworld and Nether coordinates (× 8 / ÷ 8).</p>
+<ToolLayout slug="minecraft-coords" description={es.tools.minecraft.desc}>
+  <p class="description" data-i18n="tools.minecraft.desc">Work out where to build a portal so that it links to another one. One block in the Nether equals 8 in the Overworld, the normal world.</p>
 
-  <div class="field">
-    <input id="h2i1" required type="text" placeholder="100 64 200" />
-    <label class="field-label" data-i18n="tools.minecraft.coordsLabel">Coordinates (space-separated)</label>
-  </div>
-
-  <div class="result-row">
-    <div class="field result-group">
-      <input id="h2r1" readonly type="text" data-i18n-placeholder="tools.minecraft.overworldToNether" placeholder="× 8 result" />
-      <label class="field-label" data-i18n="tools.minecraft.overworldToNether">Overworld → Nether (× 8)</label>
+  <div class="coords">
+    <div class="field">
+      <input id="h2i1" required type="text" placeholder="100 64 200" autocomplete="off" spellcheck="false" aria-describedby="h2p1 h2e1" />
+      <label class="field-label" for="h2i1" data-i18n="tools.minecraft.coordsLabel">Your coordinates: X Y Z, separated by spaces</label>
+      <p class="field-error" id="h2e1" role="alert" hidden data-i18n="tools.minecraft.coordsError">Type three numbers (X Y Z) or just two (X Z).</p>
+      <p class="field-hint" id="h2p1" data-i18n="tools.minecraft.coordsHint">The height (Y) does not change. If you type only two numbers, they count as X and Z.</p>
     </div>
-    <button id="h2b1" class="btn-copy-coords" data-i18n-title="scripts.copy" title="Copy">
-      <img src="/img/copy.svg" alt="Copy" width="24" height="24" />
-    </button>
-  </div>
 
-  <div class="result-row">
-    <div class="field result-group">
-      <input id="h2r2" readonly type="text" data-i18n-placeholder="tools.minecraft.netherToOverworld" placeholder="÷ 8 result" />
-      <label class="field-label" data-i18n="tools.minecraft.netherToOverworld">Nether → Overworld (÷ 8)</label>
-    </div>
-    <button id="h2b2" class="btn-copy-coords" data-i18n-title="scripts.copy" title="Copy">
-      <img src="/img/copy.svg" alt="Copy" width="24" height="24" />
-    </button>
+    {RESULTS.map(r => (
+      <div class="result-row">
+        <div class="field result-group">
+          <input id={`h2r${r.id}`} readonly type="text" placeholder={r.example} />
+          <label class="field-label" for={`h2r${r.id}`} data-i18n={`tools.minecraft.${r.key}`}>{r.label}</label>
+        </div>
+        <button id={`h2b${r.id}`} type="button" class="is-icon" disabled data-i18n-title="scripts.copy" title="Copy" data-i18n-aria-label="scripts.copy" aria-label="Copy">
+          <Icon name="copy" />
+        </button>
+      </div>
+    ))}
   </div>
 
   <div class="space-bottom"></div>
 </ToolLayout>
 
 <script type="module" is:inline>
-  import MinecraftCoords from '/js/lib/MinecraftCoords.js'
+  import MinecraftCoords from '/js/lib/MinecraftCoords.js?v=2'
   const p = new MinecraftCoords(); p.main()
 </script>

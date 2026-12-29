@@ -2,6 +2,7 @@
 import MainLayout from './MainLayout.astro'
 import projects from '../data/projects.json'
 import { MECHANICS_TOPICS, MECHANICS_BASE } from '../data/mechanics'
+import { es } from '../data/i18n/es'
 import { mechanicsDict } from '../data/i18n/mechanics'
 
 interface Props {
@@ -25,11 +26,15 @@ const i18nExtra = {
 const title = current ? `${current.title} · ${project.navTitle}` : project.pageTitle
 const titleKey = current ? `pd.mechanics.common.topics.${current.key}.title` : 'pageNames.fisica-mecanica'
 const navTitle = current ? common.en.topics[current.key as keyof typeof common.en.topics].title : project.navTitle
+const shareTitle = current
+  ? `${common.es.topics[current.key as keyof typeof common.es.topics].title} · ${es.pageNames['fisica-mecanica']}`
+  : undefined
 ---
 
 <MainLayout
   math
   title={title}
+  shareTitle={shareTitle}
   navTitle={navTitle}
   section="Projects"
   titleKey={titleKey}

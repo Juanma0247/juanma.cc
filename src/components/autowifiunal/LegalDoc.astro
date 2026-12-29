@@ -2,7 +2,7 @@
 import Icon from '../Icon.astro'
 import ToolLayout from '../../layouts/ToolLayout.astro'
 import T from './T.astro'
-import dict, { en } from '../../data/i18n/autowifiunal'
+import dict, { en, es } from '../../data/i18n/autowifiunal'
 
 interface Props {
   doc: 'terms' | 'privacy' | 'legal'
@@ -16,7 +16,8 @@ const DOCS = ['terms', 'privacy', 'legal'] as const
 <ToolLayout
   slug="autowifiunal"
   title={`${content.title} · WiFi UNAL`}
-  description={content.lead.replace(/<[^>]+>/g, '')}
+  shareTitle={`${es[doc].title} · WiFi UNAL`}
+  description={es[doc].lead.replace(/<[^>]+>/g, '')}
   navTitle={content.title}
   titleKey={`pd.autowifiunal.${doc}.title`}
   titleHref="/tools/autowifiunal"
@@ -26,7 +27,7 @@ const DOCS = ['terms', 'privacy', 'legal'] as const
     <header class="awuDocHead">
       <img class="awuDocIcon" src="/img/autowifiunal/icon.svg" alt="" aria-hidden="true" width="48" height="48" />
       <T k={`${doc}.title`} as="h2" class="awuDocTitle" />
-      <T k="common.updated" as="p" class="awuMuted" />
+      <T k={`${doc}.updated`} as="p" class="awuMuted" />
     </header>
     <T k={`${doc}.lead`} as="p" class="awuLead" />
 

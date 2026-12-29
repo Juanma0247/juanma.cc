@@ -69,7 +69,8 @@ Cómo funciona:
 - **Ruta de navegación** desde el 22 dic 2026 (análisis completo en `../NAVEGACION.md`): sin accesos a la derecha ni menú. De izquierda a derecha: isotipo 2ˣ (siempre lleva al inicio), los ancestros como enlaces y la página actual como texto (`aria-current="page"`, nunca enlace), separados por «/». En pantallas de menos de 40 rem los ancestros se ocultan y aparece una flecha ‹ que sube un nivel (nombre accesible = el del padre).
 - El padre se indica con `titleHref`: `ProjectLayout` → `/projects`, `ToolLayout` → `/tools` (Herramientas), `GameLayout` → `/games` (Juegos), temas de Física Mecánica → su hub, documentos legales de WiFi UNAL → `/tools/autowifiunal`. Cada destino intermedio debe existir en `CRUMBS` de `src/data/nav.ts` (nombre, clave de traducción y su propio padre); si falta, el build falla con un aviso.
 - La portada y las páginas de Space no tienen barra.
-- **Título de la pestaña** = el mismo nombre de la página actual, traducido con el mismo `titleKey` (la portada muestra solo `juanma.cc`). Proyectos, juegos y herramientas toman su nombre de `pageNames.<slug>` (en `en.ts` y `es.ts`); al añadir uno nuevo, agrega su nombre en ambos idiomas. El prop `title` de los layouts ya no llega a la pestaña: solo alimenta `og:title`. El prop `section` ya no se pinta.
+- **Título de la pestaña** = el mismo nombre de la página actual, traducido con el mismo `titleKey` (la portada muestra solo `juanma.cc`). Proyectos, juegos y herramientas toman su nombre de `pageNames.<slug>` (en `en.ts` y `es.ts`); al añadir uno nuevo, agrega su nombre en ambos idiomas. El prop `title` de los layouts no llega a la pestaña. El prop `section` ya no se pinta.
+- **Vista previa al compartir un enlace** (desde el 28 dic 2026): siempre en español, porque los robots de las redes no ejecutan el cambio de idioma. El título (`og:title`) es el mismo nombre de la página, tomado de `es.ts` con su `titleKey`; cuando el nombre solo dice poco se pasa `shareTitle` (temas de Física Mecánica, WiFi UNAL y sus documentos, chat). El resumen es `description`, también en español; sin él se usa la descripción general del sitio (`DEFAULT_DESCRIPTION`).
 
 ## Botones (mismo diseño que la app)
 
@@ -103,8 +104,9 @@ Cómo funciona:
 - Página de la app Android WiFi UNAL (el código de la app vive en `D:\Sistema\Carpetas\Programacion\Movil\WIFI UNAL`). Reemplazó el 7 nov 2026 a la guía anterior de Termux + script Python (se borraron sus traducciones, componentes, `AutoWifiUnal.js` y las descargas de `public/scripts/autowifiunal/`).
 - Páginas: `src/pages/tools/autowifiunal/index.astro` y las subpáginas legales `terms`, `privacy` y `legal` (las tres usan `components/autowifiunal/LegalDoc.astro`). **La app enlaza directamente a esas tres URL**: no cambiarlas sin actualizar `Ui.kt` de la app.
 - Textos en `src/data/i18n/autowifiunal.ts` (`{ en, es }`, enviados con `i18nExtra` bajo `pd.autowifiunal`; `components/autowifiunal/T.astro` los pinta). Ícono en `public/img/autowifiunal/icon.svg` (generado desde la vista previa del ícono de la app). Estilos en `src/styles/sections/tools-autowifiunal.css` (prefijo `awu`).
-- `ToolLayout.astro` acepta ahora `title`, `description`, `titleHref` e `i18nExtra` opcionales.
-- Los documentos legales nombran como responsable a Juan Manuel Díaz Gómez (juanma@juanma.cc) y citan la Ley 1581 de 2012. Si la app cambia lo que hace con los datos o sus permisos, actualizar también estas páginas y su fecha.
+- `ToolLayout.astro` acepta `title`, `shareTitle`, `description`, `titleHref` e `i18nExtra` opcionales.
+- Los documentos legales nombran como responsable a Juan Manuel Díaz Gómez (juanma@juanma.cc) y citan la Ley 1581 de 2012. Conservan su tono formal. Si la app cambia lo que hace con los datos o sus permisos, actualizar también estas páginas y la fecha del documento que cambie (cada uno tiene la suya: `terms.updated`, `privacy.updated`, `legal.updated`).
+- **Lo que la página afirma debe ser cierto en el código de la app** (revisado el 28 dic 2026): la llave es de 256 bits desde la versión 0.4.1 (antes medía 128); sin notificaciones solo desde Android 13, en Android 10 a 12 aparece una silenciosa en el campus; fuera del campus Android la despierta un instante cada 15 minutos o más; los 2 segundos son una medida de Juanma en el campus; solo se ha probado en Manizales. No está en Google Play: la página dice «Próximamente» e invita a escribirle para probarla (`page.tryIt`).
 
 ## Space y Notas (`/space`, `src/lib/notes/`)
 
@@ -221,6 +223,13 @@ Cómo funciona:
 - Todo proyecto interactivo empieza con una o dos frases que dicen qué hace y cómo usarlo. Las páginas sin introducción propia usan `<p class="project-intro">` (`projects.css`; `is-center` si la página va centrada) con `pd.<proyecto>.intro`. Comprobar en el código que la frase describa lo que la página hace de verdad.
 - Datos confirmados por Juanma: en Ludix **no** hizo el tutor de IA ni el fondo animado (asesoró, corrigió errores e hizo piezas puntuales); en Prevensur trabajó en 2023; Arcur se hizo sin ayuda de IA; las capturas de El Cóndor tienen datos de prueba y la empresa autorizó mostrarlas; la cuenta de demostración de Icfes sigue activa y no puede modificar nada.
 - Los títulos de `cardTitles` deben caber en la tarjeta a 360 px de ancho.
+
+## Herramientas: textos y funcionamiento (desde el 28 dic 2026)
+
+- Siguen la voz de la marca, igual que Proyectos: una introducción que dice qué hace (`.description` de `tools.css`, clave `tools.<herramienta>.desc`, que también es el resumen al compartir el enlace), etiquetas con palabras comunes y errores que dicen qué corregir, bajo el campo (`.field-error`), nunca con `alert`.
+- **Coordenadas de Minecraft** (`MinecraftCoords.js`): del Overworld al Nether se divide entre 8 y del Nether al Overworld se multiplica por 8, redondeando hacia abajo como el juego. Con tres números la altura (Y) no cambia; con dos, son X y Z. Acepta comas, negativos y lo que muestra la pantalla F3 (`XYZ: 100.5 / 64 / -200.7`). Hasta esa fecha tenía las etiquetas invertidas, convertía la altura y descartaba los ceros.
+- **Transformar texto** (`StringTool.js`, antes «Herramienta de cadenas»; su dirección sigue siendo `/tools/string-tool`): los cambios se aplican en el orden en que se ven los campos (`OPTIONS` y `NUMBERS` de `string-tool.astro`); si se mueve uno, cambiar también `transform`. Cuenta los caracteres como los ve una persona (un emoji es uno) y no arma resultados de más de 1.000.000.
+- El cálculo de las dos está en funciones exportadas sin interfaz (`convert`, `transform`), para probarlas en Node.
 
 ## Cifrado Hill (`/projects/hill-cipher`, `public/js/lib/HillCipher.js`)
 

@@ -8,9 +8,12 @@ import fontUi from '../assets/fonts/plusJakartaSans.woff2?url'
 
 export interface Props {
   title?: string
+  // Link preview title, in Spanish, when the page name alone says too little.
+  shareTitle?: string
   navTitle?: string
   section?: string
   titleKey?: string
+  // Search and link preview summary, in Spanish.
   description?: string
   titleHref?: string
   // Page-scoped dictionaries merged under pd.<ns> only on the pages that pass
@@ -29,10 +32,11 @@ export interface Props {
 
 const SITE_URL = 'https://juanma.cc'
 const DEFAULT_DESCRIPTION =
-  'Portafolio de Juan Manuel Díaz Gómez (Juanma), estudiante de Ciencias de la Computación y desarrollador full stack. Proyectos, herramientas interactivas y experimentos de código, matemáticas, hobbies y diseño en constante evolución.'
+  'Soy Juan Manuel Díaz Gómez (Juanma), estudiante de Ciencias de la Computación y desarrollador full stack. Aquí están mis proyectos, herramientas, juegos y experimentos de código y matemáticas.'
 
 const {
   title,
+  shareTitle,
   navTitle,
   section = '',
   titleKey = '',
@@ -59,7 +63,12 @@ const ogImage = ogResolved.startsWith('http') ? ogResolved : `${SITE_URL}${ogRes
 const FULL_NAME = 'Juan Manuel Díaz Gómez'
 // The tab shows the same name as the navbar; home shows only the domain.
 const pageTitle = Astro.url.pathname === '/' ? 'juanma.cc' : resolvedNavTitle
-const ogTitle = title ? `${title} · Juanma` : `${FULL_NAME} · Proyectos y herramientas`
+// Link previews never run the language swap, so their title is resolved here in
+// Spanish, with the same key as the navbar.
+const spanishDict = i18nExtra ? { ...es, pd: { ...es.pd, [i18nExtra.ns]: i18nExtra.es } } : es
+const spanishTitle = titleKey.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], spanishDict)
+const previewTitle = shareTitle ?? (typeof spanishTitle === 'string' ? spanishTitle : title)
+const ogTitle = previewTitle ? `${previewTitle} · Juanma` : `${FULL_NAME} · Proyectos y herramientas`
 const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href
 const isHome = Astro.url.pathname === '/'
 const personLd = {

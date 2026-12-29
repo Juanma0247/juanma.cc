@@ -1,42 +1,74 @@
+export const MAX_LENGTH = 1_000_000
+
+// Characters as people see them: an accented letter, an emoji or a flag is one.
+// Plain Latin text (most of it) needs no segmentation, which is much slower.
+const LATIN = /^[ -\u00ff]*$/
+const segmenter = globalThis.Intl?.Segmenter && new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+const toChars = text => {
+  if (LATIN.test(text)) return text.split('')
+  return segmenter ? Array.from(segmenter.segment(text), s => s.segment) : [...text]
+}
+
+// Applies the changes in the order of the fields. `length` counts what the
+// result would have, even when it is too long to be built.
+export const transform = (text, { find = '', replace = '', before = '', after = '', start = '', end = '', times = 1, parts = 1 } = {}) => {
+  const chars = toChars(find ? text.split(find).join(replace) : text)
+  const wrap = [toChars(before), toChars(after)]
+  const unit = [...toChars(start), ...chars.flatMap(ch => [...wrap[0], ch, ...wrap[1]]), ...toChars(end)]
+  const length = Math.floor((unit.length * times) / parts)
+  if (length > MAX_LENGTH) return { length, result: null }
+  const whole = unit.length ? Math.floor(length / unit.length) : 0
+  return { length, result: unit.join('').repeat(whole) + unit.slice(0, length - whole * unit.length).join('') }
+}
+
 class StringTool {
   constructor() {
-    this.i1 = document.getElementById('h1i1')
-    this.i2 = document.getElementById('h1i2')
-    this.i3 = document.getElementById('h1i3')
-    this.i4 = document.getElementById('h1i4')
-    this.i5 = document.getElementById('h1i5')
-    this.i6 = document.getElementById('h1i6')
-    this.i7 = document.getElementById('h1i7')
-    this.i8 = document.getElementById('h1i8')
-    this.i9 = document.getElementById('h1i9')
-    this.ta1 = document.getElementById('h1ta1')
-    this.p1 = document.getElementById('h1p1')
+    const el = id => document.getElementById(id)
+    this.text = el('h1i1')
+    this.fields = { find: el('h1i8'), replace: el('h1i9'), before: el('h1i4'), after: el('h1i5'), start: el('h1i2'), end: el('h1i3') }
+    this.numbers = { times: el('h1i6'), parts: el('h1i7') }
+    this.errors = { times: el('h1e1'), parts: el('h1e2'), length: el('h1e3') }
+    this.result = el('h1ta1')
+    this.count = el('h1p1')
   }
 
-  transform() {
-    try {
-      const src = this.i1.value.toString()
-      if (src.includes(this.i8.value) && this.i8.value !== '') {
-        const words = src.split(this.i8.value)
-        this.ta1.value = words.filter(t => t !== this.i8.value).join(this.i9.value)
-        this.p1.textContent = src.length
-        return
-      }
-      let result = ''
-      for (const ch of src) result += `${this.i4.value}${ch}${this.i5.value}`
-      result = `${this.i2.value}${result}${this.i3.value}`
-      if (this.i6.value) result = result.repeat(Number(this.i6.value))
-      if (this.i7.value) result = result.substring(0, result.length / Number(this.i7.value))
-      this.ta1.value = result
-      this.p1.textContent = src.length
-    } catch (error) {
-      alert(error)
-    }
+  // An empty field means "leave it as it is", so it counts as 1.
+  readNumber(name) {
+    const input = this.numbers[name]
+    const value = input.value === '' ? 1 : Number(input.value)
+    const valid = !input.validity.badInput && Number.isInteger(value) && value > 0
+    this.errors[name].hidden = valid
+    input.setAttribute('aria-invalid', String(!valid))
+    return valid ? value : null
+  }
+
+  update() {
+    const options = Object.fromEntries(Object.entries(this.fields).map(([name, input]) => [name, input.value]))
+    const times = this.readNumber('times')
+    const parts = this.readNumber('parts')
+    const { result, length } = times && parts
+      ? transform(this.text.value, { ...options, times, parts })
+      : { result: '', length: 0 }
+    this.errors.length.hidden = result !== null
+    this.result.value = result ?? ''
+    this.showCount(toChars(this.text.value).length, result === null ? 0 : length)
+  }
+
+  showCount(n, m) {
+    const lang = window.__lang || 'es'
+    const [key, fallback] = n === 1
+      ? ['countOne', 'Your text: 1 character. Result: {m}.']
+      : ['count', 'Your text: {n} characters. Result: {m}.']
+    this.count.textContent = window.i18nGet(`tools.stringTool.${key}`, fallback)
+      .replace('{n}', n.toLocaleString(lang))
+      .replace('{m}', m.toLocaleString(lang))
   }
 
   main() {
-    const watched = [this.i1, this.i2, this.i3, this.i4, this.i5, this.i6, this.i7, this.i8, this.i9]
-    watched.forEach(input => input.addEventListener('input', () => this.transform()))
+    const inputs = [this.text, ...Object.values(this.fields), ...Object.values(this.numbers)]
+    inputs.forEach(input => input.addEventListener('input', () => this.update()))
+    window.addEventListener('langchanged', () => this.update())
+    this.update()
   }
 }
 

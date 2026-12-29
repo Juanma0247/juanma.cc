@@ -38,9 +38,9 @@ const GAMES: Destination[] = [
 ]
 
 const TOOLS: Destination[] = [
-  { label: 'Minecraft Coords', value: '/tools/minecraft-coords', group: 'Tools' },
-  { label: 'String Tool',      value: '/tools/string-tool', group: 'Tools' },
-  { label: 'WiFi UNAL',        value: '/tools/autowifiunal', group: 'Tools' },
+  { label: 'Minecraft Coordinates', value: '/tools/minecraft-coords', group: 'Tools' },
+  { label: 'Transform Text',        value: '/tools/string-tool', group: 'Tools' },
+  { label: 'WiFi UNAL',             value: '/tools/autowifiunal', group: 'Tools' },
 ]
 
 // Topic pages of Física Mecánica — derived from mechanics.ts.
