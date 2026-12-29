@@ -1353,3 +1353,32 @@ define('chat', {
     }
   },
 })
+
+// Movies: the clapperboard. The pulse crosses the slate, the arm lifts a
+// little and snaps shut on the stick, and the three takes light up in turn
+// before it opens again.
+const CLAP = { x: 1, y: 5, open: 16, dur: 1500, hit: 0.2 }
+const TAKES = ['M1 9h4v2H1z', 'M5 9h4v2H5z', 'M9 9h4v2H9z']
+define('movies', {
+  track: [[[0, 9], [1, 9], [5, 9], [7, 9], [9, 9], [13, 9], [14, 9]], [[7, 9], [7, 12]]],
+  receive(fx, s) {
+    fx.ring(s.x, s.y, s.t - 220, { out: false, dur: 260 })
+    if (fx.busy('clap', CLAP.dur + 100)) return
+    const hit = s.t + CLAP.dur * CLAP.hit
+    for (const i of [7, 8]) {
+      fx.animate(fx.pivot(fx.el(i), CLAP.x, CLAP.y), [
+        { transform: 'rotate(0deg)', easing: 'ease-out' },
+        { transform: 'rotate(-3deg)', offset: 0.11, easing: 'cubic-bezier(.6,0,1,.7)' },
+        { transform: `rotate(${CLAP.open}deg)`, offset: CLAP.hit, easing: 'ease-out' },
+        { transform: `rotate(${CLAP.open - 2}deg)`, offset: 0.25, easing: 'ease-in' },
+        { transform: `rotate(${CLAP.open}deg)`, offset: 0.3 },
+        { transform: `rotate(${CLAP.open}deg)`, offset: 0.7, easing: 'cubic-bezier(.4,0,.2,1)' },
+        { transform: 'rotate(0deg)' },
+      ], s.t, CLAP.dur, { easing: 'linear' })
+    }
+    fx.trace('M1 5h12', hit, { dur: 460, width: 1.4 })
+    fx.ring(13, 5, hit, { r: 0.8 })
+    const order = s.x > 7 ? [2, 1, 0] : [0, 1, 2]
+    order.forEach((k, i) => fx.area(TAKES[k], hit + 90 + i * 150, { dur: 480 }))
+  },
+})
