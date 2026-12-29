@@ -33,6 +33,13 @@
 .ct-tile__tool { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
 .ct-tile__tool:hover { background: rgba(0, 0, 0, 0.8); }
 .ct-tile__tool .nt-ic { width: 1rem; height: 1rem; }
+.ct-tile__toggle, .ct-tile__toggle img { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ct-tile.is-dragging { opacity: 0.25; }
+.ct-tile.is-ghost { position: fixed; z-index: 6; pointer-events: none; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+.ct-tile.is-ghost .ct-tile__tools { opacity: 0; }
+.ct-grid.is-sorting, .ct-grid.is-sorting * { cursor: grabbing; }
+.ct-grid.is-sorting .ct-tile__tools { opacity: 0; }
+.ct-grid.is-sorting .ct-tile__toggle:hover img { transform: none; }
 .ct-tile.is-uploading { display: grid; place-items: end stretch; }
 .ct-tile__progress { height: 0.3rem; margin: 0.6rem; border-radius: 1rem; background: linear-gradient(90deg, var(--nt-primary) calc(var(--p, 0) * 100%), var(--nt-line) 0); }
 .ct-tile.is-uploading::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--nt-hover) 50%, transparent 70%); background-size: 200% 100%; animation: ct-shine 1.2s linear infinite; }

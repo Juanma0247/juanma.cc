@@ -1,9 +1,9 @@
-import { aspect, byNewest, fetchPublic, justify, photoSources, photoSrcForWidth, photoSrcset, toList } from '../../lib/content/photos.js'
+import { aspect, byOrder, fetchPublic, justify, photoSources, photoSrcForWidth, photoSrcset, toList } from '../../lib/content/photos.js'
 import { createLightbox } from './lightbox'
 
 type Photo = { id: string, w: number, h: number, t?: number, cld?: string, u?: Record<string, string> }
 
-const SWAP_MS = 3400
+const TURN_MS = 7000
 const GAP = 2
 
 const banner = document.getElementById('ab-banner') as HTMLElement
@@ -15,7 +15,7 @@ document.body.appendChild(gallery)
 const galleryBody = gallery.querySelector('.ab-gallery__body') as HTMLElement
 const altText = () => document.getElementById('ab-photo-alt')?.textContent?.trim() || 'Juan Manuel'
 
-let photos: Photo[] = toList(JSON.parse(document.getElementById('ab-photos')!.textContent || '{}')).sort(byNewest)
+let photos: Photo[] = toList(JSON.parse(document.getElementById('ab-photos')!.textContent || '{}')).sort(byOrder)
 const lightbox = createLightbox()
 
 const motionOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('collage-motion') === 'off'
@@ -43,11 +43,13 @@ function coverWidth(photo: Photo, tile: HTMLElement) {
   return Math.ceil(Math.max(tile.clientWidth, tile.clientHeight * aspect(photo)) * dpr)
 }
 
-// ── Banner: two justified rows, newest photos first, that keep swapping ─────
-let shown: Photo[] = []
-let queue: Photo[] = []
-let tiles: HTMLElement[] = []
-let swapTimer = 0
+// ── Banner: two justified rows that go through every photo in order ─────────
+let page: HTMLElement | null = null
+let pageStart = 0
+let pageCount = 0
+let pageRun = 0
+let turnTimer = 0
+let turning = false
 let lastWidth = 0
 let visible = true
 let hovering = false
@@ -56,16 +58,15 @@ function bannerRowHeight() {
   return rowsEl.clientHeight / 2 - GAP / 2
 }
 
-function renderBanner() {
-  const width = rowsEl.clientWidth
-  if (!width || !photos.length) return
-  lastWidth = width
-  const order = photos
-  const rows = justify(order, width, bannerRowHeight(), GAP).slice(0, 2)
-  shown = rows.flatMap(r => r.photos)
-  queue = order.filter(p => !shown.includes(p))
-  tiles = []
-  rowsEl.replaceChildren(...rows.map((row, r) => {
+const paused = () => motionOff() || !visible || hovering || document.hidden || gallery.classList.contains('is-open')
+
+function buildPage(start: number, fade: boolean) {
+  const order = [...photos.slice(start), ...photos.slice(0, start)]
+  const rows = justify(order, rowsEl.clientWidth, bannerRowHeight(), GAP).slice(0, 2)
+  const el = document.createElement('div')
+  el.className = fade ? 'ab-banner__page is-next' : 'ab-banner__page'
+  const shown = rows.flatMap(r => r.photos) as Photo[]
+  rows.forEach((row, r) => {
     const rowEl = document.createElement('div')
     rowEl.className = 'ab-banner__row'
     for (const photo of row.photos) {
@@ -73,51 +74,60 @@ function renderBanner() {
       tile.className = 'ab-banner__tile'
       tile.style.flexGrow = String(aspect(photo))
       tile.dataset.id = photo.id
-      tile.append(img(r === 0))
+      const image = img(!fade && r === 0)
+      if (fade) {
+        image.loading = 'eager'
+        image.className = ''
+      }
+      tile.append(image)
       rowEl.append(tile)
-      tiles.push(tile)
     }
-    return rowEl
-  }))
-  tiles.forEach((tile, i) => { tile.querySelector('img')!.src = photoSrcForWidth(shown[i], coverWidth(shown[i], tile)) })
-  banner.classList.add('is-ready')
+    el.append(rowEl)
+  })
+  return { el, shown }
 }
 
-// Swap one tile for the queued photo whose shape is closest, so the crop
-// barely changes; the old photo goes to the back of the queue.
-function swap() {
-  if (!queue.length || !tiles.length) return
-  const i = Math.floor(Math.random() * tiles.length)
-  const tile = tiles[i]
-  const target = parseFloat(tile.style.flexGrow)
-  let best = 0
-  for (let k = 1; k < Math.min(queue.length, 8); k++) {
-    if (Math.abs(aspect(queue[k]) - target) < Math.abs(aspect(queue[best]) - target)) best = k
+// Shows the photos from `start` on. With `fade`, the page waits for all of its
+// photos and then fades in over the current one.
+async function showPage(start: number, fade = false, force = false) {
+  if (!rowsEl.clientWidth || !photos.length) return
+  const run = ++pageRun
+  clearTimeout(turnTimer)
+  turning = fade
+  lastWidth = rowsEl.clientWidth
+  const { el, shown } = buildPage(start, fade)
+  rowsEl.append(el)
+  const images = [...el.querySelectorAll('img')]
+  images.forEach((image, i) => { image.src = photoSrcForWidth(shown[i], coverWidth(shown[i], image.parentElement!)) })
+  if (fade) {
+    await Promise.all(images.map(image => image.decode().catch(() => {})))
+    if (run !== pageRun) {
+      el.remove()
+      return
+    }
+    turning = false
+    if (paused() && !force) {
+      el.remove()
+      return
+    }
+    el.classList.add('is-in')
+    setTimeout(() => { while (el.previousElementSibling) el.previousElementSibling.remove() }, 800)
+  } else {
+    rowsEl.replaceChildren(el)
+    banner.classList.add('is-ready')
   }
-  const next = queue.splice(best, 1)[0]
-  const prev = shown[i]
-  const el = new Image()
-  el.alt = altText()
-  el.decoding = 'async'
-  el.className = 'ab-banner__next'
-  el.onload = () => {
-    tile.append(el)
-    requestAnimationFrame(() => el.classList.add('is-in'))
-    setTimeout(() => {
-      tile.querySelectorAll('img').forEach(old => { if (old !== el) old.remove() })
-      el.className = 'fade-in is-loaded'
-    }, 700)
-  }
-  el.src = photoSrcForWidth(next, coverWidth(next, tile))
-  shown[i] = next
-  tile.dataset.id = next.id
-  queue.push(prev)
+  page = el
+  pageStart = start
+  pageCount = shown.length
 }
 
 function schedule() {
-  clearTimeout(swapTimer)
-  if (motionOff() || !visible || hovering || document.hidden || gallery.classList.contains('is-open')) return
-  swapTimer = window.setTimeout(() => { swap(); schedule() }, SWAP_MS)
+  clearTimeout(turnTimer)
+  if (turning || paused() || pageCount >= photos.length) return
+  turnTimer = window.setTimeout(async () => {
+    await showPage((pageStart + pageCount) % photos.length, true)
+    schedule()
+  }, TURN_MS)
 }
 
 new IntersectionObserver(entries => {
@@ -132,7 +142,7 @@ let resizeTimer = 0
 new ResizeObserver(() => {
   clearTimeout(resizeTimer)
   resizeTimer = window.setTimeout(() => {
-    if (Math.abs(rowsEl.clientWidth - lastWidth) > 40) renderBanner()
+    if (Math.abs(rowsEl.clientWidth - lastWidth) > 40) showPage(pageStart).then(schedule)
   }, 150)
 }).observe(rowsEl)
 
@@ -141,7 +151,7 @@ banner.addEventListener('click', e => {
   openGallery(id)
 })
 
-// ── Gallery: every photo in justified rows, newest first ────────────────────
+// ── Gallery: every photo in justified rows, same order ─────────────────────
 let galleryOrder: Photo[] = []
 let galleryWidth = 0
 
@@ -257,16 +267,17 @@ new ResizeObserver(() => {
 
 // ── Start: the list built into the page, then the live one ──────────────────
 setCount()
-renderBanner()
+showPage(0)
 schedule()
 
 ;(window as any).afterLoad(async () => {
   const live = await fetchPublic()
   if (!live) return
-  const next = (toList(live) as Photo[]).sort(byNewest)
+  const next = (toList(live) as Photo[]).sort(byOrder)
   const key = (list: Photo[]) => list.map(p => `${p.id}:${p.t}:${p.w}`).join()
   if (key(next) === key(photos)) return
   photos = next
   setCount()
-  renderBanner()
+  await showPage(0, !!page && !motionOff(), true)
+  schedule()
 })

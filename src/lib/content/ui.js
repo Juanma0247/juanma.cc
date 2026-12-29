@@ -3,7 +3,8 @@ import { getDatabase, ref, onValue, update } from 'firebase/database'
 import { getStorage } from 'firebase/storage'
 import { FIREBASE_CONFIG, isAllowed } from '../notes/config.js'
 import { icon, GOOGLE } from '../notes/icons.js'
-import { PATHS, photoSrc, publicEntry, toList } from './photos.js'
+import { byOrder, PATHS, photoSrc, publicEntry, toList } from './photos.js'
+import { createReorder } from './reorder.js'
 import { uploadPhoto, deleteFiles } from './upload.js'
 import { t } from './i18n.js'
 
@@ -13,11 +14,11 @@ const LS_CACHE = 'jm-content-photos'
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const shotKey = name => name.match(/(\d{8})_(\d{6})/)?.slice(1).join('_')
 const sameShot = (id, name) => !!shotKey(name) && shotKey(id) === shotKey(name)
-const byDate = (a, b) => (b.taken || b.added || 0) - (a.taken || a.added || 0)
 
 // Content: the photos of the About me collage. Each one is shown or hidden on
 // the site; the public list (content/public/photos) is rewritten in the same
-// atomic update as the flag, so the site never sees a half-applied change.
+// atomic update as the flag or the order, so the site never sees a
+// half-applied change.
 export function mountContent(root, opts) {
   const { firebaseApp, signIn, onHome = null } = opts
   const auth = getAuth(firebaseApp)
@@ -115,11 +116,31 @@ export function mountContent(root, opts) {
     return changes
   }
 
+  // Drops a photo next to its new neighbours in the current view; with a
+  // filter on, the photos out of view keep their place around it.
+  function movePhoto(id, prevId, nextId) {
+    const moved = photos.find(p => p.id === id)
+    if (!moved) return
+    const list = photos.filter(p => p !== moved)
+    const prev = list.findIndex(p => p.id === prevId)
+    const next = list.findIndex(p => p.id === nextId)
+    if (prev < 0 && next < 0) return
+    list.splice(prev >= 0 ? prev + 1 : next, 0, moved)
+    const changes = {}
+    list.forEach((p, pos) => {
+      if (p.pos === pos) return
+      changes[`${PATHS.photos}/${p.id}/pos`] = pos
+      if (p.visible) changes[`${PATHS.public}/${p.id}/pos`] = pos
+    })
+    photos = list.map((p, pos) => ({ ...p, pos }))
+    save(changes)
+  }
+
   function tileHtml(p) {
     const state = p.visible ? 'isShown' : 'isHidden'
     return `
       <div class="ct-tile${p.visible ? '' : ' is-off'}" data-id="${esc(p.id)}">
-        <button class="ct-tile__toggle" data-act="toggle" aria-pressed="${p.visible ? 'true' : 'false'}" aria-label="${esc(t(state))}">
+        <button class="ct-tile__toggle" data-act="toggle" aria-pressed="${p.visible ? 'true' : 'false'}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown" aria-label="${esc(t(state))}">
           <img src="${esc(photoSrc(p, 's'))}" alt="" loading="lazy" decoding="async" draggable="false">
           <span class="ct-tile__state">${icon(p.visible ? 'eye' : 'eyeOff')}</span>
         </button>
@@ -130,7 +151,21 @@ export function mountContent(root, opts) {
       </div>`
   }
 
+  // Tiles that did not change keep their element, so their photo never blinks.
+  const tileEls = new Map()
+  function tileEl(p) {
+    const html = tileHtml(p)
+    const known = tileEls.get(p.id)
+    if (known?.html === html) return known.el
+    const box = document.createElement('template')
+    box.innerHTML = html.trim()
+    const el = box.content.firstElementChild
+    tileEls.set(p.id, { html, el })
+    return el
+  }
+
   function render() {
+    if (reorder.active()) return
     const shown = photos.filter(p => p.visible).length
     root.querySelector('[data-count="all"]').textContent = photos.length
     root.querySelector('[data-count="shown"]').textContent = shown
@@ -139,9 +174,20 @@ export function mountContent(root, opts) {
     const list = photos.filter(p => filter === 'all' || (filter === 'shown' ? p.visible : !p.visible))
     const uploading = [...pending.values()].map(u => `
       <div class="ct-tile is-uploading"><div class="ct-tile__progress" style="--p:${u.progress}"></div></div>`).join('')
-    els.grid.innerHTML = uploading + list.map(tileHtml).join('')
+    els.grid.querySelectorAll('.is-uploading').forEach(el => el.remove())
+    els.grid.insertAdjacentHTML('afterbegin', uploading)
+    const next = list.map(tileEl)
+    const wanted = new Set(next)
+    els.grid.querySelectorAll('[data-id]').forEach(el => { if (!wanted.has(el)) el.remove() })
+    next.forEach((el, i) => {
+      const at = els.grid.children[pending.size + i]
+      if (at !== el) els.grid.insertBefore(el, at ?? null)
+    })
+    for (const id of tileEls.keys()) if (!photos.some(p => p.id === id)) tileEls.delete(id)
     els.empty.hidden = list.length > 0 || pending.size > 0
   }
+
+  const reorder = createReorder(els.grid, $('.ct-scroll'), { ignore: '.ct-tile__tools', onDrop: movePhoto, onEnd: render })
 
   // ---------- upload ----------
   async function uploadFiles(files) {
@@ -160,6 +206,7 @@ export function mountContent(root, opts) {
         // date in the file name) is replaced, keeping whether it is visible.
         const twin = photos.find(p => p.cld && (Math.abs((p.taken ?? 0) - record.taken) < 2000 || sameShot(p.id, file.name)))
         const photo = { ...record, visible: twin ? twin.visible !== false : true }
+        if (twin?.pos != null) photo.pos = twin.pos
         const changes = { [`${PATHS.photos}/${id}`]: photo, [`${PATHS.public}/${id}`]: photo.visible ? publicEntry(photo) : null, [PATHS.updated]: Date.now() }
         if (twin) Object.assign(changes, { [`${PATHS.photos}/${twin.id}`]: null, [`${PATHS.public}/${twin.id}`]: null })
         await update(ref(db), changes)
@@ -256,7 +303,7 @@ export function mountContent(root, opts) {
     root.dataset.status = 'loading'
     unsub = onValue(ref(db, PATHS.photos), snap => {
       root.dataset.status = 'synced'
-      photos = toList(snap.val()).sort(byDate)
+      photos = toList(snap.val()).sort(byOrder)
       try { localStorage.setItem(LS_CACHE, JSON.stringify(photos)) } catch {}
       render()
     }, () => { root.dataset.status = 'error' })
@@ -277,6 +324,7 @@ export function mountContent(root, opts) {
   const unsubAuth = onAuthStateChanged(auth, user => {
     if (!user || !isAllowed(user)) {
       stop()
+      reorder.cancel()
       photos = []
       try { localStorage.removeItem(LS_USER); localStorage.removeItem(LS_CACHE) } catch {}
       showGate(user ? 'unauthorized' : 'signedout')
@@ -288,12 +336,14 @@ export function mountContent(root, opts) {
 
   return {
     back() {
+      if (reorder.active()) { reorder.cancel(); return true }
       if (!els.viewer.hidden) { els.viewer.hidden = true; return true }
       return false
     },
     flush() {},
     destroy() {
       stop()
+      reorder.destroy()
       unsubAuth()
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('langchanged', onLang)

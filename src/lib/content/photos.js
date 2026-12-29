@@ -76,27 +76,25 @@ export function publicEntry(photo) {
   const entry = { w: photo.w, h: photo.h, t: photo.taken || photo.added || 0 }
   if (photo.cld) entry.cld = photo.cld
   else entry.u = photo.u
+  if (photo.pos != null) entry.pos = photo.pos
   return entry
 }
 
-// Newest first.
-export function byNewest(a, b) {
-  return (b.t ?? 0) - (a.t ?? 0)
+// The order set by hand in Content (`pos`). Photos without a place yet (just
+// uploaded) go first, newest first. Works on full records and public entries.
+export function byOrder(a, b) {
+  const pa = a.pos ?? -Infinity
+  const pb = b.pos ?? -Infinity
+  if (pa !== pb) return pa - pb
+  return shotTime(b) - shotTime(a)
 }
+
+const shotTime = photo => photo.t || photo.taken || photo.added || 0
 
 export function toList(obj) {
   return Object.entries(obj ?? {})
     .filter(([, p]) => p && p.w > 0 && p.h > 0)
     .map(([id, p]) => ({ id, ...p }))
-}
-
-export function shuffle(list) {
-  const out = list.slice()
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
 }
 
 export const aspect = photo => photo.w / photo.h
