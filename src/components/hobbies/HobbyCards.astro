@@ -1,0 +1,28 @@
+---
+import Bi from '../Bi.astro'
+import { HOBBIES, HOBBIES_BASE } from '../../data/about/hobbies'
+import { cld, cldSrcset } from '../../lib/core/cld'
+import { mediaHtml } from '../../lib/hobbies/view.js'
+
+interface Props { now: any, heading?: 'h2' | 'h3' }
+const { now, heading: Heading = 'h2' } = Astro.props
+const palace = '/img/hobbies/palace-pink.png'
+---
+<div class="hb-cards" data-hb-cards>
+  {HOBBIES.map(h => {
+    const media = h.id === 'minecraft' ? '' : mediaHtml(h.id, now)
+    return (
+      <a class={`hb-card hb-card--${h.id}`} href={`${HOBBIES_BASE}/${h.id}`} data-hobby={h.id} hidden={h.id === 'movies' && !media}>
+        <span class="hb-card__media" data-hb-media={h.id === 'minecraft' ? undefined : h.id}>
+          {h.id === 'minecraft'
+            ? <img src={cld(palace, 'f_auto,q_auto,w_640')} srcset={cldSrcset(palace, [360, 640, 960, 1280], 'f_auto,q_auto')} sizes="(max-width: 40rem) 92vw, 30rem" alt="" loading="lazy" decoding="async" />
+            : <Fragment set:html={media} />}
+        </span>
+        <span class="hb-card__text">
+          <Heading class="hb-card__title"><Bi t={h.title} /></Heading>
+          <Bi class="hb-card__summary" t={h.summary} />
+        </span>
+      </a>
+    )
+  })}
+</div>

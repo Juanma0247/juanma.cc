@@ -5,12 +5,17 @@ export const PATHS = {
   stats: 'music/stats',
   trash: 'music/trash',
   storage: 'music',
+  // What the visitors of the site can read (see publish.js).
+  public: 'music/public',
 }
 
 export const LIMITS = {
   audioBytes: 60 * 1024 * 1024,
   coverPx: 800,
 }
+
+// Length of the ranking of best rated songs.
+export const TOP = 10
 
 export const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg', 'audio/flac', 'audio/wav', 'audio/webm']
 

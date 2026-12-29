@@ -12,6 +12,12 @@ env:
     availability:
       - RUNTIME
 
+  # Key of the film database, only read by /api/movies (Secret Manager).
+  - variable: TMDB_TOKEN
+    secret: TMDB_TOKEN
+    availability:
+      - RUNTIME
+
   # Cloudinary — only the (public) cloud name is needed to DELIVER images.
   # Set it to your cloud name to serve /img/* from Cloudinary's CDN instead of
   # the app host. Leave empty to keep serving images locally.

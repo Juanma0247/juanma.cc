@@ -178,20 +178,18 @@ export const AREAS: Area[] = [
       'Explico lo técnico para que puedas decidir bien, enseño y cumplo lo que prometo.',
     ),
     detail: t(
-      'I explain technical problems in simple words so that others can decide. I have been a university tutor and teaching assistant, and I coordinate projects with teams. Marathons and mountains leave me discipline: I prioritize, meet deadlines and finish what I start.',
-      'Explico problemas técnicos con palabras sencillas para que otros puedan decidir. He sido monitor y tutor universitario, y coordino proyectos con equipos. La maratón y la montaña me dejan disciplina: priorizo, cumplo fechas y termino lo que empiezo.',
+      'I explain technical problems in simple words so that others can decide. I have been a university tutor and teaching assistant, and I coordinate projects with teams. I prioritize, meet deadlines and finish what I start.',
+      'Explico problemas técnicos con palabras sencillas para que otros puedan decidir. He sido monitor y tutor universitario, y coordino proyectos con equipos. Priorizo, cumplo fechas y termino lo que empiezo.',
     ),
     points: [
       t('Communication with clients and users, with patience and honesty.', 'Comunicación con clientes y usuarios, con paciencia y sinceridad.'),
       t('University tutoring and teaching assistance.', 'Monitorías y tutorías universitarias.'),
       t('Technical leadership of projects and teams.', 'Liderazgo técnico de proyectos y equipos.'),
       t('Organizing my own work: priorities, estimates and deadlines.', 'Organización de mi trabajo: prioridades, tiempos y fechas.'),
-      t('Outside the code: marathons, hiking, and Minecraft farms and mechanisms.', 'Fuera del código: maratones, senderismo, y granjas y mecanismos de Minecraft.'),
     ],
     evidence: [
       { label: t('El Cóndor (lead)', 'El Cóndor (líder)'), href: '/projects/built/el-condor' },
       { label: t('Crop diagnosis (team of 4)', 'Diagnóstico de cultivos (equipo de 4)'), href: '/projects/built/diagnostico-cultivos' },
-      { label: t('Minecraft coordinates', 'Coordenadas de Minecraft'), href: '/tools/minecraft-coords' },
     ],
   },
 ]

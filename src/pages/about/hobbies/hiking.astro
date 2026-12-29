@@ -1,0 +1,61 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro'
+import Bi from '../../../components/Bi.astro'
+import Icon from '../../../components/Icon.astro'
+import { HIKING, HOBBIES_BASE } from '../../../data/about/hobbies'
+import { fetchPublic, photoSrc, photoSrcset } from '../../../lib/content/photos.js'
+import { byDate, photosHtml } from '../../../lib/hobbies/view.js'
+
+const photos = (await fetchPublic(8000)) ?? {}
+const hero = byDate(photos).find(p => p.w > p.h)
+---
+
+<MainLayout title="Hiking and trail running" titleKey="hobbies.hiking" titleHref={HOBBIES_BASE} i18nRuntime={false} description={HIKING.lead.es}>
+  <article class="hb hb-page">
+    <header class="hb-hero">
+      {hero && <img class="hb-hero__img" src={photoSrc(hero, 'm')} srcset={photoSrcset(hero)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" onerror="this.remove()" />}
+      <div class="hb-hero__text">
+        <h1 data-i18n="hobbies.hiking">Hiking and trail running</h1>
+        <Bi class="hb-lead" as="p" t={HIKING.lead} />
+      </div>
+    </header>
+
+    <dl class="hb-facts">
+      {HIKING.facts.map(f => <div><dt><Bi t={f.label} /></dt><dd><Bi t={f.value} /></dd></div>)}
+    </dl>
+
+    <div class="hb-stories">
+      {HIKING.sections.map(s => (
+        <section>
+          <h2><Bi t={s.title} /></h2>
+          <Bi as="p" t={s.text} />
+        </section>
+      ))}
+    </div>
+
+    <a class="hb-dream" href={HIKING.dream.href} target="_blank" rel="noopener">
+      <span class="hb-dream__icon"><Icon name="flag" /></span>
+      <span>
+        <Bi class="hb-dream__title" t={HIKING.dream.title} />
+        <Bi class="hb-dream__text" t={HIKING.dream.text} />
+      </span>
+      <Icon name="arrow-up-right" />
+    </a>
+
+    <section class="hb-section" aria-labelledby="hb-photos">
+      <div class="hb-section__head">
+        <h2 id="hb-photos"><Bi t={{ en: 'On the trail', es: 'En el camino' }} /></h2>
+        <a class="btn is-sm" href="/about#photos"><Bi t={{ en: 'See all photos', es: 'Ver todas las fotos' }} /></a>
+      </div>
+      <div class="hb-photos" data-hb-photos set:html={photosHtml(photos)} />
+    </section>
+  </article>
+</MainLayout>
+
+<style is:global>
+  @import '../../../styles/sections/hobbies.css';
+</style>
+
+<script>
+  import '../../../scripts/about/hobbies'
+</script>

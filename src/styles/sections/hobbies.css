@@ -1,0 +1,121 @@
+/* Hobbies and interests (/about/hobbies and its block in /about). */
+.hb [data-lang="es"] { display: none; }
+html[lang="es"] .hb [data-lang="es"] { display: revert; }
+html[lang="es"] .hb [data-lang="en"] { display: none; }
+
+.hb h2, .hb h3 { margin: 0; padding: 0; text-align: left; text-indent: 0; }
+.hb h2 { font-size: 1.35rem; line-height: 1.3; }
+.hb-page { max-width: 71rem; margin: 0 auto; padding: 1.5rem 1.5rem 3.5rem; }
+.hb-head { margin-bottom: 2rem; }
+.hb-head h1, .hb-hero h1 { margin: 0 0 0.75rem; font-size: clamp(1.75rem, 4.5vw, 2.6rem); line-height: 1.15; }
+.hb-lead { max-width: 46rem; margin: 0; font-size: 1.1rem; line-height: 1.65; }
+.hb-section { margin-bottom: 2.75rem; }
+.hb-section > h2 { margin-bottom: 1rem; }
+.hb-section__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.hb-note { margin: -0.4rem 0 1.1rem; color: var(--color-soft); }
+
+/* Right now */
+.hb-now { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.85rem; }
+.hb-now__item { display: flex; align-items: center; gap: 0.9rem; min-width: 0; padding: 0.7rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); color: inherit; text-decoration: none; }
+.hb-now__item:hover { background: var(--color-card); border-color: var(--color-line-strong); }
+.hb-now__pic { flex-shrink: 0; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-card); }
+.hb-now__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hb-now__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.hb-now__text small { font-size: 0.82rem; color: var(--color-muted); }
+.hb-now__text b { font-weight: normal; font-family: var(--font-bold); overflow-wrap: anywhere; }
+.hb-now__text i { font-style: normal; font-size: 0.85rem; color: var(--color-soft); }
+
+/* Cards */
+.hb-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.hb-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); color: inherit; text-decoration: none; }
+.hb-card[hidden] { display: none; }
+.hb-card:hover { background: var(--color-card); border-color: var(--color-line-strong); }
+.hb-card__media { display: flex; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-card); }
+.hb-card__media img { display: block; flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.hb-card--music .hb-card__media { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.hb-card--music .hb-card__media img { width: 100%; aspect-ratio: 4 / 9; }
+.hb-card__text { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.15rem 1.2rem; }
+.hb .hb-card__title { font-size: 1.2rem; color: var(--color-primary); }
+.hb-card__summary { line-height: 1.5; color: var(--color-soft); }
+.hb-cards:not(:has(.hb-card--movies:not([hidden]))) .hb-card--hiking { grid-column: 1 / -1; }
+.hb-cards:not(:has(.hb-card--movies:not([hidden]))) .hb-card--hiking .hb-card__media { aspect-ratio: 21 / 8; }
+
+/* Hero */
+.hb-hero { display: grid; margin-bottom: 1.75rem; }
+.hb-hero__img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: var(--radius-card); margin-bottom: 1.5rem; background: var(--color-card); }
+
+.hb-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin: 0 0 2.25rem; }
+.hb-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.15rem; padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); }
+.hb-facts dd { margin: 0; font-family: var(--font-bold); font-size: 1.35rem; color: var(--color-primary); }
+.hb-facts dt { font-size: 0.9rem; color: var(--color-soft); }
+
+.hb-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2.5rem; margin-bottom: 2.5rem; }
+.hb-stories h2 { margin-bottom: 0.45rem; font-size: 1.15rem; }
+.hb-stories p { margin: 0; line-height: 1.7; }
+
+.hb-dream { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.75rem; padding: 1.1rem 1.25rem; border: 1px solid var(--color-tint-line); border-radius: var(--radius-card); background: var(--color-tint); color: inherit; text-decoration: none; }
+.hb-dream > span:nth-child(2) { flex: 1; min-width: 0; }
+.hb-dream__icon { color: var(--color-primary); line-height: 0; }
+.hb-dream svg { flex-shrink: 0; }
+.hb-dream__title { display: block; font-family: var(--font-bold); }
+.hb-dream__text { display: block; margin-top: 0.15rem; line-height: 1.5; }
+
+/* Rows of photos: each one takes the width its shape asks for. */
+.hb-photos { display: flex; flex-wrap: wrap; gap: 2px; border-radius: var(--radius-card); overflow: hidden; }
+.hb-photos::after { content: ''; flex: 1000 1 0; }
+.hb-photos figure { flex: calc(var(--r) * 100) 1 calc(var(--r) * 15rem); margin: 0; background: var(--color-card); }
+.hb-photos figure:empty { display: none; }
+.hb-photos img { display: block; width: 100%; height: 100%; max-height: 24rem; aspect-ratio: var(--r); object-fit: cover; }
+
+/* Farms: the renders are dark, so they always sit on the sky of the game. */
+.hb-farms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.hb-farm { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); color: inherit; text-decoration: none; }
+.hb-farm:hover { background: var(--color-card); border-color: var(--color-line-strong); }
+.hb-farm__pic { position: relative; display: block; aspect-ratio: 4 / 3; background: linear-gradient(#78a7ff, #b9d2ff); }
+.hb-farm__pic img { position: absolute; inset: 1rem; width: calc(100% - 2rem); height: calc(100% - 2rem); object-fit: contain; }
+.hb-farm__play { position: absolute; right: 0.7rem; bottom: 0.7rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgba(0, 0, 0, 0.65); color: #fff; }
+.hb-farm__play svg { width: 1rem; height: 1rem; }
+.hb .hb-farm h3 { padding: 0.9rem 1.1rem 0; font-size: 1.1rem; }
+.hb-farm p { margin: 0; padding: 0.25rem 1.1rem 1.1rem; line-height: 1.5; color: var(--color-soft); }
+.hb-farm__note { display: block; font-size: 0.88rem; color: var(--color-muted); }
+
+.hb-palaces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.hb-palaces figure { margin: 0; }
+.hb-palaces img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-card); }
+.hb-palaces figcaption { margin-top: 0.5rem; font-size: 0.92rem; color: var(--color-soft); }
+.hb-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* Films and series (lib/movies): the tokens its styles read in Space. */
+.mv-public { --nt-fg: var(--color-text); --nt-primary: var(--color-primary); --nt-muted: var(--color-muted); --nt-soft: var(--color-soft); --nt-line: var(--color-line); --nt-hover: var(--color-hover); --nt-accent: var(--color-tint); --nt-mono: var(--font-mono); --nt-ui: var(--font-ui); }
+.mv-public .mv-tabs { padding: 0; border: 0; }
+.mv-public button { box-shadow: none; }
+
+/* Block in /about */
+.ab-hobbies { border-top: 1px solid var(--color-line); padding: 2.5rem 0; scroll-margin-top: 4rem; }
+.ab-hobbies .hb-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.25rem; }
+.ab-hobbies .hb-cards:not(:has(.hb-card--movies:not([hidden]))) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab-hobbies .hb-cards .hb-card--hiking { grid-column: auto !important; }
+.ab-hobbies .hb-card .hb-card__media { aspect-ratio: 4 / 3 !important; }
+.ab-hobbies .hb-card--music .hb-card__media { grid-template-columns: repeat(2, 1fr); }
+.ab-hobbies .hb-card--music .hb-card__media img { aspect-ratio: 4 / 3; }
+.ab-hobbies .hb-card__title { font-size: 1.05rem; }
+.ab-hobbies .hb-card__summary { font-size: 0.92rem; }
+.ab-hobbies .section-label { margin-bottom: 0.75rem; }
+.ab-hobbies .hb-lead { margin-bottom: 1.5rem; font-size: 1.05rem; }
+
+@media (max-width: 52rem) {
+  .ab-hobbies .hb-cards, .ab-hobbies .hb-cards:not(:has(.hb-card--movies:not([hidden]))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-farms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 39.99rem) {
+  .hb-page { padding: 1rem 1rem 2.5rem; }
+  .hb-cards, .hb-stories, .hb-palaces { grid-template-columns: minmax(0, 1fr); }
+  .hb-hero__img { aspect-ratio: 4 / 3; }
+  .hb-cards:not(:has(.hb-card--movies:not([hidden]))) .hb-card--hiking .hb-card__media { aspect-ratio: 16 / 9; }
+  .hb-farms { gap: 0.7rem; }
+  .hb-farm__pic img { inset: 0.6rem; width: calc(100% - 1.2rem); height: calc(100% - 1.2rem); }
+  .hb .hb-farm h3 { padding: 0.7rem 0.8rem 0; font-size: 1rem; }
+  .hb-farm p { padding: 0.2rem 0.8rem 0.9rem; font-size: 0.9rem; }
+  .ab-hobbies .hb-card__text { padding: 0.8rem 0.85rem 0.95rem; }
+}

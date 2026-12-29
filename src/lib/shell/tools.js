@@ -20,6 +20,14 @@ export const TOOLS = [
     icon: '<path d="M16.5 2.4a.75.75 0 0 1 .9.73v10.12a2.75 2.75 0 1 1-1.5-2.45V6.07L8 7.64v7.61a2.75 2.75 0 1 1-1.5-2.45V4.75a.75.75 0 0 1 .6-.73l9.4-1.62Z"/>',
   },
   {
+    id: 'movies',
+    platforms: ['web', 'android', 'desktop'],
+    web: '/space/movies',
+    name: { en: 'Movies', es: 'Cine' },
+    desc: { en: 'Films and series: seen, recommended and to watch', es: 'Películas y series: vistas, recomendadas y por ver' },
+    icon: '<path d="M4 3.5A1.5 1.5 0 0 0 2.5 5v10A1.5 1.5 0 0 0 4 16.5h12a1.5 1.5 0 0 0 1.5-1.5V5A1.5 1.5 0 0 0 16 3.5H4Zm.25 1.75h1.5a.5.5 0 0 1 .5.5v1.1a.5.5 0 0 1-.5.5h-1.5v-2.1Zm0 3.7h1.5a.5.5 0 0 1 .5.5v1.1a.5.5 0 0 1-.5.5h-1.5v-2.1Zm0 3.7h1.5a.5.5 0 0 1 .5.5v1.1a.5.5 0 0 1-.5.5h-1.5v-2.1Zm11.5-7.4v2.1h-1.5a.5.5 0 0 1-.5-.5v-1.1a.5.5 0 0 1 .5-.5h1.5Zm0 3.7v2.1h-1.5a.5.5 0 0 1-.5-.5v-1.1a.5.5 0 0 1 .5-.5h1.5Zm0 3.7v2.1h-1.5a.5.5 0 0 1-.5-.5v-1.1a.5.5 0 0 1 .5-.5h1.5ZM8.75 7.6a.5.5 0 0 1 .76-.43l3.3 2.4a.5.5 0 0 1 0 .86l-3.3 2.4a.5.5 0 0 1-.76-.43V7.6Z" fill-rule="evenodd"/>',
+  },
+  {
     id: 'library',
     platforms: ['web', 'android', 'desktop'],
     web: '/space/library',

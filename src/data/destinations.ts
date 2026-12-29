@@ -18,6 +18,11 @@ const SECTIONS: Destination[] = [
   { label: 'Contact',  value: '/contact',  group: 'Sections' },
   { label: 'Private chat', value: '/chat',  group: 'Sections' },
   { label: 'About me', value: '/about',    group: 'Sections' },
+  { label: 'Hobbies', value: '/about/hobbies', group: 'Sections' },
+  { label: 'Hobbies · Hiking', value: '/about/hobbies/hiking', group: 'Sections' },
+  { label: 'Hobbies · Minecraft', value: '/about/hobbies/minecraft', group: 'Sections' },
+  { label: 'Hobbies · Films', value: '/about/hobbies/movies', group: 'Sections' },
+  { label: 'Hobbies · Music', value: '/about/hobbies/music', group: 'Sections' },
   { label: 'Accessibility', value: '/accessibility', group: 'Sections' },
   { label: 'Brand',    value: '/brand',    group: 'Sections' },
 ]

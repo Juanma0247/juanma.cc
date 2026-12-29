@@ -27,6 +27,7 @@ export interface I18n {
   tags: Record<string, string>
   cardTitles: Record<string, string>
   // Full page names for the navbar and the browser tab.
+  hobbies: Record<string, string>
   pageNames: Record<string, string>
   // Dynamic text rendered by the interactive project/tool JS (public/js/lib).
   // Keyed by project; values may be strings or string arrays.
@@ -203,6 +204,7 @@ export interface I18n {
     library: string
     routine: string
     content: string
+    movies: string
     intro: string
     settingsTitle: string
     web: {
@@ -566,6 +568,13 @@ export const en: I18n = {
     mechanics: 'Mechanics',
     simulation: 'Simulation',
     networking: 'Networking',
+  },
+  hobbies: {
+    title: 'Hobbies and interests',
+    hiking: 'Hiking and trail running',
+    minecraft: 'Minecraft',
+    movies: 'Films and series',
+    music: 'Music',
   },
   pageNames: {
     'fisica-mecanica': 'Classical Mechanics',
@@ -1613,6 +1622,7 @@ export const en: I18n = {
     library: 'Library',
     routine: 'Routine',
     content: 'Content',
+    movies: 'Movies',
     intro: 'Your personal area — private data and tools. Requires an authorized account.',
     settingsTitle: 'Web settings',
     web: {

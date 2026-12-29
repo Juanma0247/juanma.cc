@@ -1,0 +1,73 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro'
+import Bi from '../../../components/Bi.astro'
+import Icon from '../../../components/Icon.astro'
+import { HOBBIES_BASE, MINECRAFT } from '../../../data/about/hobbies'
+import { cld, cldSrcset } from '../../../lib/core/cld'
+
+const src = (name: string) => `/img/hobbies/${name}.png`
+const T = 'f_auto,q_auto'
+const [hero, ...rest] = MINECRAFT.palaces
+---
+
+<MainLayout title="Minecraft" titleKey="hobbies.minecraft" titleHref={HOBBIES_BASE} i18nRuntime={false} description={MINECRAFT.lead.es}>
+  <article class="hb hb-page">
+    <header class="hb-hero">
+      <img class="hb-hero__img" src={cld(src(hero.img), `${T},w_1200`)} srcset={cldSrcset(src(hero.img), [480, 800, 1200, 1920], T)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" />
+      <div class="hb-hero__text">
+        <h1 data-i18n="hobbies.minecraft">Minecraft</h1>
+        <Bi class="hb-lead" as="p" t={MINECRAFT.lead} />
+      </div>
+    </header>
+
+    <section class="hb-section" aria-labelledby="hb-farms">
+      <div class="hb-section__head">
+        <h2 id="hb-farms"><Bi t={{ en: 'Farms', es: 'Granjas' }} /></h2>
+        <a class="btn is-sm" href={MINECRAFT.channel} target="_blank" rel="noopener"><Bi t={{ en: 'More on my channel', es: 'Más en mi canal' }} /><Icon name="arrow-up-right" /></a>
+      </div>
+      <Bi class="hb-note" as="p" t={{ en: 'I designed these on my own or with other players. Tap one to see it working.', es: 'Las diseñé solo o con otros jugadores. Toca una para verla funcionando.' }} />
+      <div class="hb-farms">
+        {MINECRAFT.farms.map(f => (
+          <a class="hb-farm" href={f.href} target="_blank" rel="noopener">
+            <span class="hb-farm__pic">
+              <img src={cld(src(f.img), `${T},w_480`)} srcset={cldSrcset(src(f.img), [320, 480, 800], T)} sizes="(max-width: 40rem) 90vw, 20rem" alt="" loading="lazy" decoding="async" />
+              <span class="hb-farm__play"><Icon name="play" /></span>
+            </span>
+            <h3><Bi t={f.name} /></h3>
+            <p><Bi t={f.rate} />{f.note && <Bi class="hb-farm__note" t={f.note} />}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="hb-stories">
+      {[MINECRAFT.proud, MINECRAFT.style].map(s => (
+        <section>
+          <h2><Bi t={s.title} /></h2>
+          <Bi as="p" t={s.text} />
+        </section>
+      ))}
+    </div>
+
+    <section class="hb-section" aria-labelledby="hb-palaces">
+      <h2 id="hb-palaces"><Bi t={{ en: 'Palaces', es: 'Palacios' }} /></h2>
+      <div class="hb-palaces">
+        {rest.map(p => (
+          <figure>
+            <img src={cld(src(p.img), `${T},w_800`)} srcset={cldSrcset(src(p.img), [480, 800, 1200, 1920], T)} sizes="(max-width: 40rem) 92vw, 33rem" width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
+            <figcaption><Bi t={p.name} /></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <div class="hb-links">
+      <a class="btn" href="/projects/built/unismp"><Bi t={{ en: 'UNISMP, a server I helped build', es: 'UNISMP, un servidor que ayudé a construir' }} /></a>
+      <a class="btn" href="/tools/minecraft-coords"><Bi t={{ en: 'Coordinate converter', es: 'Conversor de coordenadas' }} /></a>
+    </div>
+  </article>
+</MainLayout>
+
+<style is:global>
+  @import '../../../styles/sections/hobbies.css';
+</style>

@@ -1,7 +1,5 @@
 import { RATING, PLAYBACK } from './config.js'
 
-const LS_KEY = 'jm-music-player'
-
 function shuffled(list) {
   const a = [...list]
   for (let i = a.length - 1; i > 0; i--) {
@@ -43,11 +41,12 @@ export function webMediaSession() {
 }
 
 export class Player {
-  constructor({ library, resolveSrc = t => t.url, resolveCover = t => t.cover, mediaSession = webMediaSession() }) {
+  constructor({ library, resolveSrc = t => t.url, resolveCover = t => t.cover, mediaSession = webMediaSession(), storageKey = 'jm-music-player' }) {
     this.library = library
     this.resolveSrc = resolveSrc
     this.resolveCover = resolveCover
     this.ms = mediaSession
+    this.storageKey = storageKey
     this.audio = new Audio()
     this.audio.preload = 'auto'
     this.listeners = new Set()
@@ -123,7 +122,7 @@ export class Player {
 
   save() {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({
+      localStorage.setItem(this.storageKey, JSON.stringify({
         queue: this.queue, backup: this.backup, index: this.index, manualAhead: this.manualAhead,
         shuffle: this.shuffle, repeat: this.repeat, label: this.label, whole: this.whole,
         position: this.position, positionId: this.queue[this.index] ?? null,
@@ -133,7 +132,7 @@ export class Player {
 
   restore() {
     let s = null
-    try { s = JSON.parse(localStorage.getItem(LS_KEY) || 'null') } catch {}
+    try { s = JSON.parse(localStorage.getItem(this.storageKey) || 'null') } catch {}
     if (!s) return
     this.queue = Array.isArray(s.queue) ? s.queue : []
     this.backup = Array.isArray(s.backup) ? s.backup : null
@@ -298,7 +297,7 @@ export class Player {
       this.ms.setMetadata({
         title: t.title,
         artist: t.artist,
-        artwork: cover ? [{ src: cover, sizes: '800x800', type: 'image/webp' }] : [],
+        artwork: cover ? [{ src: cover, ...(cover.includes('.webp') ? { sizes: '800x800', type: 'image/webp' } : {}) }] : [],
       })
     } catch {}
   }

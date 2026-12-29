@@ -1,6 +1,6 @@
 import { ref, push, set, update, onValue, serverTimestamp, increment } from 'firebase/database'
 import { ref as sref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage'
-import { PATHS, LIMITS, RATING } from './config.js'
+import { PATHS, LIMITS, RATING, TOP } from './config.js'
 import { splitArtists } from './names.js'
 
 const CACHE = { tracks: 'jm-music-tracks', stats: 'jm-music-stats', trash: 'jm-music-trash' }
@@ -155,6 +155,9 @@ export class Library {
     }
   }
 
+  // The best rated songs among those that have already played.
+  top(n = TOP) { return this.sorted('score').filter(x => this.stats[x.id]?.s).slice(0, n) }
+
   titleTaken(title, exceptId = null) {
     const key = title.toLowerCase()
     return this.tracks.find(t => t.id !== exceptId && t.title.toLowerCase() === key) || null
@@ -173,9 +176,9 @@ export class Library {
     return getDownloadURL(task.snapshot.ref)
   }
 
-  // `missing` lists what the song still needs (title, artists, cover): it was
+  // `missing` lists what the song still needs (title, artists, cover, credit): it was
   // saved anyway and every device asks for it when Music opens.
-  async addTrack({ file, title, artists, year = '', duration = 0, cover = null, missing = [] }, onProgress = () => {}) {
+  async addTrack({ file, title, artists, year = '', duration = 0, cover = null, credit = null, missing = [] }, onProgress = () => {}) {
     if (file.size > LIMITS.audioBytes) throw new Error('too-big')
     const id = this.newId()
     const ext = audioExt(file)
@@ -205,16 +208,18 @@ export class Library {
       cover: coverUrl,
       color,
       added: serverTimestamp(),
+      ...(credit ? { credit } : {}),
       ...(missing.length ? { missing } : {}),
     }
     await set(ref(this.db, `${PATHS.tracks}/${id}`), data)
     return { id, url }
   }
 
-  async editTrack(id, { title, artists, year, cover, complete = false }) {
+  async editTrack(id, { title, artists, year, cover, credit, complete = false }) {
     const patch = {}
     if (complete) patch.missing = null
     if (title != null) patch.title = title
+    if (credit) patch.credit = credit
     if (artists) { patch.artists = artists; patch.artist = artists.join(', ') }
     if (year != null) patch.year = String(year)
     if (cover) {

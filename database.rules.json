@@ -78,6 +78,84 @@
             ".validate": "newData.isNumber() && newData.val() >= 0"
           }
         }
+      },
+      "public": {
+        ".read": true,
+        "tracks": {
+          "$id": {
+            ".validate": "newData.hasChildren(['t', 'a'])"
+          }
+        }
+      }
+    },
+    "movies": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'juanmanueldiazgomez247@gmail.com' || auth.token.email == 'judiazgom@unal.edu.co')",
+      "items": {
+        ".read": true,
+        ".indexOn": [
+          "seen"
+        ],
+        "$id": {
+          ".validate": "$id.matches(/^[mt][0-9]{1,9}$/) && newData.hasChildren(['k', 'es', 'en', 'added'])",
+          "k": {
+            ".validate": "newData.val() == 'movie' || newData.val() == 'tv'"
+          },
+          "es": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "en": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "y": {
+            ".validate": "newData.isString() && newData.val().length <= 4"
+          },
+          "p": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "seen": {
+            ".validate": "newData.isNumber()"
+          },
+          "added": {
+            ".validate": "newData.isNumber()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "rec": {
+            ".validate": "newData.val() == true"
+          },
+          "top": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "details": {
+        ".read": true,
+        "$id": {
+          ".validate": "$id.matches(/^[mt][0-9]{1,9}$/)",
+          "es": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "en": {
+            ".validate": "newData.isString() && newData.val().length <= 1500"
+          },
+          "ves": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "ven": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     },
     "library": {

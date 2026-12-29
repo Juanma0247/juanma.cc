@@ -9,6 +9,7 @@ const P = {
   chevronRight: '<path d="m9.5 6 6 6-6 6"/>',
   chevronLeft: '<path d="m14.5 6-6 6 6 6"/>',
   more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/>',

@@ -1,0 +1,32 @@
+---
+import MainLayout from '../../../layouts/MainLayout.astro'
+import Bi from '../../../components/Bi.astro'
+import HobbyCards from '../../../components/hobbies/HobbyCards.astro'
+import { HOBBIES_BASE, INTRO } from '../../../data/about/hobbies'
+import { fetchNow } from '../../../lib/hobbies/now.js'
+import { nowHtml } from '../../../lib/hobbies/view.js'
+
+const now = await fetchNow(8000)
+---
+
+<MainLayout title="Hobbies and interests" titleKey="hobbies.title" titleHref="/about" i18nRuntime={false} description={INTRO.es}>
+  <div class="hb hb-page">
+    <header class="hb-head">
+      <h1 data-i18n="hobbies.title">Hobbies and interests</h1>
+      <Bi class="hb-lead" as="p" t={INTRO} />
+    </header>
+    <section class="hb-section" aria-labelledby="hb-now">
+      <h2 id="hb-now"><Bi t={{ en: 'Right now', es: 'Ahora mismo' }} /></h2>
+      <div class="hb-now" data-hb-now set:html={nowHtml(now, HOBBIES_BASE)} />
+    </section>
+    <HobbyCards now={now} />
+  </div>
+</MainLayout>
+
+<style is:global>
+  @import '../../../styles/sections/hobbies.css';
+</style>
+
+<script>
+  import '../../../scripts/about/hobbies'
+</script>

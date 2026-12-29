@@ -4,6 +4,9 @@ import { getStorage } from 'firebase/storage'
 import { FIREBASE_CONFIG, isAllowed, LIMITS, RATING, PLAYBACK, saveSettings, resetSettings } from './config.js'
 import { t } from './i18n.js'
 import { icon, GOOGLE } from './icons.js'
+import { creditLabel, hasCredit, isLink } from './credits.js'
+import { createPublisher } from './publish.js'
+import { createView, esc, FULL, fmtSize, fmtTime, MINI, readJSON } from './view.js'
 import { Library, collator, jpegCover } from './library.js'
 import { parseMp3, buildMp3, keepRanges, isMp3 } from './mp3.js'
 import { openTrimmer } from './trim.js'
@@ -16,24 +19,11 @@ const LS = { user: 'jm-notes-user', ui: 'jm-music-ui', keys: 'jm-music-keys' }
 const SORTS = ['title', 'title-desc', 'artist', 'recent', 'plays', 'score']
 const SORT_LABEL = { title: 'sortTitle', 'title-desc': 'sortTitleDesc', artist: 'sortArtist', recent: 'sortRecent', plays: 'sortPlays', score: 'sortScore' }
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-const fmtTime = sec => {
-  sec = Math.max(0, Math.floor(sec || 0))
-  const h = Math.floor(sec / 3600)
-  const m = Math.floor((sec % 3600) / 60)
-  const s = String(sec % 60).padStart(2, '0')
-  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
-}
-const fmtSize = b => b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`
 const fmtLong = sec => {
   const m = Math.round((sec || 0) / 60)
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
 }
 const count = (n, one, many) => n === 1 ? t(one) : t(many, { n })
-
-function readJSON(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback } catch { return fallback }
-}
 
 export function mountMusic(root, opts) {
   const {
@@ -43,6 +33,7 @@ export function mountMusic(root, opts) {
     offline = null,
     mediaSession,
     hardKeys = null,
+    api = '',
   } = opts
 
   const auth = getAuth(firebaseApp)
@@ -57,7 +48,7 @@ export function mountMusic(root, opts) {
     gate: newGate(),
     authed: false,
     online: false,
-    tab: ['songs', 'artists', 'queue'].includes(saved.tab) ? saved.tab : 'songs',
+    tab: ['songs', 'top', 'artists', 'queue'].includes(saved.tab) ? saved.tab : 'songs',
     sort: SORTS.includes(saved.sort) ? saved.sort : 'title',
     artist: saved.artist || null,
     query: '',
@@ -65,10 +56,10 @@ export function mountMusic(root, opts) {
     selected: new Set(),
     index: null,
     indexVersion: -1,
-    fullOpen: false,
   }
 
   const library = new Library(db, storage)
+  const publisher = createPublisher(db, library)
   const player = new Player({
     library,
     resolveSrc: track => offline ? offline.src(track) : track.url,
@@ -105,6 +96,7 @@ export function mountMusic(root, opts) {
         </label>
         <nav class="mu-tabs" role="tablist">
           <button role="tab" data-tab="songs" data-t="songs"></button>
+          <button role="tab" data-tab="top" data-t="top"></button>
           <button role="tab" data-tab="artists" data-t="artists"></button>
           <button role="tab" data-tab="queue" data-t="queue"></button>
         </nav>
@@ -118,64 +110,12 @@ export function mountMusic(root, opts) {
         <button class="nt-icon" data-act="sel-delete" data-t-title="delete">${icon('trash')}</button>
         <button class="nt-btn nt-btn--primary mu-selbar__play" data-act="sel-play" data-t-title="playSelection">${icon('play')}<span data-t="playSelection"></span></button>
       </div>
-      <div class="mu-mini" data-mini hidden>
-        <div class="mu-mini__bar"><span data-mini-progress></span></div>
-        <button class="mu-mini__open" data-act="open-full" data-t-aria-label="open">
-          <span class="mu-cover mu-cover--sm" data-mini-cover></span>
-          <span class="mu-mini__text"><b data-mini-title></b><small data-mini-artist></small></span>
-        </button>
-        <div class="mu-mini__wide">
-          <span class="mu-time" data-mini-pos>0:00</span>
-          <input type="range" class="mu-range" min="0" max="1000" value="0" data-mini-seek data-t-aria-label="play" />
-          <span class="mu-time" data-mini-dur>0:00</span>
-        </div>
-        <button class="nt-icon mu-only-wide" data-act="shuffle" data-t-title="shuffle">${icon('shuffle')}</button>
-        <button class="nt-icon mu-only-wide" data-act="prev" data-t-title="prev">${icon('prev')}</button>
-        <button class="nt-icon mu-mini__play" data-act="toggle" data-t-title="play">${icon('play')}</button>
-        <button class="nt-icon" data-act="next" data-t-title="next">${icon('next')}</button>
-        <button class="nt-icon mu-only-wide" data-act="repeat" data-t-title="repeat">${icon('repeat')}</button>
-        <div class="mu-volume mu-only-wide"><button class="nt-icon" data-act="mute" data-t-title="mute" data-vol-icon>${icon('volume')}</button><input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></div>
-      </div>
+      ${MINI}
     </div>
-    <section class="mu-full" data-full hidden aria-modal="true" role="dialog">
-      <div class="mu-full__bg" data-full-bg></div>
-      <div class="mu-full__inner">
-        <header class="mu-full__head">
-          <button class="nt-icon" data-act="close-full" data-t-title="collapse">${icon('chevronDown')}</button>
-          <span class="mu-full__from" data-full-from></span>
-          <button class="nt-icon" data-act="menu-current" data-t-title="more">${icon('more')}</button>
-        </header>
-        <div class="mu-full__art" data-full-art><span class="mu-cover mu-cover--xl" data-full-cover></span></div>
-        <div class="mu-full__meta">
-          <h2 data-full-title></h2>
-          <p class="mu-full__by"><button class="mu-full__artist" data-act="full-artist" data-full-artist></button><span data-full-score></span></p>
-        </div>
-        <div class="mu-full__seek">
-          <input type="range" class="mu-range" min="0" max="1000" value="0" data-full-seek data-t-aria-label="play" />
-          <div class="mu-full__times"><span data-full-pos>0:00</span><span data-full-dur>0:00</span></div>
-        </div>
-        <div class="mu-full__controls">
-          <button class="nt-icon" data-act="shuffle" data-t-title="shuffle">${icon('shuffle')}</button>
-          <button class="nt-icon mu-big" data-act="prev" data-t-title="prev">${icon('prev')}</button>
-          <button class="mu-play" data-act="toggle" data-t-title="play">${icon('play')}</button>
-          <button class="nt-icon mu-big" data-act="next" data-t-title="next">${icon('next')}</button>
-          <button class="nt-icon" data-act="repeat" data-t-title="repeat">${icon('repeat')}</button>
-        </div>
-        <div class="mu-full__extra">
-          <button class="nt-icon" data-act="sleep" data-t-title="sleep">${icon('moon')}</button>
-          <span class="mu-full__sleep" data-full-sleep></span>
-          <button class="mu-upnext" data-act="full-queue" data-full-next hidden></button>
-          <div class="mu-volume mu-full__volume"><button class="nt-icon" data-act="mute" data-t-title="mute" data-vol-icon>${icon('volume')}</button><input type="range" class="mu-range" min="0" max="100" data-volume data-t-aria-label="volume" /></div>
-        </div>
-      </div>
-    </section>
-    <div class="mu-scrim" data-scrim hidden></div>
-    <div class="mu-menu" data-menu hidden role="menu"></div>
+    ${FULL}
     <dialog class="mu-dialog" data-dialog></dialog>
-    <div class="mu-toast" data-toast hidden></div>
     <input type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden data-file-audio />
     <input type="file" accept="image/*" hidden data-file-cover />
-    <span class="nt-sr" aria-live="polite" data-live></span>
   `
 
   const $ = sel => root.querySelector(sel)
@@ -186,56 +126,27 @@ export function mountMusic(root, opts) {
     search: $('[data-search]'),
     clear: $('.mu-search__clear'),
     selbar: $('.mu-selbar'),
-    mini: $('[data-mini]'),
-    full: $('[data-full]'),
-    menu: $('[data-menu]'),
-    scrim: $('[data-scrim]'),
     dialog: $('[data-dialog]'),
-    toast: $('[data-toast]'),
     fileAudio: $('[data-file-audio]'),
     fileCover: $('[data-file-cover]'),
   }
 
-  function applyLabels(scope = root) {
-    scope.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t) })
-    scope.querySelectorAll('[data-t-title]').forEach(el => { el.title = t(el.dataset.tTitle); el.setAttribute('aria-label', t(el.dataset.tTitle)) })
-    scope.querySelectorAll('[data-t-placeholder]').forEach(el => { el.placeholder = t(el.dataset.tPlaceholder) })
-    scope.querySelectorAll('[data-t-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.tAriaLabel)) })
-  }
+  const view = createView({ root, player, library, t, coverSrc, autoOpen: () => !els.shell.hidden })
+  const { applyLabels, toast, cover, scoreTag, renderPlayer, renderTime, openFull, closeFull, openMenu, closeMenu, sleepMenu, setVolume, toggleMute, startDrag } = view
 
   function saveUI() {
     try { localStorage.setItem(LS.ui, JSON.stringify({ tab: state.tab, sort: state.sort, artist: state.artist })) } catch {}
   }
 
-  let toastTimer = 0
-  function toast(msg) {
-    els.toast.textContent = msg
-    els.toast.hidden = false
-    $('[data-live]').textContent = msg
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => { els.toast.hidden = true }, 2600)
-  }
-
   // ---------- covers and rows ----------
-  function cover(track, size = 'sm') {
-    const src = track && coverSrc(track)
-    const bg = track?.color ? ` style="--c:${esc(track.color)}"` : ''
-    const letter = esc((track?.title || '♪')[0])
-    return `<span class="mu-cover mu-cover--${size}"${bg}>${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<i>${letter}</i></span>`
-  }
-
-  function scoreTag(id) {
-    const v = library.score(id)
-    return `<em class="mu-score" style="--s:${Math.round(v * 100)}%">${v.toFixed(2)}</em>`
-  }
-
-  function row(track, i, { removable = false, grip = false, current = false } = {}) {
+  function row(track, i, { removable = false, grip = false, current = false, rank = 0 } = {}) {
     const sel = state.selecting
     const on = state.selected.has(track.id)
     return `
       <div class="mu-row${current ? ' is-current' : ''}${on ? ' is-selected' : ''}" data-row data-id="${track.id}" data-i="${i}">
         ${grip ? `<span class="mu-grip" data-grip>${icon('grip')}</span>` : ''}
         ${sel ? `<span class="mu-check">${icon(on ? 'checkCircle' : 'circle')}</span>` : ''}
+        ${rank ? `<b class="mu-rankno">${rank}</b>` : ''}
         ${cover(track)}
         <span class="mu-row__text">
           <b>${esc(track.title)}</b>
@@ -285,6 +196,17 @@ export function mountMusic(root, opts) {
         <button class="nt-btn nt-btn--ghost mu-sort" data-act="menu-sort">${icon('sort')}<span>${t(SORT_LABEL[state.sort])}</span></button>
       </div>
       <div class="mu-list">${body}</div>`
+  }
+
+  function renderTop() {
+    const list = library.top()
+    visibleIds = list.map(x => x.id)
+    visibleLabel = t('top')
+    if (!list.length) return `<p class="mu-empty">${t('topEmpty')}</p>`
+    return `
+      <div class="mu-bar">${headerActions()}</div>
+      <p class="mu-sub">${t('topDesc')}</p>
+      <div class="mu-list">${list.map((tr, i) => row(tr, i, { rank: i + 1, current: tr.id === player.current?.id })).join('')}</div>`
   }
 
   function renderArtists() {
@@ -361,6 +283,7 @@ export function mountMusic(root, opts) {
     const keep = els.main.scrollTop
     let html
     if (state.query) html = renderSearch()
+    else if (state.tab === 'top') html = renderTop()
     else if (state.tab === 'artists') html = renderArtists()
     else if (state.tab === 'queue') html = renderQueue()
     else html = renderSongs()
@@ -383,225 +306,13 @@ export function mountMusic(root, opts) {
     els.main.scrollTop = 0
   }
 
-  // ---------- player chrome ----------
-  function renderPlayer() {
-    const tr = player.current
-    els.mini.hidden = !tr
-    root.classList.toggle('mu--has-mini', !!tr)
-    const playing = player.playing
-    root.querySelectorAll('[data-act="toggle"]').forEach(b => {
-      b.innerHTML = icon(playing ? 'pause' : 'play')
-      b.title = t(playing ? 'pause' : 'play')
-      b.setAttribute('aria-label', b.title)
-    })
-    root.querySelectorAll('[data-act="shuffle"]').forEach(b => b.classList.toggle('is-on', player.shuffle))
-    root.querySelectorAll('[data-act="repeat"]').forEach(b => {
-      b.classList.toggle('is-on', player.repeat !== 'off')
-      b.innerHTML = icon(player.repeat === 'one' ? 'repeatOne' : 'repeat')
-      b.title = t(player.repeat === 'one' ? 'repeatOne' : player.repeat === 'all' ? 'repeatAll' : 'repeatOff')
-    })
-    if (!tr) { closeFull(); return }
-    if (els.mini.dataset.id !== tr.id) {
-      els.mini.dataset.id = tr.id
-      $('[data-mini-cover]').outerHTML = cover(tr).replace('class="mu-cover', 'data-mini-cover class="mu-cover')
-      $('[data-mini-title]').textContent = tr.title
-      $('[data-mini-artist]').textContent = tr.artist
-      $('[data-full-cover]').outerHTML = cover(tr, 'xl').replace('class="mu-cover', 'data-full-cover class="mu-cover')
-      $('[data-full-title]').textContent = tr.title
-      $('[data-full-artist]').textContent = tr.artist
-      $('[data-full-bg]').style.setProperty('--c', tr.color || 'var(--nt-primary)')
-      root.querySelectorAll('.mu-row.is-current').forEach(r => r.classList.remove('is-current'))
-      root.querySelectorAll(`.mu-row[data-id="${tr.id}"]`).forEach(r => r.classList.add('is-current'))
-    }
-    $('[data-full-from]').textContent = player.label ? t('playingFrom', { name: player.label }) : ''
-    $('[data-full-score]').innerHTML = scoreTag(tr.id)
-    renderUpNext()
-    const sl = $('[data-full-sleep]')
-    sl.textContent = player.sleepEndOfTrack ? t('sleepAtEnd') : player.sleepAt ? t('sleepIn', { n: Math.max(1, Math.round((player.sleepAt - Date.now()) / 60000)) }) : ''
-    root.querySelector('[data-act="sleep"]').classList.toggle('is-on', !!(player.sleepAt || player.sleepEndOfTrack))
-    renderTime()
-    if (!autoOpened && !els.shell.hidden) { autoOpened = true; openFull(true) }
-  }
-
-  // The song that will play after the current one, if any.
-  function upNextTrack() {
-    const q = player.queue
-    if (player.repeat === 'one') return player.current
-    const id = player.index < q.length - 1 ? q[player.index + 1] : player.repeat === 'all' && !player.shuffle ? q[0] : null
-    return id ? library.get(id) : null
-  }
-
-  function renderUpNext() {
-    const box = $('[data-full-next]')
-    const nx = upNextTrack()
-    box.hidden = !nx
-    if (!nx) { box.dataset.id = ''; return }
-    if (box.dataset.id === nx.id) return
-    box.dataset.id = nx.id
-    box.title = `${t('upNext')}: ${nx.title}`
-    box.setAttribute('aria-label', box.title)
-    box.innerHTML = `${cover(nx, 'xs')}<span class="mu-upnext__text"><small>${t('upNext')}</small><b>${esc(nx.title)}</b></span>`
-  }
-
-  const fillRange = input => input.style.setProperty('--p', `${(input.value / (input.max || 100)) * 100}%`)
-
-  let autoOpened = false
-  let seeking = false
-  function renderTime() {
-    const d = player.duration
-    const p = player.position
-    const ratio = d ? p / d : 0
-    $('[data-mini-progress]').style.width = `${ratio * 100}%`
-    if (seeking) return
-    for (const sel of ['[data-full-seek]', '[data-mini-seek]']) {
-      const input = $(sel)
-      input.value = Math.round(ratio * 1000)
-      fillRange(input)
-    }
-    $('[data-full-pos]').textContent = fmtTime(p)
-    $('[data-full-dur]').textContent = fmtTime(d)
-    $('[data-mini-pos]').textContent = fmtTime(p)
-    $('[data-mini-dur]').textContent = fmtTime(d)
-  }
-
-  function openFull(instant = false) {
-    if (!player.current) return
-    state.fullOpen = true
-    els.full.hidden = false
-    if (instant) {
-      els.full.classList.add('is-instant', 'is-open')
-      requestAnimationFrame(() => requestAnimationFrame(() => els.full.classList.remove('is-instant')))
-      return
-    }
-    requestAnimationFrame(() => els.full.classList.add('is-open'))
-  }
-
-  function closeFull() {
-    if (!state.fullOpen) return
-    state.fullOpen = false
-    els.full.classList.remove('is-open')
-    els.full.style.transform = ''
-    setTimeout(() => { if (!state.fullOpen) els.full.hidden = true }, 260)
-  }
-
-  for (const sel of ['[data-full-seek]', '[data-mini-seek]']) {
-    const input = $(sel)
-    input.addEventListener('input', () => {
-      seeking = true
-      fillRange(input)
-      const sec = (input.value / 1000) * player.duration
-      $('[data-full-pos]').textContent = fmtTime(sec)
-      $('[data-mini-pos]').textContent = fmtTime(sec)
-    })
-    input.addEventListener('change', () => {
-      seeking = false
-      player.seek((input.value / 1000) * player.duration)
-    })
-  }
-  // Every volume control (bottom bar and full player) shares one level; mute
-  // remembers the level to restore.
-  const volumes = [...root.querySelectorAll('[data-volume]')]
-  let unmuted = readJSON('jm-music-volume-restore', 1)
-  function setVolume(v) {
-    v = Math.min(1, Math.max(0, Math.round(v * 100) / 100))
-    player.audio.volume = v
-    if (v > 0) unmuted = v
-    const name = v === 0 ? 'volumeMute' : v < 0.5 ? 'volumeLow' : 'volume'
-    for (const input of volumes) { input.value = Math.round(v * 100); fillRange(input) }
-    root.querySelectorAll('[data-vol-icon]').forEach(b => {
-      if (b.dataset.volIcon !== name) { b.dataset.volIcon = name; b.innerHTML = icon(name) }
-      b.title = t(v === 0 ? 'unmute' : 'mute')
-    })
-    try {
-      localStorage.setItem('jm-music-volume', String(v))
-      localStorage.setItem('jm-music-volume-restore', String(unmuted))
-    } catch {}
-  }
-  for (const input of volumes) {
-    input.addEventListener('input', () => setVolume(input.value / 100))
-    input.closest('.mu-volume').addEventListener('wheel', e => {
-      e.preventDefault()
-      setVolume(player.audio.volume + (e.deltaY < 0 ? 0.05 : -0.05))
-    }, { passive: false })
-  }
-  setVolume(readJSON('jm-music-volume', 1))
-  const toggleMute = () => setVolume(player.audio.volume > 0 ? 0 : (unmuted || 1))
-
-  // Swipe down closes the full player; sideways on the cover changes song.
-  {
-    let sx = 0, sy = 0, dy = 0, dx = 0, active = false, onArt = false
-    els.full.addEventListener('touchstart', e => {
-      if (e.target.closest('input')) return
-      active = true
-      onArt = !!e.target.closest('[data-full-art]')
-      sx = e.touches[0].clientX
-      sy = e.touches[0].clientY
-      dx = dy = 0
-    }, { passive: true })
-    els.full.addEventListener('touchmove', e => {
-      if (!active) return
-      dx = e.touches[0].clientX - sx
-      dy = e.touches[0].clientY - sy
-      if (dy > 0 && Math.abs(dy) > Math.abs(dx)) els.full.style.transform = `translateY(${dy}px)`
-    }, { passive: true })
-    els.full.addEventListener('touchend', () => {
-      if (!active) return
-      active = false
-      els.full.style.transform = ''
-      if (dy > 110 && Math.abs(dy) > Math.abs(dx)) closeFull()
-      else if (onArt && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) dx < 0 ? player.next() : player.prev()
-    })
-  }
-
-  // ---------- menus ----------
-  let menuItems = []
-  function openMenu(anchor, items) {
-    menuItems = items.filter(Boolean)
-    els.menu.innerHTML = menuItems.map((it, i) => it === '-' ? '<hr>' : `
-      <button role="menuitem" data-menu-i="${i}" class="${it.danger ? 'is-danger' : ''}${it.on ? ' is-on' : ''}">
-        ${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.on ? icon('check', 'mu-menu__check') : ''}
-      </button>`).join('')
-    els.menu.hidden = false
-    els.scrim.hidden = false
-    const sheet = !wide.matches
-    els.menu.classList.toggle('is-sheet', sheet)
-    if (sheet) {
-      els.menu.style.left = els.menu.style.top = ''
-    } else {
-      const r = anchor.getBoundingClientRect()
-      const host = root.getBoundingClientRect()
-      const mw = els.menu.offsetWidth
-      const mh = els.menu.offsetHeight
-      let left = r.right - host.left - mw
-      let top = r.bottom - host.top + 4
-      if (left < 8) left = 8
-      if (top + mh > host.height - 8) top = Math.max(8, r.top - host.top - mh - 4)
-      els.menu.style.left = `${left}px`
-      els.menu.style.top = `${top}px`
-    }
-  }
-
-  function closeMenu() {
-    els.menu.hidden = true
-    els.scrim.hidden = true
-    menuItems = []
-  }
-
-  els.menu.addEventListener('click', e => {
-    const b = e.target.closest('[data-menu-i]')
-    if (!b) return
-    const it = menuItems[+b.dataset.menuI]
-    closeMenu()
-    it?.run?.()
-  })
-  els.scrim.addEventListener('click', closeMenu)
-
   function trackMenu(anchor, track, { queueIndex = null } = {}) {
     openMenu(anchor, [
       { icon: 'playNext', label: t('playNext'), run: () => { player.playNext(track.id); toast(t('addedNext')) } },
       { icon: 'queue', label: t('addToQueue'), run: () => { player.addToQueue(track.id); toast(t('addedToQueue')) } },
       track.artists[0] && { icon: 'user', label: t('goToArtist'), run: () => { closeFull(); clearSearch(false); navigate({ tab: 'artists', artist: pickArtist(track) }) } },
       queueIndex != null && queueIndex !== player.index && { icon: 'x', label: t('remove'), run: () => player.removeAt(queueIndex) },
+      track.credit?.url && { icon: 'external', label: t(creditLabel(track.credit)), run: () => window.open(track.credit.url, '_blank', 'noopener') },
       { icon: 'checkCircle', label: t('select'), run: () => startSelect(track.id) },
       '-',
       { icon: 'edit', label: t('edit'), run: () => openEdit(track) },
@@ -634,15 +345,6 @@ export function mountMusic(root, opts) {
       { icon: 'trash', label: library.trash.length ? t('trashCount', { n: library.trash.length }) : t('trash'), run: openTrash },
       { icon: 'info', label: t('info'), run: openInfo },
       { icon: 'help', label: t('about'), run: openAbout },
-    ])
-  }
-
-  function sleepMenu(anchor) {
-    const cur = player.sleepEndOfTrack ? 'track' : player.sleepAt ? 'on' : 'off'
-    openMenu(anchor, [
-      { label: t('sleepOff'), on: cur === 'off', run: () => player.setSleep(0) },
-      ...[15, 30, 45, 60].map(n => ({ label: t('sleepMinutes', { n }), run: () => player.setSleep(n) })),
-      { label: t('sleepTrack'), on: cur === 'track', run: () => player.setSleep('track') },
     ])
   }
 
@@ -972,7 +674,7 @@ export function mountMusic(root, opts) {
   }
 
   async function describeFile(file) {
-    const item = { file, title: '', artist: '', year: '', duration: 0, cover: null, coverUrl: '', fromFile: {}, status: 'ready', progress: 0, error: '' }
+    const item = { file, title: '', artist: '', year: '', duration: 0, cover: null, coverUrl: '', credit: {}, fromFile: {}, status: 'ready', progress: 0, error: '' }
     const audio = /^audio\//.test(file.type) || /\.(mp3|m4a|aac|ogg|flac|wav|webm|opus)$/i.test(file.name)
     if (!audio) { item.status = 'invalid'; item.error = t('notAudio'); return item }
     if (file.size > LIMITS.audioBytes) { item.status = 'invalid'; item.error = t('tooBig') }
@@ -1053,6 +755,8 @@ export function mountMusic(root, opts) {
     if (!isValidTitle(item.title)) issues.push({ kind: 'error', text: t('titleRule') })
     if (!artistList(item.artist).length) issues.push({ kind: 'error', text: t('artistMissing') })
     if (item.missing?.includes('cover') && !item.cover && !item.coverUrl) issues.push({ kind: 'warn', text: t('coverMissing') })
+    if (!isLink(item.credit?.url)) issues.push({ kind: 'error', text: t('creditUrlMissing') })
+    if (!item.credit?.holder?.trim()) issues.push({ kind: 'error', text: t('creditHolderMissing') })
     const dupLib = library.titleTaken(item.title, item.editId || null)
     const dupBatch = upload?.items.some((x, k) => k !== i && x.status !== 'invalid' && x.title.toLowerCase() === item.title.toLowerCase())
     if (item.title && (dupLib || dupBatch)) issues.push({ kind: 'warn', text: t('duplicate', { name: item.title }) })
@@ -1075,6 +779,14 @@ export function mountMusic(root, opts) {
         <div class="mu-up__fields">
           <label><span>${t('fieldTitle')}</span><input class="mu-input" data-up-field="title" value="${esc(item.title)}" ${busy ? 'disabled' : ''} autocomplete="off" spellcheck="false" /></label>
           <label><span>${t('fieldArtist')}</span><input class="mu-input${artistList(item.artist).length ? '' : ' is-missing'}" data-up-field="artist" value="${esc(item.artist)}" placeholder="${t('fieldArtistHint')}" ${busy ? 'disabled' : ''} autocomplete="off" list="mu-artists" /></label>
+          <fieldset class="mu-credit" ${busy ? 'disabled' : ''}>
+            <legend>${t('credit')}</legend>
+            <button type="button" class="nt-btn" data-up-act="credit" ${item.finding ? 'disabled' : ''}>${icon('search')}<span>${t(item.finding ? 'creditSearching' : 'creditFind')}</span></button>
+            ${item.found ? `<div class="mu-credit__found">${item.found.length ? item.found.map((c, k) => `<button type="button" class="${c.url === item.credit?.url ? 'is-on' : ''}" data-up-act="credit-pick" data-k="${k}"><b>${esc(c.title)}</b><small>${esc([c.artist, c.album, fmtTime(c.duration)].filter(Boolean).join(' · '))}</small></button>`).join('') : `<p class="mu-up__warn">${t('creditNone')}</p>`}</div>` : ''}
+            <label><span>${t('creditUrl')}</span><input class="mu-input" type="url" inputmode="url" data-up-credit="url" value="${esc(item.credit?.url ?? '')}" placeholder="https://" autocomplete="off" spellcheck="false" /></label>
+            <label><span>${t('creditHolder')}</span><input class="mu-input" data-up-credit="holder" value="${esc(item.credit?.holder ?? '')}" placeholder="${t('creditHolderHint')}" autocomplete="off" spellcheck="false" /></label>
+            <label><span>${t('creditLicense')}</span><input class="mu-input" type="url" inputmode="url" data-up-credit="license" value="${esc(item.credit?.license ?? '')}" placeholder="${t('creditLicenseHint')}" autocomplete="off" spellcheck="false" /></label>
+          </fieldset>
           ${fromFile.length && item.file ? `<p class="mu-up__meta"><b>${t('fromFile')}:</b> ${fromFile.map(esc).join(' · ')}</p>` : ''}
           ${item.mp3 && !busy ? `<div class="mu-up__trim"><button type="button" class="nt-btn${item.cuts?.length ? ' nt-btn--primary' : ''}" data-up-act="trim">${icon('scissors')}<span>${trimLabel(item)}</span></button>${item.file ? `<small>${t('cleanNote')}</small>` : ''}</div>` : ''}
           ${item.titleFixed && !item.editId ? `<p class="mu-up__note">${icon('check')}${t('titleFixed')}</p>` : ''}
@@ -1085,6 +797,38 @@ export function mountMusic(root, opts) {
         </div>
         ${busy ? (item.status === 'done' ? `<span class="mu-up__done">${icon('checkCircle')}</span>` : '') : `<button type="button" class="nt-icon" data-up-act="remove" data-t-title="remove">${icon('x')}</button>`}
       </div>`
+  }
+
+  // Only what is filled in; a licence that is not a link is left out.
+  function creditOf(item) {
+    const c = item.credit ?? {}
+    const out = { url: c.url.trim(), holder: c.holder.trim(), preview: c.preview, art: c.art, license: isLink(c.license) ? c.license.trim() : '' }
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v))
+  }
+
+  // Official release, rights holder and preview, from the public catalogues.
+  async function searchCredit(item) {
+    const token = await auth.currentUser?.getIdToken()
+    const params = new URLSearchParams({ title: item.title, artist: artistList(item.artist)[0] ?? '', duration: String(Math.round(item.duration || 0)) })
+    const res = await fetch(`${api}/api/music-credits?${params}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) })
+    if (!res.ok) throw new Error(String(res.status))
+    return res.json()
+  }
+
+  function useCredit(item, { url, holder, preview, art }) {
+    item.credit = { ...item.credit, url, holder: holder || item.credit?.holder || '', preview, art }
+  }
+
+  async function findCredit(item) {
+    if (item.finding || !item.title || !artistList(item.artist).length) return
+    item.finding = true
+    renderUpload()
+    try {
+      item.found = await searchCredit(item)
+      if (item.found.length && !hasCredit(item.credit)) useCredit(item, item.found[0])
+    } catch { toast(t('creditFailed')) }
+    item.finding = false
+    renderUpload()
   }
 
   function uploadReady() {
@@ -1144,6 +888,10 @@ export function mountMusic(root, opts) {
       upload.items[start + k] = await describeFile(list[k])
       if (k % 8 === 7 || k === list.length - 1) renderUpload()
     }
+    for (const item of upload?.items.slice(start) ?? []) {
+      if (!upload) return
+      if (item.status === 'ready') await findCredit(item)
+    }
   }
 
   function openUpload() {
@@ -1160,10 +908,11 @@ export function mountMusic(root, opts) {
     upload = {
       edit: true,
       running: false,
-      items: [{ editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0, missing: track.missing?.length ? track.missing : null }],
+      items: [{ credit: { ...track.credit }, editId: track.id, mp3: /\.mp3$/i.test(track.audioPath || '') || /mpeg|mp3/.test(track.mime || ''), file: null, title: track.title, artist: track.artists.join('; '), year: track.year || '', duration: track.duration, cover: null, coverUrl: coverSrc(track), fromFile: {}, status: 'ready', progress: 0, missing: track.missing?.length ? track.missing : null }],
     }
     renderUpload()
     els.dialog.addEventListener('close', () => { upload = null }, { once: true })
+    if (!hasCredit(track.credit)) findCredit(upload.items[0])
   }
 
   // The edit dialog is replaced by the confirmation, so the form state is restored afterwards.
@@ -1184,7 +933,7 @@ export function mountMusic(root, opts) {
       const it = items[0]
       try {
         if (it.cuts?.length && !(await confirmTrim())) { upload.running = false; return }
-        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), cover: it.cover, complete: !!it.missing })
+        await library.editTrack(it.editId, { title: it.title, artists: artistList(it.artist), cover: it.cover, credit: creditOf(it), complete: !!it.missing })
         if (it.cuts?.length) {
           upload.statusText = t('trimSaving')
           renderUpload()
@@ -1213,7 +962,7 @@ export function mountMusic(root, opts) {
       try {
         const out = await prepareAudio(it)
         it.bytes = null
-        await library.addTrack({ file: out.file, title: it.title, artists: artistList(it.artist), year: it.year, duration: out.duration, cover: it.cover }, p => {
+        await library.addTrack({ file: out.file, title: it.title, artists: artistList(it.artist), year: it.year, duration: out.duration, cover: it.cover, credit: creditOf(it) }, p => {
           it.progress = p
           const bar = els.dialog.querySelector(`[data-up="${idx}"] .mu-up__progress span`)
           if (bar) bar.style.width = `${Math.round(p * 100)}%`
@@ -1236,6 +985,14 @@ export function mountMusic(root, opts) {
   }
 
   els.dialog.addEventListener('input', e => {
+    const c = e.target.closest('[data-up-credit]')
+    if (c && upload) {
+      const i = +c.closest('[data-up]').dataset.up
+      const item = upload.items[i]
+      item.credit = { ...item.credit, [c.dataset.upCredit]: c.value }
+      refreshIssues(i)
+      return
+    }
     const f = e.target.closest('[data-up-field]')
     if (!f || !upload) return
     const i = +f.closest('[data-up]').dataset.up
@@ -1261,6 +1018,8 @@ export function mountMusic(root, opts) {
       case 'cover': coverTarget = i; els.fileCover.click(); break
       case 'go': runUpload(); break
       case 'trim': trimItem(i); break
+      case 'credit': findCredit(upload.items[i]); break
+      case 'credit-pick': useCredit(upload.items[i], upload.items[i].found[+b.dataset.k]); renderUpload(); break
       case 'delete': {
         const id = upload.items[0].editId
         els.dialog.close()
@@ -1320,46 +1079,6 @@ export function mountMusic(root, opts) {
   function selectedIds() {
     const order = visibleIds.length ? visibleIds : [...state.selected]
     return order.filter(id => state.selected.has(id))
-  }
-
-  // ---------- reorder ----------
-  function startDrag(e, handle) {
-    const list = handle.closest('[data-reorder]')
-    const rowEl = handle.closest('[data-row]')
-    if (!list || !rowEl) return
-    e.preventDefault()
-    const rowsEls = [...list.querySelectorAll('[data-row]')]
-    const from = rowsEls.indexOf(rowEl)
-    const startY = e.clientY
-    const h = rowEl.offsetHeight
-    let to = from
-    rowEl.classList.add('is-dragging')
-    handle.setPointerCapture?.(e.pointerId)
-    const move = ev => {
-      const dy = ev.clientY - startY
-      rowEl.style.transform = `translateY(${dy}px)`
-      to = Math.max(0, Math.min(rowsEls.length - 1, from + Math.round(dy / h)))
-      rowsEls.forEach((r, k) => {
-        if (r === rowEl) return
-        let shift = 0
-        if (from < to && k > from && k <= to) shift = -h
-        if (from > to && k < from && k >= to) shift = h
-        r.style.transform = shift ? `translateY(${shift}px)` : ''
-      })
-    }
-    const up = () => {
-      handle.removeEventListener('pointermove', move)
-      handle.removeEventListener('pointerup', up)
-      handle.removeEventListener('pointercancel', up)
-      rowsEls.forEach(r => { r.style.transform = '' })
-      rowEl.classList.remove('is-dragging')
-      if (to === from) return
-      const base = player.index + 1
-      player.move(base + from, base + to)
-    }
-    handle.addEventListener('pointermove', move)
-    handle.addEventListener('pointerup', up)
-    handle.addEventListener('pointercancel', up)
   }
 
   els.main.addEventListener('pointerdown', e => {
@@ -1545,9 +1264,9 @@ export function mountMusic(root, opts) {
     else if (e.key === 'ArrowLeft' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); player.prev() }
     else if (e.key === 'ArrowRight') player.seek(player.position + PLAYBACK.seekStep)
     else if (e.key === 'ArrowLeft') player.seek(player.position - PLAYBACK.seekStep)
-    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && state.fullOpen) { e.preventDefault(); setVolume(player.audio.volume + (e.key === 'ArrowUp' ? 0.05 : -0.05)) }
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && view.fullOpen()) { e.preventDefault(); setVolume(player.audio.volume + (e.key === 'ArrowUp' ? 0.05 : -0.05)) }
     else if (e.key === 'm' || e.key === 'M') toggleMute()
-    else if (e.key === 'Escape') { if (!els.menu.hidden) closeMenu(); else if (state.fullOpen) closeFull(); else stopSelect() }
+    else if (e.key === 'Escape') { if (view.menuOpen()) closeMenu(); else if (view.fullOpen()) closeFull(); else stopSelect() }
   }
   window.addEventListener('keydown', onKey)
 
@@ -1559,6 +1278,7 @@ export function mountMusic(root, opts) {
     player.prime()
     offline?.sync(library.tracks, { fresh: library.fresh, trash: library.trash })
     setTimeout(askMissing, 400)
+    if (state.authed) publisher.schedule()
     scheduleRender()
     renderPlayer()
     refreshDialog('info')
@@ -1592,8 +1312,12 @@ export function mountMusic(root, opts) {
     if (item.titleFixed || !isValidTitle(title) || library.titleTaken(title)) missing.push('title')
     if (!artists.length) missing.push('artists')
     if (!item.cover) missing.push('cover')
+    // Taken from the catalogues and always confirmed by hand.
+    let credit = null
+    try { credit = (await searchCredit({ ...item, title }))[0] ?? null } catch {}
+    missing.push('credit')
     const out = await prepareAudio({ ...item, title })
-    const res = await library.addTrack({ file: out.file, title, artists, year: item.year, duration: out.duration, cover: item.cover, missing })
+    const res = await library.addTrack({ file: out.file, title, artists, year: item.year, duration: out.duration, cover: item.cover, credit: credit && { url: credit.url, holder: credit.holder, preview: credit.preview, art: credit.art }, missing })
     if (item.coverUrl) URL.revokeObjectURL(item.coverUrl)
     toast(t('folderAdded', { name: title }))
     return res
@@ -1664,6 +1388,7 @@ export function mountMusic(root, opts) {
   const unsubAuth = onAuthStateChanged(auth, user => {
     if (!user || !isAllowed(user)) {
       state.authed = false
+      publisher.stop()
       if (started) { library.stop(); unsubConn?.(); started = false; state.gate = newGate() }
       showGate(user ? 'unauthorized' : 'signedout')
       renderStatus()
@@ -1682,8 +1407,8 @@ export function mountMusic(root, opts) {
     // Returns true when it consumed a "back" gesture (Android back button).
     back() {
       if (els.dialog.open) { els.dialog.close(); return true }
-      if (!els.menu.hidden) { closeMenu(); return true }
-      if (state.fullOpen) { closeFull(); return true }
+      if (view.menuOpen()) { closeMenu(); return true }
+      if (view.fullOpen()) { closeFull(); return true }
       if (state.selecting) { stopSelect(); return true }
       if (state.query) { clearSearch(); return true }
       if (state.artist) { navigate({ artist: null }); return true }
@@ -1693,6 +1418,7 @@ export function mountMusic(root, opts) {
     flush() { player.save() },
     destroy() {
       unsubAuth()
+      publisher.stop()
       library.stop()
       unsubConn?.()
       player.pause()

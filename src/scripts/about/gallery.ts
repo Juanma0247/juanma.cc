@@ -236,6 +236,9 @@ function roundEnd(grid: HTMLElement) {
   }
 }
 
+// juanma.cc/about#photos opens the whole gallery.
+if (location.hash === '#photos') (window as any).whenActive(() => openGallery())
+
 function openGallery(firstId?: string) {
   gallery.classList.add('is-open')
   document.documentElement.classList.add('ab-locked')

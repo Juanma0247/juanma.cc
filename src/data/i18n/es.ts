@@ -77,6 +77,13 @@ export const es: I18n = {
     simulation: 'Simulación',
     networking: 'Redes',
   },
+  hobbies: {
+    title: 'Hobbies y gustos',
+    hiking: 'Senderismo y trail running',
+    minecraft: 'Minecraft',
+    movies: 'Cine y series',
+    music: 'Música',
+  },
   pageNames: {
     'fisica-mecanica': 'Física Mecánica',
     'nonlinear-systems': 'Sistemas no lineales',
@@ -1123,6 +1130,7 @@ export const es: I18n = {
     library: 'Library',
     routine: 'Rutina',
     content: 'Content',
+    movies: 'Cine',
     intro: 'Tu área personal — datos y herramientas privadas. Requiere una cuenta autorizada.',
     settingsTitle: 'Ajustes web',
     web: {

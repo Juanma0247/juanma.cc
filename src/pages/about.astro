@@ -5,11 +5,15 @@ import { fetchPublic } from '../lib/content/photos.js'
 import fallbackPhotos from '../data/about-photos.json'
 import Bi from '../components/Bi.astro'
 import SkillDecor from '../components/about/SkillDecor.astro'
+import HobbyCards from '../components/hobbies/HobbyCards.astro'
+import { HOBBIES_BASE, INTRO } from '../data/about/hobbies'
+import { fetchNow } from '../lib/hobbies/now.js'
 import { AREAS, LANGUAGES, LEARNING, PATH, PROFILE, UPDATED } from '../data/about/skills'
 
 // Photos chosen in Space > Content. The page is built with the list of that
 // moment and refreshes it after loading, so a change shows up without a deploy.
 const photos = (await fetchPublic(8000)) ?? fallbackPhotos
+const now = await fetchNow(8000)
 
 // The section is reviewed at least every 3 months (../auxfiles/sobre-mi/MANTENIMIENTO.md).
 const STALE_DAYS = 92
@@ -129,6 +133,13 @@ const external = (href: string) => /^https?:/.test(href)
       <Bi class="ab-skills__updated" as="p" t={updated} />
     </section>
 
+    <section class="hb ab-hobbies" id="hobbies" aria-labelledby="ab-hobbies-title">
+      <h2 class="section-label" id="ab-hobbies-title" data-i18n="hobbies.title">Hobbies and interests</h2>
+      <Bi class="hb-lead" as="p" t={INTRO} />
+      <HobbyCards now={now} heading="h3" />
+      <a class="btn" href={HOBBIES_BASE}><Bi t={{ en: 'See more', es: 'Ver más' }} /></a>
+    </section>
+
     <section class="ab-comments" id="comments" aria-labelledby="ab-comments-title">
       <h2 class="section-label" id="ab-comments-title" data-i18n="home.commentsTitle">What do you think of me?</h2>
       <p class="ab-comments__lead" data-i18n="home.commentsLead">We may have worked together, shared a classroom or a trail, or you may have just found this page. Tell me honestly and respectfully what you think of me or my work. The good encourages me, and what I can improve helps me even more. I read everything.</p>
@@ -165,10 +176,12 @@ const external = (href: string) => /^https?:/.test(href)
 
 <style is:global>
   @import '../styles/sections/home.css';
+  @import '../styles/sections/hobbies.css';
 </style>
 
 <script>
   import '../scripts/about/gallery'
+  import '../scripts/about/hobbies'
 
   import { markReplies } from '../lib/chat/reply-badge.js'
 
