@@ -1,6 +1,7 @@
 ---
 import GameLayout from '../../layouts/GameLayout.astro'
 import { en } from '../../data/i18n/en'
+import { es } from '../../data/i18n/es'
 
 const T = en.games.tictactoe
 const K = (key: string) => `games.tictactoe.${key}`
@@ -27,13 +28,13 @@ const levels = ['levelEasy', 'levelMedium', 'levelImpossible']
 const refinements = ['refineDepth', 'refineMemo', 'refineTraps', 'refineAnalysis']
 ---
 
-<GameLayout slug="tic-tac-toe">
-  <div class="ttt">
-    <p class="ttt-lead" data-i18n={K('lead')} set:html={T.lead} />
+<GameLayout slug="tic-tac-toe" description={es.games.tictactoe.lead.replace(/<[^>]+>/g, '')} math>
+  <div class="game ttt">
+    <p class="game-lead" data-i18n={K('lead')} set:html={T.lead} />
 
-    <div class="ttt-layout" id="tttRoot" data-mode="pc">
-      <div class="ttt-play">
-        <p class="ttt-status" id="tttStatus" aria-live="polite"></p>
+    <div class="game-layout" id="tttRoot" data-mode="pc">
+      <div class="game-play">
+        <p class="game-status" id="tttStatus" aria-live="polite"></p>
         <p class="ttt-note" id="tttNote"></p>
 
         <div class="ttt-board" id="tttBoard" role="group" aria-label={T.boardLabel} data-i18n-aria-label={K('boardLabel')}>
@@ -53,13 +54,13 @@ const refinements = ['refineDepth', 'refineMemo', 'refineTraps', 'refineAnalysis
           <button type="button" id="tttHint" data-i18n={K('hint')}>{T.hint}</button>
         </div>
 
-        <p class="ttt-keys" data-i18n={K('keys')} set:html={T.keys} />
+        <p class="game-note if-keys" data-i18n={K('keys')} set:html={T.keys} />
       </div>
 
-      <aside class="ttt-panel">
+      <aside class="game-panel">
         {segments.map(seg => (
-          <div class="ttt-group" data-only={seg.only}>
-            <span class="ttt-group-label" data-i18n={K(seg.label)}>{T[seg.label as keyof typeof T]}</span>
+          <div class="game-group" data-only={seg.only}>
+            <span class="game-group-label" data-i18n={K(seg.label)}>{T[seg.label as keyof typeof T]}</span>
             <div class="seg-ctrl" data-setting={seg.setting}>
               {seg.options.map(([value, label]) => (
                 label
@@ -163,6 +164,6 @@ const refinements = ['refineDepth', 'refineMemo', 'refineTraps', 'refineAnalysis
 </GameLayout>
 
 <script type="module" is:inline>
-  import TicTacToe from '/js/lib/TicTacToe.js'
+  import TicTacToe from '/js/lib/TicTacToe.js?v=2'
   const p = new TicTacToe(); p.main()
 </script>

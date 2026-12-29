@@ -1,16 +1,15 @@
-/* ── Tic-Tac-Toe ──────────────────────────────────────────── */
+/* ── Shared by every game ─────────────────────────────────── */
 
-.ttt {
-  --ttt-cell-bg: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg));
-  --ttt-o: var(--color-text);
-  --ttt-loss: #d64545;
+.game {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
   padding-top: 1.25rem;
 }
 
-.ttt-lead {
+.game button { touch-action: manipulation; }
+
+.game-lead {
   margin: 0;
   max-width: 46rem;
   font-size: 1.05rem;
@@ -19,19 +18,14 @@
   hyphens: auto;
 }
 
-.ttt-layout {
+.game-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 1.5rem;
   align-items: start;
 }
 
-.ttt-layout[data-mode="pc"] [data-only="pvp"],
-.ttt-layout[data-mode="pvp"] [data-only="pc"] { display: none; }
-
-/* ── Play area ─────────────────────────────────────────── */
-
-.ttt-play {
+.game-play {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,17 +36,132 @@
   border-radius: var(--radius-lg);
 }
 
-.ttt-status {
+.game-status {
   margin: 0;
   min-height: 1.75rem;
-  font-family: var(--font-bold);
-  font-size: 1.4rem;
-  color: var(--color-primary);
+  font-size: 1.05rem;
+  line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
 }
 
-.ttt-status[data-state="thinking"] { color: var(--color-muted); }
-.ttt-status[data-state="win"] { animation: ttt-pop .45s ease; }
+.game-status[data-state="bad"] { color: var(--color-danger); }
+
+.game-status[data-state="good"] {
+  font-family: var(--font-bold);
+  font-size: 1.3rem;
+  color: var(--color-primary);
+  animation: game-pop .45s ease;
+}
+
+.game-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .2rem 1.5rem;
+  margin: 0;
+  min-height: 1.3rem;
+  font-family: var(--font-label);
+  font-size: .95rem;
+  color: var(--color-muted);
+}
+
+.game-stats span { font-family: inherit; }
+
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.1rem 1.2rem 1.25rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.game-group { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+
+.game-group-label {
+  font-family: var(--font-label);
+  font-size: .9rem;
+  color: var(--color-muted);
+}
+
+.game-group .seg-ctrl { max-width: 100%; }
+.game-group .seg-opt { min-width: 2.6rem; }
+
+.game-note {
+  margin: 0;
+  max-width: 46rem;
+  font-family: var(--font-label);
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.game-note + .game-note { margin-top: .3rem; }
+.game-play .game-note { max-width: 32rem; text-align: center; text-wrap: balance; }
+
+.game kbd {
+  display: inline-block;
+  min-width: 1.1rem;
+  padding: 0 .3rem;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-text);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 0 var(--color-muted);
+}
+
+/* Keyboard help is only for screens that come with one. */
+@media (hover: none) {
+  .if-keys { display: none; }
+}
+
+@keyframes game-pop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes game-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 0 var(--color-primary); }
+  50%      { box-shadow: inset 0 0 0 .2rem var(--color-primary); }
+}
+
+@media (max-width: 52rem) {
+  .game-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 40rem) {
+  .game-lead { font-size: .98rem; text-align: left; }
+  .game-play { padding: 1rem .75rem; }
+}
+
+/* ── Tic-Tac-Toe ──────────────────────────────────────────── */
+
+.ttt {
+  --ttt-cell-bg: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg));
+  --ttt-o: var(--color-text);
+  --ttt-loss: #d64545;
+}
+
+.game-layout[data-mode="pc"] [data-only="pvp"],
+.game-layout[data-mode="pvp"] [data-only="pc"] { display: none; }
+
+/* ── Play area ─────────────────────────────────────────── */
+
+.ttt .game-status {
+  font-family: var(--font-bold);
+  font-size: 1.4rem;
+  line-height: 1.25;
+  color: var(--color-primary);
+}
+
+.ttt .game-status[data-state="thinking"] { color: var(--color-muted); }
+.ttt .game-status[data-state="win"] { animation: game-pop .45s ease; }
 
 .ttt-note,
 .ttt-eval {
@@ -124,11 +233,11 @@
 .ttt-cell.is-new .ttt-stroke--late { animation-delay: .13s; }
 
 .ttt-board.is-over .ttt-cell:not(.is-win) svg { opacity: .3; transition: opacity .3s ease; }
-.ttt-cell.is-win svg { animation: ttt-pop .5s ease .15s; }
+.ttt-cell.is-win svg { animation: game-pop .5s ease .15s; }
 
 .ttt-cell.is-hint {
   background: color-mix(in srgb, var(--color-primary) 20%, var(--color-bg));
-  animation: ttt-pulse 1s ease-in-out 3;
+  animation: game-pulse 1s ease-in-out 3;
 }
 
 .ttt-badge {
@@ -182,52 +291,7 @@
   gap: .6rem;
 }
 
-.ttt-keys {
-  margin: 0;
-  max-width: 32rem;
-  font-family: var(--font-label);
-  font-size: .82rem;
-  line-height: 1.6;
-  color: var(--color-muted);
-  text-align: center;
-}
-
-.ttt kbd {
-  display: inline-block;
-  min-width: 1.1rem;
-  padding: 0 .3rem;
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--color-text);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 1px 0 var(--color-muted);
-}
-
-/* ── Settings panel ────────────────────────────────────── */
-
-.ttt-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding: 1.1rem 1.2rem 1.25rem;
-  background: var(--color-panel);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-}
-
-.ttt-group { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
-
-.ttt-group-label {
-  font-family: var(--font-label);
-  font-size: .9rem;
-  color: var(--color-muted);
-}
-
-.ttt-group .seg-ctrl { max-width: 100%; }
-.ttt-group .seg-opt { min-width: 2.6rem; }
+/* ── Score ─────────────────────────────────────────────── */
 
 .ttt-score {
   display: flex;
@@ -380,138 +444,284 @@
   to   { stroke-dashoffset: 0; }
 }
 
-@keyframes ttt-pop {
-  0%   { transform: scale(1); }
-  45%  { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-
-@keyframes ttt-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 0 var(--color-primary); }
-  50%      { box-shadow: inset 0 0 0 .2rem var(--color-primary); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ttt-cell.is-new .ttt-stroke,
   .ttt-winline.is-visible line,
   .ttt-cell.is-win svg,
   .ttt-cell.is-hint,
-  .ttt-status[data-state="win"] { animation-duration: .01ms; animation-delay: 0s; }
-}
-
-@media (max-width: 52rem) {
-  .ttt-layout { grid-template-columns: minmax(0, 1fr); }
+  .ttt .game-status[data-state="win"] { animation-duration: .01ms; animation-delay: 0s; }
 }
 
 @media (max-width: 40rem) {
-  .ttt-lead, .ttt-prose, .ttt-list li { font-size: .98rem; text-align: left; }
-  .ttt-status { font-size: 1.2rem; }
-  .ttt-play { padding: 1rem .75rem; }
+  .ttt-prose, .ttt-list li { font-size: .98rem; text-align: left; }
+  .ttt .game-status { font-size: 1.2rem; }
   .ttt-badge { font-size: .68rem; bottom: .25rem; }
 }
 
 /* ── Minesweeper ──────────────────────────────────────────── */
 
-@keyframes BGgradient {
-  0%   { background-position: 0% 200%; }
-  50%  { background-position: 200% 0%; }
-  100% { background-position: 0% 330%; }
-}
-
-.mine-grid {
-  padding-right: .3rem;
-  padding-bottom: .3rem;
-  border-radius: .5rem;
-  position: relative;
-  background: #000;
-}
-
-.mine-grid:before, .mine-grid:after {
-  content: '';
-  position: absolute;
-  left: -.1rem;
-  top: -.1rem;
-  background: linear-gradient(120deg, #fff, #008888, #fff, #008888, #fff, #008888, #fff, #008888);
-  background-size: 300%;
-  width: calc(100% + .1rem);
-  height: calc(100% + .1rem);
-  z-index: -1;
-  animation: BGgradient 15s ease infinite;
-  filter: blur(.3rem);
-}
-
-/* JS adds these classes to .mine-grid — keep original names */
-.j3GridLose:before, .j3GridLose:after {
-  background: linear-gradient(120deg, #fff, #ff3939, #fff, #ff0000, #fff, #ff0000, #fff, #ff3939);
-  background-size: 300%;
-  animation: BGgradient 15s ease infinite;
-  filter: blur(.3rem);
-}
-
-.j3GridWin:before, .j3GridWin:after {
-  background: linear-gradient(120deg, #fff, #39ff39, #fff, #00ff00, #fff, #00ff00, #fff, #39ff39);
-  background-size: 300%;
-  animation: BGgradient 15s ease infinite;
-  filter: blur(.3rem);
-}
-
-/* JS-created cell elements — keep original names */
-.j3Row { background-color: transparent; height: 1.8rem; display: flex; }
-
-.j3Element {
-  background-color: var(--color-primary);
-  height: 1.5rem;
-  width: 1.5rem;
-  margin-left: .3rem;
-  margin-top: .3rem;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  border-radius: .2rem;
-}
-
-.j3ElementValue { color: var(--color-text); }
-.j3ElementMine { background-color: transparent; height: 1.5rem; width: 1.5rem; }
-.j3ElementFlag { background-color: transparent; }
-.auxIconSVG { width: 1.5rem; height: 1.5rem; }
-
-.mine-stat { color: var(--color-primary); }
-
-.mine-title {
-  font-family: var(--font-bold);
-  font-size: 1.4rem;
-  color: var(--color-primary);
-  margin: 1rem 1rem 0;
-}
-
 .mine-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
   align-items: flex-end;
-  margin: 1rem 1rem 0.5rem;
+  gap: .75rem;
 }
 
-.mine-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin: 0.5rem 1rem;
-}
+.mine-options .field { flex: 0 1 7rem; margin: 0; }
+.mine-options .field-error { flex-basis: 100%; }
+.mine-options input[aria-invalid="true"] { border-color: var(--color-danger) !important; }
 
-.mine-new-game {
+.mine-play {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 1rem;
-  max-width: 20rem;
+  align-items: center;
+  gap: .5rem;
+  margin-top: -.75rem;
+}
+
+/* Its own layer, so the glow stays behind the board and scrolls with it. */
+.mine-scroll {
+  isolation: isolate;
+  align-self: stretch;
+  margin-inline: -.6rem;
+  padding: .6rem;
+  overflow-x: auto;
+}
+
+.mine-grid {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(1.55rem, 2rem));
+  gap: .2rem;
+  width: max-content;
+  min-width: min-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: .3rem;
+  background: var(--color-bg);
+  border-radius: .5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Until the script builds it, the board keeps its place. */
+.mine-grid:empty { width: auto; min-height: 22rem; }
+
+.mine-grid::before,
+.mine-grid::after {
+  content: '';
+  position: absolute;
+  inset: -.1rem;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, #fff, var(--glow), #fff, var(--glow), #fff, var(--glow), #fff);
+  filter: blur(.3rem);
+}
+
+.mine-grid { --glow: var(--color-primary); }
+.mine-grid.is-lost { --glow: #ff2020; }
+.mine-grid.is-won { --glow: #20e020; }
+
+.mine-grid::after {
+  background: linear-gradient(120deg, var(--glow), #fff, var(--glow), #fff, var(--glow), #fff, var(--glow));
+  animation: mine-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes mine-glow {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.mine-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  font-family: var(--font-bold);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--color-text);
+  background: var(--color-primary);
+  border: none;
+  border-radius: .2rem;
+  transition: none;
+}
+
+.mine-cell:hover { background: color-mix(in srgb, var(--color-primary) 80%, var(--color-bg)); }
+.mine-cell:focus-visible { outline: 2px solid var(--color-text); outline-offset: 1px; }
+
+.mine-cell.is-open,
+.mine-cell.is-mine { background: transparent; cursor: default; }
+.mine-cell[data-n="0"] { color: color-mix(in srgb, var(--color-text) 16%, transparent); }
+
+.mine-cell.is-flag { color: var(--color-primary); background: var(--color-tint); }
+.mine-cell.is-mine { color: var(--color-danger); }
+.mine-cell.is-boom { color: #fff; background: var(--color-danger); }
+.mine-cell.is-wrong { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 16%, transparent); }
+
+.mine-cell.is-flag::before,
+.mine-cell.is-mine::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  background: currentColor;
+  -webkit-mask: var(--mine-flag) center / contain no-repeat;
+  mask: var(--mine-flag) center / contain no-repeat;
+}
+
+.mine-cell.is-mine::before {
+  inset: 16%;
+  -webkit-mask-image: var(--mine-mine);
+  mask-image: var(--mine-mine);
+}
+
+.is-won .mine-cell.is-mine { color: var(--color-primary); }
+.is-lost .mine-cell:not(.is-open, .is-mine, .is-flag) { opacity: .5; }
+.is-lost .mine-cell, .is-won .mine-cell { cursor: default; }
+
+@media (hover: none) {
+  .mine-options .spin { display: none; }
+  .mine-cell:not(.is-open, .is-flag, .is-mine):hover { background: var(--color-primary); }
+}
+
+@media (max-width: 40rem) {
+  .mine-options { gap: .5rem; }
+  .mine-options .field { flex: 1 1 3.8rem; }
+  .mine-options button[class] { flex: 1 0 auto; }
+  .mine-scroll { margin-inline: -1rem; padding-inline: .5rem; }
+
+  /* Room for two lines: the board must not move with the first tap. */
+  .mine-play .game-status { display: grid; align-items: center; min-height: 3rem; }
 }
 
 /* ── Sudoku ───────────────────────────────────────────────── */
 
-/* JS-created grid elements — keep original names */
-.j4Grid { color: var(--color-text); margin-top: 1rem; margin-left: 1rem; }
-.j4Row { display: flex; }
-.j4InternalGrid { background-color: var(--color-panel); margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; }
-.j4InternalRow { display: flex; }
-.j4Element { text-align: center; justify-content: center; font-family: ComputerModern; background-color: var(--color-bg); height: 1.5rem; width: 1.5rem; margin: .1rem; border: 2px var(--color-primary) solid; border-radius: .2rem; font-size: 1.2rem; }
+/* Teal that reads well as text, both on the light and on the dark background. */
+.sdk { --sdk-ink: color-mix(in srgb, var(--color-primary) 82%, var(--color-text)); }
+
+.sdk .game-status {
+  display: grid;
+  align-items: center;
+  min-height: 3rem;
+}
+
+.sdk-board {
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
+  width: min(28rem, 100%, max(19rem, 72vh));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+}
+
+.sdk-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: 1.35rem;
+  font-size: 6cqi;
+  line-height: 1;
+  color: var(--sdk-ink);
+  background: var(--color-bg);
+  border: 0 solid var(--color-line-strong);
+  border-width: 0 1px 1px 0;
+  border-radius: 0;
+  transition: none;
+}
+
+.sdk-cell:nth-child(9n) { border-right-width: 0; }
+.sdk-cell:nth-child(n + 73) { border-bottom-width: 0; }
+.sdk-cell:nth-child(9n + 3), .sdk-cell:nth-child(9n + 6) { border-right: 2px solid var(--color-primary); }
+.sdk-cell:nth-child(n + 19):nth-child(-n + 27),
+.sdk-cell:nth-child(n + 46):nth-child(-n + 54) { border-bottom: 2px solid var(--color-primary); }
+
+.sdk-cell:hover { color: var(--sdk-ink); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg)); }
+.sdk-cell.is-given { color: var(--color-text); }
+.sdk-cell.is-near { background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg)); }
+.sdk-cell.is-same { background: color-mix(in srgb, var(--color-primary) 24%, var(--color-bg)); }
+.sdk-cell.is-selected { background: color-mix(in srgb, var(--color-primary) 30%, var(--color-bg)); }
+.sdk-cell.is-repeated { color: var(--color-danger); }
+.sdk-cell.is-repeated:not(.is-selected) { background: color-mix(in srgb, var(--color-danger) 14%, var(--color-bg)); }
+
+.sdk-cell.is-selected,
+.sdk-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 .12rem var(--color-primary);
+}
+
+.sdk-cell.is-hint { animation: game-pulse 1s ease-in-out 3; }
+.is-solved .sdk-cell { background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg)); cursor: default; }
+
+.sdk-marks {
+  position: absolute;
+  inset: 5%;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  font-size: .6rem;
+  font-size: 2.7cqi;
+  color: var(--color-soft);
+}
+
+.sdk-marks i { font-family: var(--font-label); font-style: normal; }
+
+.sdk-pad { display: grid; gap: .9rem; }
+.sdk-digits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+
+.sdk-digit {
+  height: 3.1rem;
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: 1.6rem;
+  color: var(--sdk-ink);
+  border-radius: var(--radius-md);
+}
+
+.sdk-digit:hover { color: var(--sdk-ink); }
+.is-noting .sdk-digit { font-size: 1.1rem; color: var(--color-soft); }
+
+.sdk-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.sdk-tools button { padding: .65rem .3rem; font-size: .9rem; }
+
+.sdk-tools button[aria-pressed="true"] {
+  color: var(--color-primary);
+  background: var(--color-tint);
+  border-color: var(--color-tint-line);
+}
+
+.sdk .game-group { padding-top: 1.1rem; border-top: 1px solid var(--color-line); }
+
+@media (max-width: 52rem) {
+  .sdk-pad { width: min(28rem, 100%); margin-inline: auto; }
+  .sdk-digits { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .25rem; }
+  .sdk-tools { grid-template-columns: repeat(4, auto); }
+}
+
+/* After a tap, a phone keeps the hover style on the key: it would look pressed. */
+@media (hover: none) {
+  .sdk-pad button:not([aria-pressed="true"], :active):hover { background: transparent; }
+}
+
+/* On a phone the board uses the whole width: every bit of cell size counts. */
+@media (max-width: 40rem) {
+  .sdk { gap: .9rem; margin-inline: -1rem; }
+  .sdk .game-play,
+  .sdk .game-panel { padding: 0; background: none; border: none; }
+  .sdk-tools button { font-size: .85rem; }
+  .sdk .game-group { margin-top: .4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdk-cell.is-hint,
+  .game-status[data-state="good"] { animation-duration: .01ms; }
+  .mine-grid::after { animation: none; opacity: .5; }
+}

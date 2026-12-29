@@ -363,6 +363,8 @@ export interface I18n {
       scoreYou: string
       scoreDraws: string
       scorePc: string
+      scoreVsPc: string
+      scoreVsPerson: string
       yourTurn: string
       pcThinking: string
       turnOf: string
@@ -373,11 +375,14 @@ export interface I18n {
       xWins: string
       noteDraw: string
       noteLoss: string
-      noteWin: string
+      noteWinEasy: string
+      noteWinMedium: string
       evalWin: string
       evalDraw: string
       evalLoss: string
+      evalWinInOne: string
       evalWinIn: string
+      evalLossInOne: string
       evalLossIn: string
       evalLineWin: string
       evalLineDraw: string
@@ -428,37 +433,60 @@ export interface I18n {
       winText: string
     }
     minesweeper: {
-      subtitle: string
+      lead: string
+      boardLabel: string
       height: string
       width: string
+      sizeError: string
       newGame: string
-      playerId: string
-      load: string
-      register: string
-      time: string
-      percentage: string
-      mines: string
-      score: string
-      name: string
-      digitCode: string
-      saveGame: string
+      ready: string
+      won: string
+      lost: string
       statTime: string
-      statPercentage: string
+      statCleared: string
       statMines: string
       statScore: string
-      kaboom: string
-      boardClear: string
-      msgEnterName: string
-      msgCode4: string
-      msgUserExists: string
-      msgSavedId: string
-      msgUserNotFound: string
-      msgNoSavedGame: string
-      msgGameSaved: string
-      encouragements: string[]
+      note: string
+      keys: string
+      cell: string
+      cellClosed: string
+      cellFlag: string
+      cellMine: string
+      cellOpen: string
     }
     sudoku: {
-      subtitle: string
+      lead: string
+      boardLabel: string
+      difficultyLabel: string
+      easy: string
+      medium: string
+      hard: string
+      newGame: string
+      notes: string
+      erase: string
+      undo: string
+      hint: string
+      time: string
+      left: string
+      start: string
+      replaced: string
+      fixed: string
+      dupRow: string
+      dupCol: string
+      dupBox: string
+      full: string
+      solved: string
+      hintBox: string
+      hintRow: string
+      hintCol: string
+      hintCell: string
+      hintDeep: string
+      hintWrong: string
+      note: string
+      keys: string
+      cell: string
+      given: string
+      empty: string
     }
   }
 }
@@ -527,7 +555,6 @@ export const en: I18n = {
     boardgame: 'Board Game',
     '2players': '2 Players',
     puzzle: 'Puzzle',
-    online: 'Online',
     numbers: 'Numbers',
     minecraft: 'Minecraft',
     coordinates: 'Coordinates',
@@ -1723,30 +1750,32 @@ export const en: I18n = {
   },
   games: {
     tictactoe: {
-      lead: 'Tic-tac-toe is a solved game: when neither player makes a mistake, every game ends in a draw. Play the machine on <b>Impossible</b> and you will see it for yourself, because it never loses. Below the board you can read how its algorithm thinks, and the strategy that lets you always draw, or win as soon as your opponent slips.',
+      lead: 'When nobody makes a mistake, tic-tac-toe always ends in a draw. Try it on <b>Impossible</b>, which never loses. Below the board I explain how the machine thinks and how you can stop losing too.',
       boardLabel: 'Tic-tac-toe board',
       square: 'Square',
-      modeLabel: 'Mode',
-      modePc: 'vs machine',
-      modePvp: '2 players',
+      modeLabel: 'You play against',
+      modePc: 'The machine',
+      modePvp: 'Another person',
       difficultyLabel: 'Difficulty',
       easy: 'Easy',
       medium: 'Medium',
       impossible: 'Impossible',
-      markLabel: 'You play',
+      markLabel: 'You play as',
       startsLabel: 'Who starts',
       startsYou: 'You',
-      startsPc: 'Machine',
+      startsPc: 'The machine',
       analysis: 'Show analysis',
       newGame: 'New game',
       undo: 'Undo',
       hint: 'Hint',
-      keys: 'Keyboard: <kbd>1</kbd>–<kbd>9</kbd> or the arrows to play, <kbd>H</kbd> hint, <kbd>U</kbd> undo, <kbd>N</kbd> new game.',
+      keys: 'Keyboard: <kbd>1</kbd> to <kbd>9</kbd> or the arrows to play, <kbd>H</kbd> hint, <kbd>U</kbd> undo, <kbd>N</kbd> new game.',
       scoreTitle: 'Score',
       resetScore: 'Reset score',
       scoreYou: 'You',
       scoreDraws: 'Draws',
       scorePc: 'Machine',
+      scoreVsPc: 'Against the machine',
+      scoreVsPerson: 'Against another person',
       yourTurn: 'Your turn ({mark})',
       pcThinking: 'The machine is thinking…',
       turnOf: '{mark} to move',
@@ -1755,102 +1784,120 @@ export const en: I18n = {
       draw: 'Draw!',
       oWins: 'O wins!',
       xWins: 'X wins!',
-      noteDraw: 'Perfect play from both sides always ends like this.',
-      noteLoss: 'Use Undo and turn on the analysis to find where the game slipped away.',
-      noteWin: 'Ready for the next level? Try Impossible.',
+      noteDraw: 'When nobody makes a mistake, it always ends like this.',
+      noteLoss: 'Use Undo and turn on the analysis to see which move let it slip.',
+      noteWinEasy: 'Ready for the next level? Try Medium.',
+      noteWinMedium: 'Ready for the next level? Try Impossible.',
       evalWin: 'Win',
       evalDraw: 'Draw',
       evalLoss: 'Loss',
-      evalWinIn: 'Wins in {n} move(s)',
-      evalLossIn: 'Loses in {n} move(s)',
-      evalLineWin: '{mark} can force a win from here.',
-      evalLineDraw: 'With perfect play from here, the game is a draw.',
+      evalWinInOne: 'Wins in 1 move',
+      evalWinIn: 'Wins in {n} moves',
+      evalLossInOne: 'Loses in 1 move',
+      evalLossIn: 'Loses in {n} moves',
+      evalLineWin: '{mark} can win from here, whatever the other side does.',
+      evalLineDraw: 'If nobody makes a mistake from here, the game is a draw.',
       howTitle: 'How the machine plays',
-      treeText: 'Every tic-tac-toe position is a node in a tree, and every legal move is a branch to a new position. The tree is small enough to explore completely: it holds exactly <b>255,168</b> possible games (X wins 131,184 of them, O wins 77,904 and 46,080 end in a draw), and they pass through only <b>5,478</b> distinct positions, or 765 if rotations and reflections of the board count as the same position.',
+      treeText: 'Picture a tree: each branch is a move and leads to a new position. The tic-tac-toe tree is so small that the machine explores all of it. It holds exactly <b>255,168</b> possible games: X wins 131,184, O wins 77,904 and 46,080 end in a draw. They all pass through just <b>5,478</b> different positions, or 765 if you count as one those that match when you turn or mirror the board.',
       minimaxTitle: 'Minimax',
-      minimaxText: 'On <em>Impossible</em> the machine runs <b>minimax</b> over that whole tree. A finished game is worth \\(+1\\) if the machine won, \\(-1\\) if it lost and \\(0\\) if it is a draw. Those values then travel up the tree: on its own turn the machine takes the move with the highest value, and on yours it assumes you will answer with the move that is worst for it, the one with the lowest value.',
+      minimaxText: 'On <em>Impossible</em> the machine uses <b>minimax</b>. First it scores every ending: \\(+1\\) if it wins, \\(-1\\) if it loses and \\(0\\) for a draw. Then it carries those scores up the tree: on its turn it picks the move with the highest score and, on yours, it assumes you will make the one that suits it least, the lowest score.',
       formula: '\\[ v(s) = \\begin{cases} u(s) & \\text{if } s \\text{ is a finished game} \\\\ \\max_{a}\\, v(s_a) & \\text{if the machine moves} \\\\ \\min_{a}\\, v(s_a) & \\text{if you move} \\end{cases} \\]',
-      formulaLegend: 'Here \\(u(s)\\) is the result of a finished game and \\(s_a\\) is the position reached by playing move \\(a\\) in \\(s\\).',
-      minimaxWhy: 'The value of the empty board comes out as \\(0\\): with perfect play from both sides, tic-tac-toe is a draw. That is also why you cannot beat the machine. To win you would need a line of play it did not foresee, but minimax has already examined every reply you could make. If any of your moves led to your victory, that branch would have value \\(-1\\) and the machine would never have chosen the move that allowed it.',
-      refineTitle: 'Four refinements',
-      refineDepth: '<b>Fast wins, slow losses.</b> A win counts as \\(10 - n\\), where \\(n\\) is the number of moves until the game ends, and a loss counts as \\(n - 10\\). Among winning moves the machine takes the shortest route instead of toying with you.',
-      refineMemo: '<b>Memory.</b> The same position can be reached through different move orders, so each evaluated position is stored in a table (memoization). The tree is solved once, in a few milliseconds, and every later move is instant.',
-      refineTraps: '<b>Setting traps.</b> Several moves are often equally good, all of them a draw. Instead of choosing at random, the machine prefers the one that leaves you the most replies that lose. That is why it always opens in a corner when it starts: 7 of your 8 possible answers lose.',
-      refineAnalysis: '<b>Analysis.</b> The <em>Show analysis</em> option uses the same function: it labels each empty square as a win, a draw or a loss for the player to move, assuming perfect play afterwards. <em>Hint</em> plays the best of those squares.',
+      formulaLegend: 'Here \\(u(s)\\) is the score of a finished game and \\(s_a\\) is the position you reach from \\(s\\) with the move \\(a\\).',
+      minimaxWhy: 'The empty board scores \\(0\\): when nobody makes a mistake, tic-tac-toe is a draw. That is why you cannot beat the machine. You would need a move it did not foresee, and minimax has already checked them all. If one of them led you to a win, that branch would score \\(-1\\) and the machine would not have made the move that allows it.',
+      refineTitle: 'Four improvements',
+      refineDepth: '<b>Win fast, lose slowly.</b> A win is worth \\(10 - n\\), where \\(n\\) is the number of moves left until the end, and a loss is worth \\(n - 10\\). Among several winning moves, the machine picks the shortest one and does not drag the game out.',
+      refineMemo: '<b>Memory.</b> The same position can be reached with the moves in a different order, so the machine keeps what it has already worked out instead of repeating it. That is called memoization. It solves the tree only once, in hundredths of a second, and every later move is instant.',
+      refineTraps: '<b>Setting traps.</b> Often several moves are equally good: they all lead to a draw. Instead of choosing at random, the machine prefers the one that leaves you the most losing replies. That is why it always opens in a corner when it starts: 7 of your 8 possible replies lose.',
+      refineAnalysis: '<b>Analysis.</b> <em>Show analysis</em> uses the same calculation: it marks each free square as a win, a draw or a loss for whoever has the turn, if nobody makes a mistake afterwards. <em>Hint</em> points out the best of those squares.',
       levelsTitle: 'Difficulty levels',
-      levelEasy: '<b>Easy.</b> Plays at random, although it usually completes a three in a row when it has one ready.',
-      levelMedium: '<b>Medium.</b> Looks one move ahead: it completes its own three in a row, blocks yours, and otherwise prefers the center and then the corners. It has a blind spot: it cannot see forks, so a double threat beats it.',
-      levelImpossible: '<b>Impossible.</b> The full minimax described above, with the trap-setting tie-break. It never loses: the best you can get is a draw.',
+      levelEasy: '<b>Easy.</b> Plays at random, although it usually completes three in a row when it already has two.',
+      levelMedium: '<b>Medium.</b> Looks one move ahead: it completes its line, blocks yours and, if there is neither, prefers the center and then the corners. If you start, you can always beat it with a double threat. If the machine starts, the best you can do is draw.',
+      levelImpossible: '<b>Impossible.</b> Uses the full minimax above, traps included. It never loses: the best you can get is a draw.',
       strategyTitle: 'How to always draw, or win',
-      strategyIntro: 'Since perfect play ends in a draw, the goal is twofold: never lose, and punish your opponent the moment they make a mistake. The squares are numbered from 1 to 9 like this:',
-      numberingCaption: 'Left to right and top to bottom. The keyboard shortcuts use the same numbers: 5 is the center, 1, 3, 7 and 9 are the corners, and 2, 4, 6 and 8 are the edges.',
-      forkTitle: 'The key idea: the fork',
-      forkText: 'A <b>fork</b> is a move that creates two threats of three in a row at once. Your opponent can block only one of them, so you win with the other. Almost every decided game of tic-tac-toe is won with a fork, so good strategy is all about creating forks and preventing them.',
-      forkCaption: 'X has played 1, 5 and 7 and now threatens both 3 and 4. O can only block one.',
-      rulesTitle: 'Priority rules',
+      strategyIntro: 'If you play well, the worst that can happen is a draw. So the goal is twofold: never lose, and make the most of any mistake. The squares are numbered from 1 to 9 like this:',
+      numberingCaption: 'Left to right and top to bottom: 5 is the center; 1, 3, 7 and 9 are the corners, and 2, 4, 6 and 8 are the edges.<span class="if-keys"> The keyboard uses the same numbers.</span>',
+      forkTitle: 'The key idea: the double threat',
+      forkText: 'A <b>double threat</b> is a move that gives you two ways to complete three in a row at once. Your opponent can only block one, so you win with the other. Against someone who always blocks, it is the only way to win.',
+      forkCaption: 'X played 1, 5 and 7 and now threatens 3 and 4 at once. O can only block one.',
+      rulesTitle: 'What to play on each turn',
       rule1: '<b>Win:</b> if you have two in a row, complete the third.',
       rule2: '<b>Block:</b> if your opponent has two in a row, take the third square.',
-      rule3: '<b>Fork:</b> make a move that creates two threats at once.',
-      rule4: '<b>Block the fork:</b> if your opponent can fork on their next move, prevent it, ideally by creating a threat of your own that forces them to answer somewhere harmless.',
+      rule3: '<b>Double threat:</b> if you can create two threats at once, do it.',
+      rule4: '<b>Prevent the double threat:</b> if your opponent can create one on their next move, stop it. The best way is to threaten first and force them to answer on a square that does not help them.',
       rule5: '<b>Center:</b> take it if it is free.',
       rule6: '<b>Opposite corner:</b> if your opponent is in a corner, take the opposite one.',
-      rule7: '<b>Empty corner:</b> take any free corner.',
-      rule8: '<b>Empty edge:</b> take any free edge.',
-      rulesNote: 'At every turn, apply the first rule that fits. This list comes from Newell and Simon (1972), and following it you will never lose. The subtle one is rule 4: blocking a fork the wrong way still loses, as the trap further down shows.',
+      rule7: '<b>Free corner:</b> take any free corner.',
+      rule8: '<b>Free edge:</b> take any free edge.',
+      rulesNote: 'Always apply the first rule you can. The list comes from Newell and Simon (1972) and, if you follow it, you never lose. The trickiest one is rule 4: if you block the wrong square you also lose, as the trap further down shows.',
       firstTitle: 'If you play first (X)',
-      first1: '<b>Open in a corner.</b> It is the opening that leaves your opponent the fewest ways to survive: of their 8 replies, only the center draws and the other 7 lose.',
-      first2: '<b>If they answer on an edge or in a corner, you can force a win.</b> Example: you play 1 and they answer 2. Take 5, threatening 9; they must block at 9. Now play 7: you threaten 4 and 3 at once.',
-      first3: '<b>If they take the center,</b> play the opposite corner, 9. If they now take a corner you have a fork; if they take an edge, block what you must and the game is a draw.',
-      first4: '<b>Other openings.</b> The center is also solid: the 4 edge replies lose and the 4 corner replies draw. An edge is the weakest opening: 4 replies draw (the center, the two adjacent corners and the opposite edge).',
+      first1: '<b>Open in a corner.</b> It is the opening that leaves your opponent the fewest ways out: of their 8 replies, only the center draws and the other 7 lose.',
+      first2: '<b>If they answer on an edge or in another corner, you can always win.</b> For example, you play 1 and they answer 2. Take 5: you threaten 9 and they have to block there. Now play 7 and you threaten 3 and 4 at once.',
+      first3: '<b>If they take the center,</b> play the opposite corner, 9. If they now take a corner, your block creates a double threat. If they take an edge, block what you need to and the game ends in a draw.',
+      first4: '<b>Other openings.</b> The center is good too: answering on an edge loses and answering in a corner draws. An edge is the weakest opening: if both sides played at random, it would win 54% of the time, compared with 61% from a corner and 69% from the center.',
       secondTitle: 'If you play second (O)',
       second1: '<b>Against a corner,</b> take the center. It is the only move that does not lose.',
       second2: '<b>Against the center,</b> take a corner. Any edge loses.',
-      second3: '<b>Against an edge,</b> take the center, one of the two adjacent corners or the opposite edge.',
-      trapText: '<b>The classic trap.</b> X plays 1, you take the center and X answers with the opposite corner, 9. The tempting move is another corner, and it loses: at 3 or 7 you make a threat, X blocks it, and that very block is a fork. The right answer is an edge (2, 4, 6 or 8): your threat forces X to block on a square that does not help them.',
-      trapCaption: 'After 1, 5 and 9 it is O to move: any edge (grey) holds the draw, either free corner (red) loses.',
+      second3: '<b>Against an edge,</b> take the center, one of the two corners next to it or the opposite edge.',
+      trapText: '<b>The classic trap.</b> X plays 1, you take the center and X answers in the opposite corner, 9. The tempting move is another corner, and it loses: at 3 or 7 you make a threat, X blocks it and that very block creates a double threat. The right answer is an edge (2, 4, 6 or 8): your threat forces X to block where it does not help.',
+      trapCaption: 'After 1, 5 and 9, O plays: any edge (gray) keeps the draw and either free corner (red) loses.',
       winTitle: 'How to win',
-      winText: 'Against perfect play nobody wins, so winning means setting problems your opponent might fail to solve. As X, open in a corner and watch for any reply other than the center. As O, hold the draw and pounce on the first mistake with a fork. Practice with <em>Show analysis</em> turned on: teal squares win, grey squares draw and red squares lose. Then switch it off and try to see them on your own.',
+      winText: 'Nobody beats a player who makes no mistakes. What you can do is make it hard for them. As X, open in a corner and make the most of any reply other than the center. As O, hold the draw and answer the first mistake with a double threat. Practice with <em>Show analysis</em>: teal squares win, gray squares draw and red squares lose. Then turn it off and try to see them on your own.',
     },
     minesweeper: {
-      subtitle: 'Minesweeper',
+      lead: 'Open every square that has no mine. Each number says how many mines there are in the 8 squares around it. Press and hold a square, or right-click it, to place or remove a flag.',
+      boardLabel: 'Minesweeper board',
       height: 'Height',
       width: 'Width',
-      newGame: 'New Game',
-      playerId: 'Player ID',
-      load: 'Load',
-      register: 'Register',
-      time: 'Time: 00s',
-      percentage: 'Percentage: 0%',
-      mines: 'Mines: 0',
-      score: 'Score: 0',
-      name: 'Name',
-      digitCode: '4-digit code',
-      saveGame: 'SAVE GAME',
+      sizeError: 'Type whole numbers from 5 to 40.',
+      newGame: 'New game',
+      ready: 'Open any square: the first one never has a mine.',
+      won: 'Cleared in {time}!',
+      lost: 'Boom! There was a mine there.',
       statTime: 'Time',
-      statPercentage: 'Percentage',
+      statCleared: 'Cleared',
       statMines: 'Mines',
-      statScore: 'Score',
-      kaboom: '¡Ka-Boom!',
-      boardClear: 'Board clear!',
-      msgEnterName: 'Please enter a name',
-      msgCode4: 'Code must be exactly 4 digits',
-      msgUserExists: 'User already exists',
-      msgSavedId: 'Save your player ID:',
-      msgUserNotFound: 'User not found',
-      msgNoSavedGame: 'Player has no saved game',
-      msgGameSaved: 'Game saved successfully',
-      encouragements: [
-        'You can do it, ', 'Go for victory, ', 'Believe in yourself, ',
-        'Make history today, ', "It's your day, ", 'Have fun, ',
-        'Make it count, ', 'Play with passion, ', 'Make it incredible, ',
-        'Stay focused, ', 'Play for fun, ', "You'll surprise us, ",
-        "You're unstoppable, ", "You're pure energy, ", 'Never give up, ',
-        'Make it epic, ', "You'll achieve it, ", 'Break records, ',
-        'Keep moving forward, ', 'Success awaits you, ',
-      ],
+      statScore: 'Points',
+      note: 'Points: 25 per open square, minus 1 per second. Your game is saved automatically in this browser.',
+      keys: 'Keyboard: the arrows to move, <kbd>Enter</kbd> open, <kbd>F</kbd> flag, <kbd>N</kbd> new game.',
+      cell: 'Row {r}, column {c}',
+      cellClosed: 'closed',
+      cellFlag: 'flagged',
+      cellMine: 'mine',
+      cellOpen: 'mines around: {n}',
     },
     sudoku: {
-      subtitle: 'Sudoku',
+      lead: 'Fill in the grid: every row, every column and every 3\u00a0×\u00a03 box holds the numbers 1 to 9, without repeating any. Each board has a single solution.',
+      boardLabel: 'Sudoku board',
+      difficultyLabel: 'Difficulty',
+      easy: 'Easy',
+      medium: 'Medium',
+      hard: 'Hard',
+      newGame: 'New game',
+      notes: 'Notes',
+      erase: 'Erase',
+      undo: 'Undo',
+      hint: 'Hint',
+      time: 'Time',
+      left: 'Left',
+      start: 'Pick a square, then a number.',
+      replaced: 'New board. If you tapped it by accident, Undo brings back the previous one.',
+      fixed: 'That number comes with the board.',
+      dupRow: '{n} is already in this row.',
+      dupCol: '{n} is already in this column.',
+      dupBox: '{n} is already in this box.',
+      full: 'Some numbers are repeated. They are marked in red.',
+      solved: 'Solved in {time}!',
+      hintBox: 'In this box, {n} only fits here.',
+      hintRow: 'In this row, {n} only fits here.',
+      hintCol: 'In this column, {n} only fits here.',
+      hintCell: 'Only {n} fits here: the others are already in its row, its column or its box.',
+      hintDeep: '{n} goes here. To see why, note down the possible numbers and rule them out.',
+      hintWrong: 'This {n} does not go here.',
+      note: 'Notes lets you jot down several possible numbers in a square. You never have to guess. Your game is saved automatically in this browser.',
+      keys: 'Keyboard: the arrows to move, <kbd>1</kbd> to <kbd>9</kbd> to write, <kbd>Space</kbd> notes, <kbd>Del</kbd> erase, <kbd>U</kbd> undo, <kbd>H</kbd> hint.',
+      cell: 'Row {r}, column {c}',
+      given: 'from the board',
+      empty: 'empty',
     },
   },
 }

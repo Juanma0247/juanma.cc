@@ -311,20 +311,20 @@ class TicTacToe {
   noteText() {
     if (!this.over || this.settings.mode !== 'pc') return ''
     const d = this.settings.difficulty
-    if (this.result === 'draw' && d === 'impossible') return t('noteDraw', 'Perfect play from both sides always ends like this.')
-    if (this.result === this.pcMark && d === 'impossible') return t('noteLoss', 'Use Undo and try the analysis to see where the game slipped away.')
-    if (this.result === this.settings.human && d !== 'impossible') return t('noteWin', 'Ready for the next level? Try Impossible.')
+    if (this.result === 'draw' && d === 'impossible') return t('noteDraw', 'When nobody makes a mistake, it always ends like this.')
+    if (this.result === this.pcMark && d === 'impossible') return t('noteLoss', 'Use Undo and turn on the analysis to see which move let it slip.')
+    if (this.result === this.settings.human && d === 'easy') return t('noteWinEasy', 'Ready for the next level? Try Medium.')
+    if (this.result === this.settings.human && d === 'medium') return t('noteWinMedium', 'Ready for the next level? Try Impossible.')
     return ''
   }
 
   evaluation(value) {
     if (value === 0) return { kind: 'draw', label: t('evalDraw', 'Draw') }
-    const plies = 10 - Math.abs(value)
-    const moves = Math.ceil(plies / 2)
-    if (value > 0) {
-      return { kind: 'win', label: t('evalWin', 'Win'), title: fill(t('evalWinIn', 'Wins in {n} move(s)'), { n: moves }) }
-    }
-    return { kind: 'loss', label: t('evalLoss', 'Loss'), title: fill(t('evalLossIn', 'Loses in {n} move(s)'), { n: moves }) }
+    const moves = Math.ceil((10 - Math.abs(value)) / 2)
+    const title = value > 0
+      ? moves === 1 ? t('evalWinInOne', 'Wins in 1 move') : t('evalWinIn', 'Wins in {n} moves')
+      : moves === 1 ? t('evalLossInOne', 'Loses in 1 move') : t('evalLossIn', 'Loses in {n} moves')
+    return { kind: value > 0 ? 'win' : 'loss', label: value > 0 ? t('evalWin', 'Win') : t('evalLoss', 'Loss'), title: fill(title, { n: moves }) }
   }
 
   render() {
@@ -374,10 +374,10 @@ class TicTacToe {
     if (this.settings.analysis && !this.over) {
       const value = solve([...this.board], this.current)
       this.evalEl.textContent = value > 0
-        ? fill(t('evalLineWin', '{mark} can force a win from here.'), { mark: this.current })
+        ? fill(t('evalLineWin', '{mark} can win from here, whatever the other side does.'), { mark: this.current })
         : value < 0
-          ? fill(t('evalLineWin', '{mark} can force a win from here.'), { mark: other(this.current) })
-          : t('evalLineDraw', 'With perfect play from here, the game is a draw.')
+          ? fill(t('evalLineWin', '{mark} can win from here, whatever the other side does.'), { mark: other(this.current) })
+          : t('evalLineDraw', 'If nobody makes a mistake from here, the game is a draw.')
     } else {
       this.evalEl.textContent = ''
     }
@@ -409,11 +409,11 @@ class TicTacToe {
     let tiles
     if (s.mode === 'pvp') {
       const row = this.score.pvp
-      this.scoreCtx.textContent = t('modePvp', '2 players')
+      this.scoreCtx.textContent = t('scoreVsPerson', 'Against another person')
       tiles = [['X', row.X], [t('scoreDraws', 'Draws'), row.draw], ['O', row.O]]
     } else {
       const row = this.score.pc[s.difficulty]
-      this.scoreCtx.textContent = `${t('modePc', 'vs machine')} · ${t(s.difficulty, s.difficulty)}`
+      this.scoreCtx.textContent = `${t('scoreVsPc', 'Against the machine')} · ${t(s.difficulty, s.difficulty)}`
       tiles = [[t('scoreYou', 'You'), row.win], [t('scoreDraws', 'Draws'), row.draw], [t('scorePc', 'Machine'), row.loss]]
     }
     this.scoreTiles.forEach((tile, i) => {

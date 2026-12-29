@@ -1,187 +1,296 @@
-import MinesweeperBoard from '/js/lib/MinesweeperBoard.js'
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'
-import { getFirestore, collection, getDocs, setDoc, doc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js'
+import { texts, fill, formatTime, moveInGrid, store, Clock } from '/js/core/games.js'
 
-const DEFAULT_H = 10
-const DEFAULT_W = 24
+const t = texts('minesweeper')
 
-const t = (key, fallback) =>
-  typeof window !== 'undefined' && window.i18nGet ? window.i18nGet(`games.minesweeper.${key}`, fallback) : fallback
+export const SIZE = { min: 5, max: 40 }
+const MINE_SHARE = 0.2
+const HOLD = 400
+const CLOSED = 0
+const OPEN = 1
+const FLAG = 2
 
-async function setDocument(id, fields, col, db) {
-  try {
-    await setDoc(doc(collection(db, col), id), fields)
-    return true
-  } catch (e) {
-    alert(`Error: ${e}`)
-    return false
+export const minesFor = (rows, cols) => Math.floor(rows * cols * MINE_SHARE)
+
+// The (up to 8) squares around one.
+export const around = (i, rows, cols) => {
+  const r = Math.floor(i / cols)
+  const c = i % cols
+  const list = []
+  for (let y = Math.max(r - 1, 0); y <= Math.min(r + 1, rows - 1); y++) {
+    for (let x = Math.max(c - 1, 0); x <= Math.min(c + 1, cols - 1); x++) {
+      if (y !== r || x !== c) list.push(y * cols + x)
+    }
   }
+  return list
 }
 
-async function getCollection(col, db) {
-  try {
-    const res = {}
-    const snapshot = await getDocs(collection(db, col))
-    snapshot.forEach(d => { res[d.id] = d.data() })
-    return res
-  } catch (e) {
-    alert(`Error: ${e}`)
+// Places the mines away from the first square and its neighbors, so the first move always opens an area.
+export const layMines = (rows, cols, first) => {
+  const safe = new Set([first, ...around(first, rows, cols)])
+  const spots = [...Array(rows * cols).keys()].filter(i => !safe.has(i))
+  const count = minesFor(rows, cols)
+  for (let k = 0; k < count; k++) {
+    const j = k + Math.floor(Math.random() * (spots.length - k))
+    ;[spots[k], spots[j]] = [spots[j], spots[k]]
   }
+  return spots.slice(0, count)
 }
+
+// How many mines surround each square; -1 where there is a mine.
+export const countAround = (rows, cols, mines) => {
+  const near = Array(rows * cols).fill(0)
+  mines.forEach(i => around(i, rows, cols).forEach(k => { near[k]++ }))
+  mines.forEach(i => { near[i] = -1 })
+  return near
+}
+
+// The squares that open with one move: just that one, or the whole empty area and its border.
+export const reach = (i, rows, cols, near, state) => {
+  const found = new Set([i])
+  for (const k of found) {
+    if (near[k] === 0) around(k, rows, cols).forEach(n => { if (state[n] === CLOSED) found.add(n) })
+  }
+  return [...found]
+}
+
+export const points = (opened, seconds) => Math.max(0, 25 * opened - seconds)
 
 class Minesweeper {
   constructor() {
-    this.i1 = document.getElementById('j3i1')
-    this.i2 = document.getElementById('j3i2')
-    this.i3 = document.getElementById('j3i3')
-    this.b1 = document.getElementById('j3b1')
-    this.t1 = document.getElementById('j3t1')
-    this.p3 = document.getElementById('j3p3')
-    this.b2 = document.getElementById('j3b2')
-    this.ngi1 = document.getElementById('j3ngi1')
-    this.ngi2 = document.getElementById('j3ngi2')
-    this.ngb1 = document.getElementById('j3ngb1')
-    this.grid = document.querySelector('.mine-grid')
-    this.options = document.querySelector('.mine-options')
-    this.newGamer = document.querySelector('.mine-new-game')
-    this.statistics = document.querySelector('.mine-stats')
-    this.game = null
-    this.id = null
-    this.documents = null
+    const el = id => document.getElementById(id)
+    this.form = el('mineOptions')
+    this.inputs = [el('mineRows'), el('mineCols')]
+    this.errorEl = el('mineError')
+    this.statusEl = el('mineStatus')
+    this.grid = el('mineGrid')
+    this.stats = Object.fromEntries(['time', 'cleared', 'mines', 'score'].map(name => [name, el(`mineStat-${name}`)]))
+    this.saved = store('minesweeper-v1')
+    this.clock = new Clock(() => this.renderStats())
   }
 
-  createGame(h, w, data, seconds, score) {
-    if (this.game) {
-      this.game.deleteGame()
-      this.game = null
-    }
-    if (data) {
-      this.game = new MinesweeperBoard(h, w, data, seconds, score)
-      this.game.restart()
-      this.game.placeGame(data)
-      this.game.setStatistics()
-    } else {
-      this.game = new MinesweeperBoard(h, w)
-      this.game.restart()
-      this.game.setMines()
-      this.game.setValues()
-      this.game.setGame()
-      this.game.setStatistics()
-    }
-    this.i1.value = h
-    this.i2.value = w
-    return this.game
+  // As many columns as fit without scrolling (the empty grid is as wide as it can be), and more rows on narrow screens.
+  defaultSize() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const cols = Math.min(24, Math.floor((this.grid.clientWidth / rem - 0.4) / 1.85))
+    return cols < 16 ? [14, Math.max(cols, SIZE.min)] : [10, cols]
   }
 
-  async addGamer(db) {
-    if (!this.ngi1.value) { alert(t('msgEnterName', 'Please enter a name')); return }
-    if (this.ngi2.value.length !== 4) { alert(t('msgCode4', 'Code must be exactly 4 digits')); return }
-    const rnd = () => Math.floor(Math.random() * 10)
-    const initials = this.ngi1.value.split(' ').map(n => n[0].toUpperCase()).join('')
-    const password = initials + this.ngi2.value
-    this.ngi2.value = `${rnd()}${rnd()}${rnd()}${rnd()}`
-    if (this.documents[password]) {
-      alert(t('msgUserExists', 'User already exists'))
-      this.ngi2.value = `${rnd()}${rnd()}${rnd()}${rnd()}`
+  load({ rows, cols, mines = null, state, seconds = 0 }) {
+    Object.assign(this, { rows, cols, mines, state: state ?? Array(rows * cols).fill(CLOSED), boom: -1, current: 0, end: '' })
+    this.near = mines ? countAround(rows, cols, mines) : null
+    this.opened = this.state.filter(s => s === OPEN).length
+    this.inputs[0].value = rows
+    this.inputs[1].value = cols
+    this.build()
+    this.clock.reset(seconds)
+    this.renderStatus()
+  }
+
+  save() {
+    const { rows, cols, mines, state } = this
+    this.saved.write(mines && !this.end ? { rows, cols, mines, state: state.join(''), seconds: this.clock.seconds } : { rows, cols })
+  }
+
+  restore() {
+    const game = this.saved.read()
+    const valid = n => Number.isInteger(n) && n >= SIZE.min && n <= SIZE.max
+    if (!game || !valid(game.rows) || !valid(game.cols)) return false
+    const { rows, cols, mines, state, seconds } = game
+    const total = rows * cols
+    const whole = Array.isArray(mines) && mines.length === minesFor(rows, cols) && mines.every(i => Number.isInteger(i) && i >= 0 && i < total)
+      && typeof state === 'string' && state.length === total && /^[012]+$/.test(state)
+    this.load(whole ? { rows, cols, mines, state: [...state].map(Number), seconds: seconds || 0 } : { rows, cols })
+    return true
+  }
+
+  build() {
+    this.grid.style.setProperty('--cols', this.cols)
+    this.grid.classList.remove('is-lost', 'is-won')
+    const cells = document.createDocumentFragment()
+    this.cells = this.state.map((_, i) => {
+      const cell = document.createElement('button')
+      cell.type = 'button'
+      cell.dataset.i = i
+      cell.tabIndex = i ? -1 : 0
+      cells.appendChild(cell)
+      return cell
+    })
+    this.grid.replaceChildren(cells)
+    this.cells.forEach((_, i) => this.paint(i))
+  }
+
+  paint(i) {
+    const cell = this.cells[i]
+    const open = this.state[i] === OPEN
+    const flag = this.state[i] === FLAG
+    const mine = this.end && this.near[i] < 0
+    let look = open ? 'is-open' : flag ? 'is-flag' : ''
+    if (mine) look = i === this.boom ? 'is-mine is-boom' : 'is-mine'
+    else if (flag && this.end) look = 'is-flag is-wrong'
+    cell.className = look ? `mine-cell ${look}` : 'mine-cell'
+    cell.textContent = open ? this.near[i] : ''
+    if (open) cell.dataset.n = this.near[i]
+    const what = mine ? t('cellMine', 'mine')
+      : open ? fill(t('cellOpen', 'mines around: {n}'), { n: this.near[i] })
+      : flag ? t('cellFlag', 'flagged') : t('cellClosed', 'closed')
+    cell.setAttribute('aria-label', `${fill(t('cell', 'Row {r}, column {c}'), { r: Math.floor(i / this.cols) + 1, c: (i % this.cols) + 1 })}: ${what}`)
+  }
+
+  open(i) {
+    if (this.end || this.state[i] !== CLOSED) return
+    if (!this.mines) {
+      this.mines = layMines(this.rows, this.cols, i)
+      this.near = countAround(this.rows, this.cols, this.mines)
+    }
+    this.clock.start()
+    if (this.near[i] < 0) {
+      this.boom = i
+      this.finish('lost')
       return
     }
-    const res = await setDocument(password, {
-      password, name: this.ngi1.value, game: '', time: 0, score: 0,
-    }, 'juanma_co_minesweeper_gamers', db)
-    if (res) {
-      alert(`${t('msgSavedId', 'Save your player ID:')} ${password}`)
-      this.grid.style.display = 'block'
-      this.options.style.display = 'block'
-      this.statistics.style.display = 'block'
-      this.newGamer.style.display = 'none'
-      this.documents = await getCollection('juanma_co_minesweeper_gamers', db)
-      this.loadMessage()
-      this.i3.value = password
+    const fresh = reach(i, this.rows, this.cols, this.near, this.state)
+    fresh.forEach(k => { this.state[k] = OPEN })
+    this.opened += fresh.length
+    if (this.opened === this.state.length - this.mines.length) this.finish('won')
+    else {
+      fresh.forEach(k => this.paint(k))
+      this.after()
     }
   }
 
-  loadMessage() {
-    const fallback = [
-      'You can do it, ', 'Go for victory, ', 'Believe in yourself, ',
-      'Make history today, ', "It's your day, ", 'Have fun, ',
-      'Make it count, ', 'Play with passion, ', 'Make it incredible, ',
-      'Stay focused, ', 'Play for fun, ', "You'll surprise us, ",
-      "You're unstoppable, ", "You're pure energy, ", 'Never give up, ',
-      'Make it epic, ', "You'll achieve it, ", 'Break records, ',
-      'Keep moving forward, ', 'Success awaits you, ',
-    ]
-    const messages = t('encouragements', fallback)
-    const m = Math.floor(Math.random() * messages.length)
-    this.t1.textContent = `${messages[m]}${this.documents[this.i3.value]['name'].split(' ')[0]}`
+  flag(i) {
+    if (this.end || this.state[i] === OPEN) return false
+    this.state[i] = this.state[i] === FLAG ? CLOSED : FLAG
+    if (this.mines) this.clock.start()
+    this.paint(i)
+    this.after()
+    return true
   }
 
-  async main() {
-    const db = getFirestore(initializeApp({
-      apiKey: 'AIzaSyA-FjN6g5NSdmnmChCnGXiPJby4WwIZjRY',
-      authDomain: 'my-page-76aa2.firebaseapp.com',
-      projectId: 'my-page-76aa2',
-      storageBucket: 'my-page-76aa2.firebasestorage.app',
-      messagingSenderId: '794663582673',
-      appId: '1:794663582673:web:830862e5d1d7a90bd03ef0',
-      measurementId: 'G-PDJCCQTD82',
-    }))
+  finish(end) {
+    this.end = end
+    this.clock.stop()
+    this.cells.forEach((_, i) => this.paint(i))
+    this.grid.classList.add(`is-${end}`)
+    this.after()
+  }
 
-    this.documents = await getCollection('juanma_co_minesweeper_gamers', db)
-    this.game = this.createGame(DEFAULT_H, DEFAULT_W)
+  after() {
+    this.renderStats()
+    this.renderStatus()
+    this.save()
+  }
 
-    this.p3.addEventListener('click', () => {
-      this.grid.style.display = 'none'
-      this.options.style.display = 'none'
-      this.statistics.style.display = 'none'
-      this.newGamer.style.display = 'block'
-      this.t1.textContent = t('register', 'Register')
+  renderStats() {
+    const { rows, cols, opened } = this
+    const mines = minesFor(rows, cols)
+    const lang = window.__lang || 'es'
+    const cleared = Math.floor((100 * opened) / (rows * cols - mines)) / 100
+    const values = {
+      time: `${t('statTime', 'Time')}: ${formatTime(this.clock.seconds)}`,
+      cleared: `${t('statCleared', 'Cleared')}: ${cleared.toLocaleString(lang, { style: 'percent' })}`,
+      mines: `${t('statMines', 'Mines')}: ${mines}`,
+      score: `${t('statScore', 'Points')}: ${points(opened, this.clock.seconds).toLocaleString(lang)}`,
+    }
+    Object.keys(values).forEach(name => { this.stats[name].textContent = values[name] })
+  }
+
+  renderStatus() {
+    this.statusEl.textContent = this.end === 'won' ? fill(t('won', 'Cleared in {time}!'), { time: formatTime(this.clock.seconds) })
+      : this.end ? t('lost', 'Boom! There was a mine there.')
+      : this.mines ? '' : t('ready', 'Open any square: the first one never has a mine.')
+    this.statusEl.dataset.state = { won: 'good', lost: 'bad' }[this.end] ?? ''
+  }
+
+  newGame() {
+    const sizes = this.inputs.map(input => Number(input.value))
+    const fits = sizes.map((n, k) => !this.inputs[k].validity.badInput && Number.isInteger(n) && n >= SIZE.min && n <= SIZE.max)
+    this.inputs.forEach((input, k) => input.setAttribute('aria-invalid', String(!fits[k])))
+    this.errorEl.hidden = fits.every(Boolean)
+    if (!this.errorEl.hidden) return
+    this.load({ rows: sizes[0], cols: sizes[1] })
+    this.save()
+  }
+
+  // A long press and a right click both flag. Android also sends `contextmenu`
+  // after a long press, and some browsers a click on release: both are ignored.
+  bindBoard() {
+    const { grid } = this
+    const at = e => { const cell = e.target.closest('.mine-cell'); return cell ? Number(cell.dataset.i) : -1 }
+    let timer = null
+    let from = null
+    let held = false
+    const cancel = () => clearTimeout(timer)
+    grid.addEventListener('pointerdown', e => {
+      const i = at(e)
+      held = false
+      cancel()
+      if (i < 0 || e.button) return
+      from = [e.clientX, e.clientY]
+      timer = setTimeout(() => {
+        held = true
+        if (this.flag(i)) navigator.vibrate?.(15)
+      }, HOLD)
     })
-
-    this.ngb1.addEventListener('click', () => this.addGamer(db))
-
-    // Track mode via a flag rather than the (translated) button label.
-    this.b2.dataset.mode = 'load'
-    this.b2.addEventListener('click', async () => {
-      if (this.b2.dataset.mode === 'load') {
-        if (!this.documents[this.i3.value]) { alert(t('msgUserNotFound', 'User not found')); return }
-        try {
-          const data = JSON.parse(this.documents[this.i3.value]['game'])
-          const h = data.length
-          const w = data[0].length
-          this.id = this.i3.value
-          this.b2.dataset.mode = 'save'
-          this.b2.textContent = t('saveGame', 'SAVE GAME')
-          this.loadMessage()
-          this.game = this.createGame(h, w, data, this.documents[this.i3.value]['time'], this.documents[this.i3.value]['score'])
-        } catch {
-          this.id = this.i3.value
-          this.b2.dataset.mode = 'save'
-          this.b2.textContent = t('saveGame', 'SAVE GAME')
-          this.game = this.createGame(DEFAULT_H, DEFAULT_W)
-          this.loadMessage()
-          alert(t('msgNoSavedGame', 'Player has no saved game'))
-        }
-      } else {
-        const res = await setDocument(this.id, {
-          game: JSON.stringify(this.game.data),
-          time: this.game.seconds,
-          score: this.documents[this.i3.value]['score'] + this.game.score,
-          password: this.documents[this.i3.value]['password'],
-          name: this.documents[this.i3.value]['name'],
-        }, 'juanma_co_minesweeper_gamers', db)
-        if (res) alert(t('msgGameSaved', 'Game saved successfully'))
-      }
+    grid.addEventListener('pointermove', e => {
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) cancel()
     })
-
-    this.i3.addEventListener('input', () => { this.b2.dataset.mode = 'load'; this.b2.textContent = t('load', 'Load') })
-
-    this.b1.addEventListener('click', () => {
-      this.createGame(
-        this.i1.value ? parseInt(this.i1.value) : DEFAULT_H,
-        this.i2.value ? parseInt(this.i2.value) : DEFAULT_W
-      )
-      try { this.loadMessage() } catch { this.t1.textContent = t('subtitle', 'Minesweeper') }
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach(type => grid.addEventListener(type, cancel))
+    grid.addEventListener('contextmenu', e => {
+      const i = at(e)
+      if (i < 0) return
+      e.preventDefault()
+      cancel()
+      if (held) return
+      held = e.pointerType === 'touch'
+      this.flag(i)
     })
+    grid.addEventListener('click', e => {
+      const i = at(e)
+      if (i < 0 || (held && e.detail)) return
+      this.focusOn(i)
+      this.cells[i].focus({ preventScroll: true })
+      this.open(i)
+    })
+    grid.addEventListener('keydown', e => {
+      const i = at(e)
+      if (i < 0 || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key.startsWith('Arrow')) {
+        this.focusOn(moveInGrid(i, e.key, this.rows, this.cols))
+        this.cells[this.current].focus()
+      } else if (e.key.toLowerCase() === 'f') this.flag(i)
+      else return
+      e.preventDefault()
+    })
+  }
+
+  focusOn(i) {
+    this.cells[this.current].tabIndex = -1
+    this.cells[i].tabIndex = 0
+    this.current = i
+  }
+
+  main() {
+    this.bindBoard()
+    this.form.addEventListener('submit', e => {
+      e.preventDefault()
+      this.newGame()
+    })
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input')) return
+      if (e.key.toLowerCase() === 'n') this.newGame()
+    })
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save() })
+    window.addEventListener('pagehide', () => this.save())
+    window.addEventListener('langchanged', () => {
+      this.cells.forEach((_, i) => this.paint(i))
+      this.renderStats()
+      this.renderStatus()
+    })
+    if (!this.restore()) {
+      const [rows, cols] = this.defaultSize()
+      this.load({ rows, cols })
+    }
   }
 }
 

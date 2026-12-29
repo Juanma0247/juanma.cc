@@ -4,21 +4,24 @@ import games from '../data/games.json'
 
 interface Props {
   slug: string
+  description?: string
+  math?: boolean
 }
 
-const { slug } = Astro.props
+const { slug, description, math = false } = Astro.props
 
 const game = games.find(g => g.slug === slug)
 if (!game) throw new Error(`Game not found: "${slug}"`)
 ---
 
 <MainLayout
-  math
+  math={math}
   title={game.pageTitle}
   navTitle={game.navTitle}
   titleKey={`pageNames.${slug}`}
   section="Games"
   titleHref="/games"
+  description={description}
 >
   <slot name="head" slot="head" />
   <div class="page-shell">

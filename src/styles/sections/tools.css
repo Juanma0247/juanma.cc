@@ -6,17 +6,6 @@
   text-wrap: pretty;
 }
 
-.field-hint,
-.field-error {
-  margin: 0;
-  font-size: .85rem;
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.field-hint { color: var(--color-muted); }
-.field-error { color: var(--color-danger); }
-
 /* ── Minecraft coordinates ─────────────────────────────── */
 
 .coords { width: min(32rem, 100%); }

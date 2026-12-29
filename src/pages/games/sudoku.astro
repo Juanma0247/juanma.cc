@@ -1,13 +1,63 @@
-﻿---
+---
 import GameLayout from '../../layouts/GameLayout.astro'
+import { en } from '../../data/i18n/en'
+import { es } from '../../data/i18n/es'
+
+const T = en.games.sudoku
+const K = (key: string) => `games.sudoku.${key}`
+const levels = ['easy', 'medium', 'hard'] as const
+const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 ---
 
-<GameLayout slug="sudoku">
-  <div id="j4Grid"></div>
+<GameLayout slug="sudoku" description={es.games.sudoku.lead}>
+  <link slot="head" rel="modulepreload" href="/js/core/games.js" />
+  <div class="game">
+    <p class="game-lead" data-i18n={K('lead')}>{T.lead}</p>
+
+    <div class="game-layout sdk" id="sdkRoot">
+      <div class="game-play">
+        <p class="game-status" id="sdkStatus" aria-live="polite" data-i18n={K('start')}>{T.start}</p>
+
+        <div class="sdk-board" id="sdkBoard" role="group" aria-label={T.boardLabel} data-i18n-aria-label={K('boardLabel')}>
+          {Array.from({ length: 81 }, () => <button type="button" class="sdk-cell"></button>)}
+        </div>
+
+        <p class="game-stats"><span id="sdkTime"></span><span id="sdkLeft"></span></p>
+      </div>
+
+      <div class="game-panel">
+        <div class="sdk-pad" id="sdkPad">
+          <div class="sdk-digits">
+            {digits.map(n => <button type="button" class="sdk-digit" data-digit={n}>{n}</button>)}
+          </div>
+          <div class="sdk-tools">
+            <button type="button" id="sdkNotes" aria-pressed="false" data-i18n={K('notes')}>{T.notes}</button>
+            <button type="button" id="sdkErase" data-i18n={K('erase')}>{T.erase}</button>
+            <button type="button" id="sdkUndo" data-i18n={K('undo')}>{T.undo}</button>
+            <button type="button" id="sdkHint" data-i18n={K('hint')}>{T.hint}</button>
+          </div>
+        </div>
+
+        <div class="game-group">
+          <span class="game-group-label" data-i18n={K('difficultyLabel')}>{T.difficultyLabel}</span>
+          <div class="seg-ctrl">
+            {levels.map(level => <button type="button" class="seg-opt" data-level={level} aria-pressed="false" data-i18n={K(level)}>{T[level]}</button>)}
+          </div>
+        </div>
+
+        <button type="button" class="sdk-new" id="sdkNew" data-i18n={K('newGame')}>{T.newGame}</button>
+      </div>
+    </div>
+
+    <div>
+      <p class="game-note" data-i18n={K('note')}>{T.note}</p>
+      <p class="game-note if-keys" data-i18n={K('keys')} set:html={T.keys} />
+    </div>
+  </div>
   <div class="space-bottom"></div>
 </GameLayout>
 
 <script type="module" is:inline>
-  import Sudoku from '/js/lib/Sudoku.js'
+  import Sudoku from '/js/lib/Sudoku.js?v=2'
   const p = new Sudoku(); p.main()
 </script>

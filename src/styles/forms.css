@@ -79,6 +79,17 @@ input:focus ~ .field-label,
 
 input:disabled ~ .field-label { opacity: .4; }
 
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.field-hint { color: var(--color-muted); }
+.field-error { color: var(--color-danger); }
+
 /* ── 2 · Number input ────────────────────────────────────── */
 
 input[type="number"] {
