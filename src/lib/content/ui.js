@@ -39,7 +39,7 @@ export function mountContent(root, opts) {
       </div>
     </div>
     <div class="ct-shell" hidden>
-      <header class="ct-head">
+      <header class="ct-head" data-topbar>
         ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
         <h1 class="ct-title nt-status-text" data-t="title"></h1>
         <button class="nt-btn nt-btn--primary ct-upload" data-act="upload">${icon('upload')}<span data-t="upload"></span></button>

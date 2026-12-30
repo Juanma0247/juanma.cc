@@ -36,7 +36,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
     </div>
     <div class="ib-shell" data-view="list" hidden>
       <aside class="ib-side">
-        <header class="ib-head">
+        <header class="ib-head" data-topbar>
           ${onHome ? `<button type="button" class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
           <h1 class="ib-title nt-status-text" data-t="title"></h1>
         </header>
@@ -48,7 +48,7 @@ export function mountChat(root, { firebaseApp, signIn, onHome = null }) {
       </aside>
       <section class="ib-main">
         <div class="ib-talk" data-panel="talk" hidden>
-          <header class="ib-head" data-talk-head></header>
+          <header class="ib-head" data-topbar data-talk-head></header>
         </div>
         <p class="ib-pick" data-panel="pick" data-t="pickChat"></p>
         <div class="ib-comments" data-panel="comments" hidden></div>

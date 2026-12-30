@@ -38,7 +38,7 @@ export function mountMovies(root, opts) {
       </div>
     </div>
     <div class="mv-shell" hidden>
-      <header class="mv-head">
+      <header class="mv-head" data-topbar>
         ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
         <h1 class="mv-title nt-status-text" data-t="title"></h1>
         <label class="mv-search">

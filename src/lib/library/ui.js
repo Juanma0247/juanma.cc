@@ -81,7 +81,7 @@ export function mountLibrary(root, opts) {
     </div>
     <div class="lb-shell" hidden>
       <header class="lb-head">
-        <div class="lb-head__row">
+        <div class="lb-head__row" data-topbar>
           ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
           <h1 class="lb-title nt-status-text" data-t="title"></h1>
           <nav class="lb-files" role="tablist" data-t-aria-label="files" data-files></nav>

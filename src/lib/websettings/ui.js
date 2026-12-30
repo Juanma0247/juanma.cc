@@ -58,7 +58,7 @@ export function mountWebSettings(root, opts) {
       </div>
     </div>
     <div class="ws-shell" hidden>
-      <header class="ws-head">
+      <header class="ws-head" data-topbar>
         ${onHome ? `<button class="nt-icon" data-act="home" data-t-title="apps">${icon('apps')}</button>` : ''}
         <h1 class="ws-title nt-status-text" data-t="title"></h1>
       </header>
