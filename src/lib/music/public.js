@@ -142,7 +142,6 @@ export function mountPublicMusic(root) {
       return head + row(x, i)
     }).join('')
     return `
-      <div class="mu-intro"><p>${t('lead')}</p><p>${t('about')}</p><p>${t('rating')}</p></div>
       <div class="mu-bar">${actions()}<button class="nt-btn nt-btn--ghost mu-sort" data-act="menu-sort">${icon('sort')}<span>${t(SORT_LABEL[state.sort])}</span></button></div>
       <div class="mu-list">${body}</div>`
   }

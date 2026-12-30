@@ -133,6 +133,11 @@ export const MINECRAFT = {
   channel: 'https://www.youtube.com/@juanma·cc',
 }
 
+export const MUSIC_LEAD = t(
+  'It is the background that shuts out the noise and helps me focus. Here is all of it, from the same player I use every day.',
+  'Es el fondo que me aísla del ruido y me ayuda a concentrarme. Aquí está toda, en el mismo reproductor que uso a diario.',
+)
+
 export const MOVIES_LEAD = t(
   'The films and series I have seen, the ones I recommend and the ones on my list. Tap a poster to see what it is about and its trailer.',
   'Las películas y series que he visto, las que recomiendo y las que tengo pendientes. Toca un afiche para ver de qué trata y su tráiler.',

@@ -1,10 +1,10 @@
 ---
 import MainLayout from '../../../layouts/MainLayout.astro'
-import { HOBBIES_BASE } from '../../../data/about/hobbies'
+import { HOBBIES_BASE, MUSIC_LEAD } from '../../../data/about/hobbies'
 import { en, es } from '../../../lib/music/public-i18n.js'
 ---
 
-<MainLayout title="Music" titleKey="hobbies.music" titleHref={HOBBIES_BASE} i18nRuntime={false} description={`${es.lead} ${es.about}`} i18nExtra={{ ns: 'music', en, es }}>
+<MainLayout title="Music" titleKey="hobbies.music" titleHref={HOBBIES_BASE} i18nRuntime={false} description={MUSIC_LEAD.es} i18nExtra={{ ns: 'music', en, es }}>
   <link slot="head" rel="preconnect" href="https://juamdg-default-rtdb.firebaseio.com" crossorigin />
   <div id="music-public" class="mu nt mu--public"></div>
 </MainLayout>
