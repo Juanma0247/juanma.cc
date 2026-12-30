@@ -87,7 +87,7 @@ export function mountPublicMusic(root) {
   root.innerHTML = `
     <div class="mu-shell">
       <header class="mu-head">
-        <div class="mu-head__row"><h1 class="mu-title" data-t="title"></h1></div>
+        <h1 class="sr-only" data-t="title"></h1>
         <label class="mu-search">
           ${icon('search')}
           <input type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search data-t-placeholder="search" data-t-aria-label="search" />

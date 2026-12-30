@@ -70,6 +70,7 @@ Cómo funciona:
 - Desde el 29 dic 2026. Portada con tarjetas y cuatro subpáginas: `hiking`, `minecraft`, `movies` y `music`. Textos en `src/data/about/hobbies.ts` (bilingües, con `<Bi>`), tarjetas en `components/hobbies/HobbyCards.astro` (también las usa `/about`), estilos en `styles/sections/hobbies.css` (prefijo `hb-`). Origen de los datos: `../auxfiles/sobre-mi/HOBBIES-Y-GUSTOS.md`.
 - **Solo hechos confirmados por Juanma**: no ha corrido maratones ni carreras; no publicar horarios ni puntos de encuentro de las caminatas (son citas futuras).
 - **La sección «Ahora mismo» se quitó el 29 dic 2026** a pedido de Juanma. `lib/hobbies/now.js` solo alimenta las imágenes de las tarjetas (últimos títulos vistos, portadas de `music/public/best` y fotos de Content). Lo que no tenga datos no se muestra ni se anuncia: la tarjeta de Cine aparece cuando haya títulos.
+- **Sin títulos ni entradas** (desde el 30 dic 2026, a pedido de Juanma): el nombre de cada página ya está en la barra superior, así que la portada son solo las tarjetas, Cine empieza en sus pestañas y Música en su buscador. El `<h1>` sigue en cada página con la clase `sr-only` (`global.css`), para lectores de pantalla y buscadores. No volver a añadir títulos visibles aquí.
 - Los datos se leen por REST al compilar y otra vez después de cargar, sin el SDK de Firebase.
 - Imágenes de Minecraft en Cloudinary (`mypage/hobbies/`); los enlaces de las granjas van a los videos de su canal.
 

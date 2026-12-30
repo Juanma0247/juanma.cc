@@ -227,6 +227,18 @@ img.fade-in.is-loaded {
   opacity: 1;
 }
 
+/* Page names the navbar already shows: only for screen readers and search. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .spinner {
   width: 2.25rem;
   height: 2.25rem;

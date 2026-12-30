@@ -15,7 +15,7 @@ const hero = byDate(photos).find(p => p.w > p.h)
     <header class="hb-hero">
       {hero && <img class="hb-hero__img" src={photoSrc(hero, 'm')} srcset={photoSrcset(hero)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" onerror="this.remove()" />}
       <div class="hb-hero__text">
-        <h1 data-i18n="hobbies.hiking">Hiking and trail running</h1>
+        <h1 class="sr-only" data-i18n="hobbies.hiking">Hiking and trail running</h1>
         <Bi class="hb-lead" as="p" t={HIKING.lead} />
       </div>
     </header>

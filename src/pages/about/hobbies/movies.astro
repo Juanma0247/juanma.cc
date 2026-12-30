@@ -1,6 +1,5 @@
 ---
 import MainLayout from '../../../layouts/MainLayout.astro'
-import Bi from '../../../components/Bi.astro'
 import { HOBBIES_BASE, MOVIES_LEAD } from '../../../data/about/hobbies'
 import { fetchItems } from '../../../lib/movies/config.js'
 
@@ -10,10 +9,7 @@ const items = (await fetchItems(8000)) ?? {}
 <MainLayout title="Films and series" titleKey="hobbies.movies" titleHref={HOBBIES_BASE} i18nRuntime={false} description={MOVIES_LEAD.es}>
   <link slot="head" rel="preconnect" href="https://image.tmdb.org" />
   <div class="hb hb-page">
-    <header class="hb-head">
-      <h1 data-i18n="hobbies.movies">Films and series</h1>
-      <Bi class="hb-lead" as="p" t={MOVIES_LEAD} />
-    </header>
+    <h1 class="sr-only" data-i18n="hobbies.movies">Films and series</h1>
     <div class="mv-public" id="movies-list"></div>
     <script type="application/json" id="movies-data" set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
   </div>

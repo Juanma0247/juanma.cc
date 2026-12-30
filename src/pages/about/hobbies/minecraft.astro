@@ -15,7 +15,7 @@ const [hero, ...rest] = MINECRAFT.palaces
     <header class="hb-hero">
       <img class="hb-hero__img" src={cld(src(hero.img), `${T},w_1200`)} srcset={cldSrcset(src(hero.img), [480, 800, 1200, 1920], T)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" />
       <div class="hb-hero__text">
-        <h1 data-i18n="hobbies.minecraft">Minecraft</h1>
+        <h1 class="sr-only" data-i18n="hobbies.minecraft">Minecraft</h1>
         <Bi class="hb-lead" as="p" t={MINECRAFT.lead} />
       </div>
     </header>
