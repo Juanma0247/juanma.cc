@@ -14,17 +14,6 @@ html[lang="es"] .hb [data-lang="en"] { display: none; }
 .hb-section__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
 .hb-note { margin: -0.4rem 0 1.1rem; color: var(--color-soft); }
 
-/* Right now */
-.hb-now { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.85rem; }
-.hb-now__item { display: flex; align-items: center; gap: 0.9rem; min-width: 0; padding: 0.7rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); color: inherit; text-decoration: none; }
-.hb-now__item:hover { background: var(--color-card); border-color: var(--color-line-strong); }
-.hb-now__pic { flex-shrink: 0; width: 4.5rem; height: 4.5rem; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-card); }
-.hb-now__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hb-now__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.hb-now__text small { font-size: 0.82rem; color: var(--color-muted); }
-.hb-now__text b { font-weight: normal; font-family: var(--font-bold); overflow-wrap: anywhere; }
-.hb-now__text i { font-style: normal; font-size: 0.85rem; color: var(--color-soft); }
-
 /* Cards */
 .hb-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .hb-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); color: inherit; text-decoration: none; }

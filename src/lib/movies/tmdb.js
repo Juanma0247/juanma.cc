@@ -1,6 +1,7 @@
 // Turns TMDB answers into what the lists store. No network and no DOM here, so
 // it can be checked in Node.
-const yearOf = r => String(r.release_date || r.first_air_date || '').slice(0, 4)
+const dateOf = r => String(r.release_date || r.first_air_date || '').slice(0, 10)
+const yearOf = r => dateOf(r).slice(0, 4)
 export const keyOf = (kind, id) => (kind === 'tv' ? 't' : 'm') + id
 
 // The same search in both languages. Each result keeps its best place, and the
@@ -54,6 +55,7 @@ export function toRecord(kind, d) {
       es: base,
       en: en.title || (d.original_language === 'en' ? original : base),
       y: yearOf(d),
+      d: dateOf(d),
       p: d.poster_path || '',
     },
     detail: {

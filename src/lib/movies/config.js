@@ -1,7 +1,8 @@
 // Films and series. Free of Firebase imports, so the public page reads the
 // lists with a plain fetch.
 //
-// movies/items/<id>    m129 (film) or t1396 (series): k, es, en, y, p (poster),
+// movies/items/<id>    m129 (film) or t1396 (series): k, es, en, y (year),
+//                      d (release date, YYYY-MM-DD), p (poster),
 //                      seen (time it was marked as seen), rec (recommended),
 //                      top (place in the top 10 of its kind), added
 // movies/details/<id>  es, en (synopsis), ves, ven (YouTube trailer), at
@@ -17,7 +18,9 @@ export const posterSet = item => (item?.p ? [185, 342, 500].map(w => `${poster(i
 export const tmdbUrl = id => `https://www.themoviedb.org/${id[0] === 't' ? 'tv' : 'movie'}/${id.slice(1)}`
 
 export const toItems = obj => Object.entries(obj ?? {}).filter(([, v]) => v?.k).map(([id, v]) => ({ id, ...v }))
-const recent = (a, b) => (b.seen || b.added || 0) - (a.seen || a.added || 0)
+// Newest release first; without a date, at the end.
+const released = x => x.d || x.y || ''
+const recent = (a, b) => released(b).localeCompare(released(a)) || (b.added || 0) - (a.added || 0)
 
 export function listOf(items, list) {
   if (list === 'watch') return items.filter(x => !x.seen).sort(recent)

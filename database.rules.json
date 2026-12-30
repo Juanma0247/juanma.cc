@@ -110,6 +110,9 @@
           "y": {
             ".validate": "newData.isString() && newData.val().length <= 4"
           },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
           "p": {
             ".validate": "newData.isString() && newData.val().length <= 120"
           },

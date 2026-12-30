@@ -67,9 +67,9 @@ Cómo funciona:
 
 ## Hobbies y gustos (`/about/hobbies`)
 
-- Desde el 29 dic 2026. Portada con «Ahora mismo» y tarjetas, y cuatro subpáginas: `hiking`, `minecraft`, `movies` y `music`. Textos en `src/data/about/hobbies.ts` (bilingües, con `<Bi>`), tarjetas en `components/hobbies/HobbyCards.astro` (también las usa `/about`), estilos en `styles/sections/hobbies.css` (prefijo `hb-`). Origen de los datos: `../auxfiles/sobre-mi/HOBBIES-Y-GUSTOS.md`.
+- Desde el 29 dic 2026. Portada con tarjetas y cuatro subpáginas: `hiking`, `minecraft`, `movies` y `music`. Textos en `src/data/about/hobbies.ts` (bilingües, con `<Bi>`), tarjetas en `components/hobbies/HobbyCards.astro` (también las usa `/about`), estilos en `styles/sections/hobbies.css` (prefijo `hb-`). Origen de los datos: `../auxfiles/sobre-mi/HOBBIES-Y-GUSTOS.md`.
 - **Solo hechos confirmados por Juanma**: no ha corrido maratones ni carreras; no publicar horarios ni puntos de encuentro de las caminatas (son citas futuras).
-- **«Ahora mismo»** (`lib/hobbies/now.js`): se actualiza solo. Última salida = la foto más reciente del collage de Sobre mí; lo último que vio = el título con `seen` más reciente de Cine; canción = `music/public/best`. Lo que no tenga datos no se muestra ni se anuncia: la tarjeta de Cine aparece cuando haya títulos.
+- **La sección «Ahora mismo» se quitó el 29 dic 2026** a pedido de Juanma. `lib/hobbies/now.js` solo alimenta las imágenes de las tarjetas (últimos títulos vistos, portadas de `music/public/best` y fotos de Content). Lo que no tenga datos no se muestra ni se anuncia: la tarjeta de Cine aparece cuando haya títulos.
 - Los datos se leen por REST al compilar y otra vez después de cargar, sin el SDK de Firebase.
 - Imágenes de Minecraft en Cloudinary (`mypage/hobbies/`); los enlaces de las granjas van a los videos de su canal.
 
@@ -169,7 +169,8 @@ Cómo funciona:
 
 - Desde el 29 dic 2026, en las tres plataformas (alias `@movies`, id `movies`). Busca películas y series en español o inglés, muestra sinopsis y tráiler en el idioma de la página si existe, y las guarda en Vistas, Recomendadas (implica vista) o Por ver, con añadido rápido, y en un **Top 10 de películas y otro de series** que se ordena arrastrando.
 - **TMDB**: `/api/movies` (`src/pages/api/movies.ts`) consulta con `TMDB_TOKEN`, que nunca sale del servidor (`web/.env` en local, Secret Manager en producción por `apphosting.yaml`), y solo responde a las cuentas autorizadas (`lib/server/owner.ts` verifica el token de Firebase). Sus condiciones exigen el logo y el aviso (`creditHtml` en `view.js`): no quitarlos.
-- **Datos** (RTDB, lectura pública y escritura de las dos cuentas): `movies/items/<m129|t1396>` (`k`, `es`, `en`, `y`, `p`, `seen`, `rec`, `top`, `added`, `at`; sin `seen` está por ver) y `movies/details/<id>` (sinopsis y tráileres, se piden al abrir la ficha).
+- **Datos** (RTDB, lectura pública y escritura de las dos cuentas): `movies/items/<m129|t1396>` (`k`, `es`, `en`, `y`, `d` = fecha de estreno `AAAA-MM-DD`, `p`, `seen`, `rec`, `top`, `added`, `at`; sin `seen` está por ver) y `movies/details/<id>` (sinopsis y tráileres, se piden al abrir la ficha).
+- **Orden** (desde el 29 dic 2026): Vistas, Recomendadas y Por ver van por fecha de estreno, de la más reciente a la más antigua (`listOf`; sin fecha, al final). El Top 10 conserva el orden puesto a mano.
 - La página pública (`public.js`) solo muestra; las pestañas vacías no aparecen. Estilos `movies.css` (prefijo `mv-`).
 
 ## Library y la biblioteca de Python (`/space/library`, `src/lib/library/`, `juanma.cc/.py`)
