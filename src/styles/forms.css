@@ -4,11 +4,13 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* ── Shared field primitives ─────────────────────────────── */
+/* ── Shared field primitives ───────────────────────────────
+   The Space tools (.nt) bring their own fields, shared with the apps, so
+   none of this reaches them: it used to round and clip bare search boxes. */
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]),
-textarea,
-select {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]):not(:where(.nt *)),
+textarea:not(:where(.nt *)),
+select:not(:where(.nt *)) {
   width: 100%;
   font-family: var(--font-ui);
   font-size: 1rem;
@@ -19,20 +21,21 @@ select {
   border-radius: var(--radius-md);
   padding: .55rem .8rem;
   box-sizing: border-box;
+  text-overflow: ellipsis;
   transition: border-color var(--transition), outline-color var(--transition);
   appearance: none;
   -webkit-appearance: none;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]):hover,
-textarea:hover,
-select:hover {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]):not(:where(.nt *)):hover,
+textarea:not(:where(.nt *)):hover,
+select:not(:where(.nt *)):hover {
   border-color: var(--color-line-strong);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]):focus,
-textarea:focus,
-select:focus {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([readonly]):not(:where(.nt *)):focus,
+textarea:not(:where(.nt *)):focus,
+select:not(:where(.nt *)):focus {
   outline: var(--focus-ring);
   outline-offset: -1px;
   border-color: transparent;
@@ -106,9 +109,11 @@ input[type="number"]::-webkit-outer-spin-button {
   position: relative;
   display: block;
   width: 100%;
+  min-width: 5.5rem;
 }
 
-.number-wrap input { padding-right: 2.6rem; }
+/* !important: the base field rule is more specific. */
+.number-wrap input { padding-left: .65rem !important; padding-right: 2.3rem !important; }
 
 .spin {
   position: absolute;
@@ -243,7 +248,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 /* ── 5 · Select ──────────────────────────────────────────── */
 
-select {
+select:not(:where(.nt *)) {
   padding-right: 2.2rem;
   cursor: pointer;
   /* Custom chevron arrow — always visible, vertically centered on the right */
@@ -331,7 +336,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(
 
 /* ── 7 · Textarea ────────────────────────────────────────── */
 
-textarea {
+textarea:not(:where(.nt *)) {
   border-radius: var(--radius-lg);
   min-height: 6rem;
   resize: vertical;

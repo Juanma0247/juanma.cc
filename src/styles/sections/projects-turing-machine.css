@@ -1639,7 +1639,7 @@ kbd {
 }
 .tm-json-gen-input:focus { outline: none; box-shadow: 0 0 0 3px var(--primary-15); border-color: var(--color-primary); }
 .tm-json-gen-input::placeholder { color: var(--color-muted); opacity: .5; }
-input.tm-json-gen-input { resize: none; height: 2.2rem; padding-top: 0; padding-bottom: 0; }
+input.tm-json-gen-input { resize: none; }
 
 /* Structured field rows */
 .tm-gen-field {

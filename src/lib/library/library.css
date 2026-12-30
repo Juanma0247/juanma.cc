@@ -57,7 +57,6 @@
 .lb-editor .cm-selectionMatch { background: color-mix(in srgb, var(--nt-primary) 12%, transparent); }
 .lb-editor .cm-foldGutter span { padding: 0 0.25rem; }
 .lb-editor .cm-panels { background: var(--nt-panel); color: var(--nt-fg); border-color: var(--nt-line); }
-.lb-editor .cm-panel input, .lb-editor .cm-panel button { font: inherit; font-size: 0.85rem; }
 
 .lb-scrim { position: absolute; inset: 0; z-index: 25; background: rgb(0 0 0 / 0.001); }
 .lb-scrim:has(+ .lb-menu.is-sheet:not([hidden])) { background: rgb(0 0 0 / 0.35); }

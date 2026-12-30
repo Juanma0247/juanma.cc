@@ -122,24 +122,30 @@
 .nt-search {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
   height: 2.6rem;
   padding: 0 0.25rem 0 0.75rem;
   border-radius: 0.75rem;
   background: var(--nt-hover);
   color: var(--nt-muted);
 }
+.nt-search:focus-within { outline: 2px solid color-mix(in srgb, var(--nt-primary) 55%, transparent); outline-offset: -1px; }
+/* The box is the wrapper: the field inside has no frame, only room for the
+   first letter and the caret. */
 .nt-search input {
   flex: 1;
   min-width: 0;
-  border: 0 !important;
+  height: 100%;
+  margin: 0;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 0;
   outline: 0;
-  background: none !important;
+  background: none;
   color: var(--nt-fg);
   font: inherit;
   font-size: 0.95rem;
-  padding: 0 !important;
-  box-shadow: none !important;
+  text-overflow: ellipsis;
 }
 .nt-search input::-webkit-search-cancel-button { display: none; }
 .nt-search__clear { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; color: var(--nt-muted); }
@@ -353,13 +359,17 @@
 
 .nt-scroll { order: 3; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .nt-doc { max-width: 48rem; margin: 0 auto; padding: 1.75rem 1.5rem 40vh; }
+/* The side padding keeps the first letter and the caret whole; the negative
+   margin keeps the title aligned with the text of the note. */
 .nt-title {
-  width: 100%;
-  border: 0 !important;
+  width: calc(100% + 0.6rem);
+  margin: 0 -0.3rem;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  border-radius: 0;
   outline: 0;
-  background: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
+  background: none;
+  text-overflow: ellipsis;
   font: inherit;
   font-size: 2.1rem;
   font-weight: 700;
@@ -385,7 +395,32 @@
 .nt-editor .cm-selectionMatch { background: color-mix(in srgb, var(--nt-primary) 10%, transparent); }
 .nt-editor .cm-searchMatch { background: color-mix(in srgb, #f9a825 35%, transparent); }
 .nt-editor .cm-panels { background: var(--nt-panel); color: var(--nt-fg); border-color: var(--nt-line); }
-.nt-editor .cm-panels input, .nt-editor .cm-panels button { font-size: 0.85rem; }
+
+/* Find and replace panel of the editors (Notes and Library). */
+.nt .cm-editor .cm-panel.cm-search { padding: 0.6rem 2.2rem 0.6rem 0.75rem; }
+.nt .cm-editor .cm-panel.cm-search label { font-size: 0.82rem; color: var(--nt-soft); }
+.nt .cm-editor .cm-textfield {
+  height: 2.1rem;
+  margin: 0.15rem 0.4rem 0.15rem 0;
+  padding: 0 0.7rem;
+  border: 1px solid var(--nt-line);
+  border-radius: 0.6rem;
+  background: var(--nt-bg);
+  color: var(--nt-fg);
+  font-size: 0.85rem;
+}
+.nt .cm-editor .cm-textfield:focus { outline: 2px solid color-mix(in srgb, var(--nt-primary) 60%, transparent); outline-offset: -1px; }
+.nt .cm-editor .cm-button {
+  min-height: 2.1rem;
+  margin: 0.15rem 0.3rem 0.15rem 0;
+  padding: 0 0.8rem;
+  border: 1px solid var(--nt-line);
+  border-radius: 2rem;
+  background: none;
+  color: var(--nt-fg);
+  font-size: 0.82rem;
+}
+.nt .cm-editor .cm-button:hover { background: var(--nt-hover); }
 
 .nt-editor .cm-h { font-weight: 700; line-height: 1.35; }
 .nt-editor .cm-h1 { font-size: 1.85em; padding-top: 0.6em; }
@@ -526,6 +561,16 @@ span.cm-img-widget { display: inline-block; max-width: 100%; vertical-align: mid
 .nt-dialog__label { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; color: var(--nt-soft); }
 .nt-dialog__msg { margin: 0; line-height: 1.5; }
 .nt-dialog__actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+/* What a field looks like before its own class says more: any class wins. */
+input:where(.nt *):where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])),
+textarea:where(.nt *),
+select:where(.nt *) {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--nt-line);
+  border-radius: 0.6rem;
+  background: var(--nt-panel);
+  color: var(--nt-fg);
+}
 .nt-input {
   width: 100%;
   height: 2.75rem;
@@ -538,6 +583,18 @@ span.cm-img-widget { display: inline-block; max-width: 100%; vertical-align: mid
   font-size: 1rem;
 }
 .nt-input:focus { outline: 2px solid var(--nt-primary); outline-offset: -1px; }
+select.nt-input {
+  padding-right: 2.2rem;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0.5 L5 5.5 L10 0.5' fill='none' stroke='%23888888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.6rem auto;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select.nt-input option { background: var(--nt-bg); color: var(--nt-fg); }
 .nt-help { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 .nt-help li { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.92rem; line-height: 1.45; color: var(--nt-soft); }
 .nt-help .nt-ic { margin-top: 0.05rem; color: var(--nt-primary); }

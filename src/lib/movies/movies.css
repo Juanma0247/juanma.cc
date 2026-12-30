@@ -1,9 +1,14 @@
 .mv-shell { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .mv-head { display: flex; align-items: center; gap: 0.35rem; min-height: 3.25rem; padding: 0.5rem 0.75rem; }
 .mv-title { margin: 0 0.5rem 0 0.25rem; font-size: 1.35rem; font-family: var(--font-bold, var(--nt-ui)); }
-.mv-search { flex: 1; min-width: 0; max-width: 32rem; margin-left: auto; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.35rem 0 0.9rem; border: 1px solid var(--nt-line); border-radius: 2rem; background: var(--nt-panel); color: var(--nt-muted); }
+.mv-search { flex: 1; min-width: 0; max-width: 32rem; margin-left: auto; display: flex; align-items: center; gap: 0.25rem; height: 2.75rem; padding: 0 0.35rem 0 0.9rem; border: 1px solid var(--nt-line); border-radius: 2rem; background: var(--nt-panel); color: var(--nt-muted); }
 .mv-search:focus-within { border-color: var(--nt-primary); }
-.mv-search input { flex: 1; width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; outline: 0 !important; background: none !important; color: var(--nt-fg) !important; font: inherit; font-size: 1rem; }
+/* On a phone the search box has its own row, so its hint is not cut. */
+@media (max-width: 30rem) {
+  .mv-head { flex-wrap: wrap; }
+  .mv-search { flex-basis: 100%; max-width: none; }
+}
+.mv-search input { flex: 1; width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0 0.3rem; border: 0; border-radius: 0; outline: 0; background: none; color: var(--nt-fg); font: inherit; font-size: 1rem; text-overflow: ellipsis; }
 .mv-search input::-webkit-search-cancel-button { display: none; }
 .mv-search .nt-icon { width: 2.1rem; height: 2.1rem; min-height: 0; }
 
