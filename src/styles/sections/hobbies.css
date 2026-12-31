@@ -6,7 +6,6 @@ html[lang="es"] .hb [data-lang="en"] { display: none; }
 .hb h2, .hb h3 { margin: 0; padding: 0; text-align: left; text-indent: 0; }
 .hb h2 { font-size: 1.35rem; line-height: 1.3; }
 .hb-page { max-width: 71rem; margin: 0 auto; padding: 0.5rem 1.5rem 3.5rem; }
-.hb-lead { max-width: 46rem; margin: 0; font-size: 1.1rem; line-height: 1.65; }
 .hb-section { margin-bottom: 2.75rem; }
 .hb-section > h2 { margin-bottom: 1rem; }
 .hb-section__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
@@ -87,7 +86,6 @@ html[lang="es"] .hb [data-lang="en"] { display: none; }
 .ab-hobbies .hb-card__title { font-size: 1.05rem; }
 .ab-hobbies .hb-card__summary { font-size: 0.92rem; }
 .ab-hobbies .section-label { margin-bottom: 0.75rem; }
-.ab-hobbies .hb-lead { margin-bottom: 1.5rem; font-size: 1.05rem; }
 
 @media (max-width: 52rem) {
   .ab-hobbies .hb-cards, .ab-hobbies .hb-cards:not(:has(.hb-card--movies:not([hidden]))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
