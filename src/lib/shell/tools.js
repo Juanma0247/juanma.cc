@@ -69,7 +69,7 @@ export const TOOLS = [
   },
   {
     id: 'keys',
-    platforms: ['android', 'desktop'],
+    platforms: ['web', 'android', 'desktop'],
     web: 'https://keys.juanma.cc',
     name: { en: 'Keys', es: 'Keys' },
     desc: { en: 'Passwords and keys, encrypted with your fingerprint', es: 'Contraseñas y claves, cifradas con tu huella' },

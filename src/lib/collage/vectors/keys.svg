@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8"
+  data-anchors="0,4 16,4 12,8"
+  data-title-es="Keys (Space)" data-title-en="Keys (Space)">
+  <path d="M0 4h1M14.6 4H16M12 7v1"/>
+  <path d="M6.7 3.2H14l.6.8-.6.8h-.8v1.4H12V7h-.8V4.8H10v1.2H8.8V4.8H6.7a3 3 0 1 1 0-1.6z" class="fill"/>
+  <circle cx="3.2" cy="4" r="1.1"/>
+  <path d="M7.4 4h5.8" class="accent"/>
+  <circle cx="3.2" cy="4" r=".4" class="solid"/>
+</svg>

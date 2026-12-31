@@ -1276,6 +1276,46 @@ define('latex', {
   },
 })
 
+// Keys: as the pulse runs along the shaft, letters of a cipher come out of it
+// one by one, each flickering through others before it settles; then the key
+// makes a turn on its axis, like in a lock, and they are gone.
+const CIPHER = {
+  A: 'M0 2L.6 0 1.2 2M.25 1.3h.7', E: 'M1.1 0H0V2H1.1M0 1H.9', F: 'M0 2V0H1.1M0 1H.9', H: 'M0 0V2M1.2 0V2M0 1H1.2',
+  K: 'M0 0V2M1.1 0L0 1.1 1.2 2', L: 'M0 0V2H1.1', N: 'M0 2V0L1.2 2V0', R: 'M0 2V0H.7a.55.55 0 0 1 0 1.1H0M.6 1.1L1.2 2',
+  T: 'M0 0H1.2M.6 0V2', V: 'M0 0L.6 2 1.2 0', X: 'M0 0L1.2 2M1.2 0L0 2', Y: 'M0 0L.6 .9 1.2 0M.6 .9V2', Z: 'M0 0H1.2L0 2H1.2',
+  4: 'M.9 2V0L0 1.3H1.2', 7: 'M0 0H1.2L.4 2',
+}
+const CIPHER_X = [6.9, 8.6, 10.3, 12, 13.7]
+const cipher = (fx, k, x, t, dur, fade = 0) => {
+  const p = fx.add('path', { d: CIPHER[k], transform: `translate(${x} .6)` }, fade ? 'accent' : 'line')
+  p.style.opacity = '0'
+  const frames = fade ? [{ opacity: 1 }, { opacity: 1, offset: 1 - fade / dur }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1 }]
+  fx.drop(p, fx.animate(p, frames, t, dur, { easing: 'linear' }))
+}
+define('keys', {
+  track: [[[0, 4], [1, 4], [3.2, 4], [7.4, 4], [12, 4], [14.6, 4], [16, 4]], [[12, 4], [12, 7], [12, 8]]],
+  stop(fx, s) {
+    if (at(s, 3.2, 4)) fx.pop(fx.el(4), s.t, { k: 1.9 })
+    const left = at(s, 7.4, 4)
+    if (!(left || at(s, 12, 4)) || fx.busy('cipher', 2700)) return
+    const order = left ? CIPHER_X : CIPHER_X.slice().reverse()
+    const pool = Object.keys(CIPHER).sort(() => Math.random() - 0.5)
+    const end = s.t + 1450
+    order.forEach((x, k) => {
+      const t = s.t + k * 90
+      for (let j = 0; j < 4; j++) cipher(fx, pool[(k * 3 + j) % pool.length], x, t + j * 80, 80)
+      cipher(fx, pool[(k * 3 + 4) % pool.length], x, t + 320, end - t - 320, 200)
+    })
+    for (const i of [1, 2]) fx.animate(fx.pivot(fx.el(i), 7, 4), [
+      { transform: 'scaleY(1)', easing: 'cubic-bezier(.5,0,.3,1)' },
+      { transform: 'scaleY(-1)', offset: 0.35 },
+      { transform: 'scaleY(-1)', offset: 0.6, easing: 'cubic-bezier(.5,0,.3,1)' },
+      { transform: 'scaleY(1)' },
+    ], end - 100, 1200)
+    fx.ring(12, 4, end + 300)
+  },
+})
+
 // Sudoku: the pulse wanders across the grid (any route, through a random
 // cell) and examines every cell it crosses: its box lights up and the clues
 // of its row, column and box answer, as when checking a candidate.

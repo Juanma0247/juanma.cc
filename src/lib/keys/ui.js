@@ -22,8 +22,9 @@ const webUrl = v => { const s = String(v).trim(); return /^https?:\/\//i.test(s)
 //   copy(text, secret)  clipboard; a secret is cleared after 30 s
 //   print, saveFile     null where they do not exist
 //   maskWithType  true where a password field is safe to use as such
+//   present()     whether the person is in front of this page (optional)
 export function mountKeys(root, { keychain, host }) {
-  const state = { user: undefined, screen: null, wizard: null, error: '', busy: false, current: null, body: null, edit: null, query: '', last: Date.now() }
+  const state = { user: undefined, screen: null, wizard: null, error: '', busy: false, current: null, body: null, edit: null, query: '', last: Date.now(), greet: 'now' }
   const now = { reveal: 0, toast: 0 }
 
   root.classList.add('ky', 'nt')
@@ -105,7 +106,9 @@ export function mountKeys(root, { keychain, host }) {
       ic: 'finger', title: t('enrollTitle'), body: `<p>${esc(t('enrollDesc'))}</p>${field('phrase', t('phrase'), { area: true })}${field('code', t('code'), { area: true })}`,
       actions: button('enroll', 'register', { ic: icon('finger'), primary: true }),
     }),
-    locked: () => ({ ic: 'lock', title: t('lockedTitle'), body: '', actions: button('unlock', 'unlock', { ic: icon('finger'), primary: true }), foot: button('again', 'again') }),
+    locked: () => (state.greet === 'now' || state.asking
+      ? { ic: 'finger', title: t('touchTitle'), foot: button('again', 'again') }
+      : { ic: 'lock', title: t('lockedTitle'), actions: button('unlock', 'unlock', { ic: icon('finger'), primary: true }), foot: button('again', 'again') }),
     phrase: () => ({ ic: 'lock', title: t('dueTitle'), body: `<p>${esc(t('dueDesc'))}</p>${field('phrase', t('phrase'), { area: true })}`, actions: button('unlock-phrase', 'open', { ic: icon('finger'), primary: true }), foot: button('again', 'again') }),
     'phrase-show': w => ({
       ic: 'key', title: t('phraseTitle'), body: `<p>${esc(t('phraseDesc'))}</p><ol class="ky-words">${w.phrase.split(' ').map(word => `<li>${esc(word)}</li>`).join('')}</ol>`,
@@ -185,6 +188,30 @@ export function mountKeys(root, { keychain, host }) {
     state.busy = false
     els.card.classList.remove('is-busy')
     render()
+  }
+
+  // The fingerprint is asked by itself once per arrival: on entering, and on
+  // coming back to a page that closed on its own. `greet` is 'now' when it is
+  // due, 'later' while nobody is there, and null once asked, so refusing it
+  // does not ask again. Closing by hand waits for the button or for a return.
+  const present = host.present ?? (() => !document.hidden && document.hasFocus())
+  async function greet() {
+    if (state.greet !== 'now' || state.screen !== 'locked' || state.busy || els.dialog.open || !present()) return
+    state.greet = null
+    await unlock()
+  }
+  async function unlock() {
+    if (state.busy) return
+    state.asking = true
+    renderGate(true)
+    await step(async () => {
+      try { await keychain.unlock() } finally { state.asking = false }
+    })
+    if (state.screen === 'locked') renderGate(true)
+  }
+  const returned = () => {
+    if (state.greet === 'later') { state.greet = 'now'; if (state.screen === 'locked') renderGate(true) }
+    greet()
   }
 
   const formValue = name => els.card.elements[name]?.value ?? ''
@@ -542,6 +569,7 @@ export function mountKeys(root, { keychain, host }) {
     }
     keychain.lock()
     closing = false
+    state.greet = 'later'
     render()
   }
 
@@ -557,11 +585,24 @@ export function mountKeys(root, { keychain, host }) {
     els.shell.hidden = true
   }
 
-  const awake = () => { state.last = Date.now() }
-  const idle = () => { if (Date.now() - state.last > IDLE) lock() }
+  const awake = () => {
+    state.last = Date.now()
+    if (state.greet === 'now' || state.slept) { state.slept = false; returned() }
+  }
+  const idle = async () => {
+    if (Date.now() - state.last <= IDLE || keychain.status !== 'open') return
+    await lock()
+    state.slept = true
+  }
   for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) window.addEventListener(ev, awake, { passive: true })
   const clock = setInterval(idle, 5000)
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) idle() })
+  const onReturn = async () => {
+    if (!document.hidden) { await idle(); returned() }
+    // Leaving after a refusal counts as a new arrival; the prompt itself does not.
+    else if (!state.greet && !state.asking && state.screen === 'locked') state.greet = 'later'
+  }
+  document.addEventListener('visibilitychange', onReturn)
+  window.addEventListener('focus', onReturn)
 
   // ---------- events ----------
   const ACTS = {
@@ -575,7 +616,7 @@ export function mountKeys(root, { keychain, host }) {
     'wizard-cancel': () => { state.wizard = null; state.error = ''; render() },
     print: printPaper,
     enroll: () => step(() => keychain.enroll({ phrase: formValue('phrase'), code: formValue('code'), name: host.name })),
-    unlock: () => step(() => keychain.unlock()),
+    unlock: () => { state.greet = null; return unlock() },
     'unlock-phrase': () => { const phrase = formValue('phrase'); return step(() => keychain.unlockWithPhrase(phrase), 'wrongPhrase') },
     again: async () => {
       if (!await confirm({ title: t('again'), text: t('againDesc'), yes: t('againYes'), danger: true })) return
@@ -655,7 +696,8 @@ export function mountKeys(root, { keychain, host }) {
     if (keychain.notice) { state.error = t(keychain.notice); keychain.notice = null; endEdit(); wipeScreen(); state.screen = null }
     const was = state.screen
     renderGate()
-    if (state.screen !== 'open') return
+    if (state.screen !== 'open') { greet(); return }
+    state.greet = null
     if (was !== 'open') { state.error = ''; awake(); renderEntry() }
     renderNotice()
     renderList()
@@ -682,8 +724,8 @@ export function mountKeys(root, { keychain, host }) {
     // undefined: unknown yet · null: signed out · false: not allowed
     setUser(user) { state.user = user; render() },
     refresh: render,
-    lock,
+    async lock() { await lock(); state.slept = true },
     back,
-    dispose() { clearInterval(clock); keychain.dispose() },
+    dispose() { clearInterval(clock); document.removeEventListener('visibilitychange', onReturn); window.removeEventListener('focus', onReturn); keychain.dispose() },
   }
 }

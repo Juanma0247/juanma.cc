@@ -133,6 +133,8 @@ function android(cap) {
     home: () => call('close'),
     copy: (text, secret) => call('copy', { text, secret }),
     maskWithType: true,
+    // A page of Android may have no focus until it is touched.
+    present: () => !document.hidden,
   }
 }
 

@@ -227,7 +227,7 @@ Cómo funciona:
 - **Publicación: `npm run keys:deploy`, a mano desde este PC** (sitio de Hosting `juamdg-keys`, configuración y cabeceras en `keys/firebase.json`). El push de este repositorio **no** publica Keys. La política de contenido está en dos sitios que deben coincidir: `keys/index.html` y `keys/firebase.json`.
 - Datos: `keys/quick/{record, items}` en Realtime Database. Las reglas exigen la cuenta de Gmail, que la versión suba de uno en uno y que las entradas solo cambien junto con ella. Pruebas: `npm run test:keys-rules` (necesita Java).
 - **Todo cambio pasa por `npm run test:keys`**, que simula un servidor malicioso (datos alterados, notas intercambiadas, versiones antiguas, espacio falso, dispositivo retirado, factores que faltan) y prueba el Llavero, y por `npm run check:keys` en `desktop/`, que recorre la interfaz con una huella simulada. Un cambio de formato necesita subir `PROTOCOL` y `VERSION`.
-- En `shell/tools.js`, Keys está solo en `android` y `desktop` hasta que `keys.juanma.cc` responda; entonces se añade `web`.
+- **La huella se pide sola** al entrar y al volver a una ventana que se cerró por inactividad o al bloquear el equipo (`greet` en `ui.js`), una vez por llegada. El botón «Abrir con la huella» solo sale si se rechazó o si se cerró a mano.
 
 ## Lanzador y piezas compartidas con las apps (`src/lib/shell/`, `src/lib/platform/`)
 
