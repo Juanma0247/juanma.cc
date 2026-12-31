@@ -218,6 +218,13 @@ Cómo funciona:
 - `figures.js` (animaciones propias, ver `app/CLAUDE.md`), `routine.css` (prefijo `rt-`) y `ui.js`. Los avisos sonoros usan WebAudio; Android pasa el adaptador `cues` (canal de alarma, `CuesPlugin.java`). El mini reproductor de Música aparece donde la app tiene Música en la misma ventana (Android y Windows, opción `music`); en la web no.
 - **Pantallas anchas** (`min-width: 60rem`): columna principal con los bloques (ejercicios en cuadrícula) y columna lateral fija con el resumen del día, semáforo, registro de la rodilla y el plan; en el teléfono `.rt-main` y `.rt-side` son `display: contents` y el orden se fija con `order`. El visor es un diálogo centrado y el temporizador pone la animación a la izquierda y fase, nombre, reloj y siguiente a la derecha. Las figuras siguen el tema del sitio (`data-theme`) además del sistema.
 
+## Keys (`src/lib/keys/`)
+
+- Contraseñas y claves de Space, cifradas en el dispositivo. Desde el 31 dic 2026 existe solo el **núcleo criptográfico**, sin interfaz ni datos. Este repositorio es público: aquí va código, nunca datos, frases ni códigos de recuperación.
+- `crypto.js` (Argon2id, XChaCha20-Poly1305, HKDF, candados públicos por dispositivo y firmas), `space.js` (un espacio cifrado, sus formas de abrirlo y la renovación de claves), `pairing.js` (aprobar un computador desde el teléfono con un número de 6 cifras), `kit.js` (códigos de recuperación en papel) y `words.js` (lista BIP39 en español). Única dependencia nueva: `libsodium-wrappers-sumo`.
+- **Todo cambio en estos archivos pasa por `npm run test:keys`**, que simula un servidor malicioso: datos alterados, notas intercambiadas, versiones antiguas, espacio falso, dispositivo retirado y factores que faltan. Un cambio de formato necesita subir `PROTOCOL` y `VERSION`.
+- Keys no se servirá desde `juanma.cc`: tendrá su propio sitio (`keys.juanma.cc`), publicado a mano desde este PC.
+
 ## Lanzador y piezas compartidas con las apps (`src/lib/shell/`, `src/lib/platform/`)
 
 - `shell/tools.js`: **catálogo único** de herramientas del entorno (id, nombre y descripción es/en, ícono, `platforms`: `web`, `android`, `desktop`, y su página en la web).

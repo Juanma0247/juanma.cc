@@ -10,6 +10,7 @@
     "cloudinary:upload": "node scripts/upload-cloudinary.mjs",
     "test:player": "node scripts/player-sim.mjs",
     "test:chat": "firebase emulators:exec --only database --project demo-chat \"node scripts/chat-rules-test.mjs\"",
+    "test:keys": "node --test scripts/keys-attack-test.mjs scripts/keys-vault-test.mjs",
     "test:notes": "firebase emulators:exec --only database --project demo-notes \"node scripts/notes-sync-test.mjs\""
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "firebase-admin": "^12.0.0",
     "katex": "^0.19.1",
     "lib0": "^0.2.119",
+    "libsodium-wrappers-sumo": "^0.9.0",
     "markdown-it": "^15.0.3",
     "parse5": "^7.3.0",
     "y-codemirror.next": "^0.3.6",
