@@ -452,7 +452,9 @@ export const commands = {
 
 const LIST_PREFIX = /^(\s*)([-*+]\s(\[[ xX]\]\s)?|\d+[.)]\s|>\s|#{1,6}\s)/
 
-export function createEditor({ parent, ytext, undoManager, ctx, placeholderText = '' }) {
+// `secret` keeps the text away from spell checkers and keyboards that learn or
+// send what is written (Keys).
+export function createEditor({ parent, ytext, undoManager, ctx, placeholderText = '', secret = false }) {
   const extensions = [
     markdown({ base: markdownLanguage, codeLanguages: languages }),
     syntaxHighlighting(highlight),
@@ -483,7 +485,9 @@ export function createEditor({ parent, ytext, undoManager, ctx, placeholderText 
     ]),
     clickHandlers(ctx),
     livePreview(ctx),
-    EditorView.contentAttributes.of({ spellcheck: 'true', autocapitalize: 'sentences', autocorrect: 'on' }),
+    EditorView.contentAttributes.of(secret
+      ? { spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', autocomplete: 'off' }
+      : { spellcheck: 'true', autocapitalize: 'sentences', autocorrect: 'on' }),
   ]
   const view = new EditorView({ parent, state: EditorState.create({ doc: ytext.toString(), extensions }) })
   return {

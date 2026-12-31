@@ -15,11 +15,13 @@ const LAST = 'jm-app-tool'
 // `account` ({ watch, signIn, signOut, isAllowed }) puts the session on the
 // home screen, the only place where it is opened or closed. `badges` maps a
 // tool id to `cb => …`, which reports how many items wait in that tool.
-export function createShell({ root, platform, mounts, account = null, badges = {}, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
+// `launch` maps a tool id to a function for the tools that open apart, in their
+// own window or screen, instead of in a section of the launcher.
+export function createShell({ root, platform, mounts, launch = {}, account = null, badges = {}, initial = 'notes', icon = '/icon.svg', title = 'Juanma' }) {
   const lang = currentLang()
   const s = STR[lang] ?? STR.en
   const pick = v => v[lang] ?? v.en
-  const tools = toolsFor(platform).filter(tool => mounts[tool.id])
+  const tools = toolsFor(platform).filter(tool => mounts[tool.id] || launch[tool.id])
   const instances = new Map()
   const listeners = new Set()
   let current = null
@@ -58,7 +60,7 @@ export function createShell({ root, platform, mounts, account = null, badges = {
   home.querySelector('[data-t="tagline"]').textContent = s.tagline
 
   const tile = (id, name, desc, svg) => `
-    <button class="tile" ${id ? `data-tool="${id}"` : 'disabled'}>
+    <button class="tile" ${id ? `data-tool="${id}"` : 'disabled'}${launch[id] ? ' data-apart' : ''}>
       <span class="tile__icon"><svg viewBox="0 0 20 20" fill="currentColor">${svg}</svg></span>
       <span class="tile__name">${name}</span>
       <span class="tile__desc">${desc}</span>
@@ -83,7 +85,7 @@ export function createShell({ root, platform, mounts, account = null, badges = {
     } catch (err) { console.error(err) }
   }
 
-  const sections = new Map(tools.map(tool => {
+  const sections = new Map(tools.filter(tool => mounts[tool.id]).map(tool => {
     let el = root.querySelector(`#tool-${tool.id}`)
     if (!el) {
       el = document.createElement('section')
@@ -104,6 +106,7 @@ export function createShell({ root, platform, mounts, account = null, badges = {
       return instances.get(id)
     },
     show(id) {
+      if (launch[id]) { launch[id](); return }
       if (id !== null && !sections.has(id)) id = null
       current = id
       home.hidden = id !== null

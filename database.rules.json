@@ -386,6 +386,21 @@
           ".validate": "newData.isNumber()"
         }
       }
+    },
+    "keys": {
+      "quick": {
+        ".read": "auth != null && auth.token.email_verified == true && auth.token.email == 'juanmanueldiazgomez247@gmail.com'",
+        "record": {
+          ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'juanmanueldiazgomez247@gmail.com' && newData.exists() && newData.child('gen').val() == (data.child('gen').exists() ? data.child('gen').val() + 1 : 1)",
+          ".validate": "newData.hasChildren(['v', 'space', 'gen', 'epoch', 'slots', 'manifest', 'sig']) && newData.child('space').val() == 'quick' && newData.child('manifest').isString() && newData.child('manifest').val().length < 4000000"
+        },
+        "items": {
+          "$id": {
+            ".write": "auth != null && auth.token.email_verified == true && auth.token.email == 'juanmanueldiazgomez247@gmail.com' && newData.parent().parent().child('record/gen').val() == (data.parent().parent().child('record/gen').exists() ? data.parent().parent().child('record/gen').val() + 1 : 1)",
+            ".validate": "$id.matches(/^[A-Za-z0-9_-]{16}$/) && newData.isString() && newData.val().length < 1000000"
+          }
+        }
+      }
     }
   }
 }

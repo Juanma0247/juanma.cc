@@ -38,6 +38,7 @@ async function writeSlots(r, manifest, dek, stretched) {
   for (const [id, info] of Object.entries(manifest.slots)) {
     const slot = { kind: info.kind, lock: info.lock }
     if (info.anchor) slot.anchor = info.anchor
+    if (info.kdf) slot.kdf = info.kdf
     if (info.kind === 'lock') {
       slot.wrap = await sealTo(info.lock, b64(dek), context(r, 'slot', id, r.epoch))
     } else {
@@ -57,9 +58,11 @@ async function finish(r, manifest, dek) {
   r.sig = sign(manifest.signer.seed, await digest(r))
 }
 
-async function describeSlot(space, id, { kind, name, owner }, root) {
+async function describeSlot(space, id, { kind, name, owner, kdf = null }, root) {
   if (!['lock', 'gate'].includes(kind)) fail('format')
   const info = { kind, name: String(name ?? ''), lock: owner.lock, added: Date.now() }
+  // Settings of a phrase that belongs to this way only (the paper kit).
+  if (kdf) info.kdf = checkKdf(kdf)
   if (kind === 'lock' && owner.anchorKey) {
     const key = await owner.anchorKey()
     info.anchor = await seal(key, root, [space, 'anchor', id])
@@ -97,6 +100,18 @@ export async function openShare(record, id, owner, seen = null) {
   return openWith(owner, slot.share, context(record, 'share', id, record.epoch))
 }
 
+// Signed by the space this device trusts, checked without opening it.
+export const genuine = async (record, root) => verify(root, await digest(record), record?.sig)
+
+async function readManifest(record, dek, trusted) {
+  const manifest = await open(dek, record.manifest, manifestContext(record))
+  if (manifest.gen !== record.gen || manifest.epoch !== record.epoch || sorted(manifest.kdf) !== sorted(record.kdf ?? null)) fail('tampered')
+  if ((trusted && manifest.signer.pub !== trusted) || !verify(manifest.signer.pub, await digest(record), record.sig)) fail('tampered')
+  if (sorted(Object.keys(manifest.slots).sort()) !== sorted(Object.keys(record.slots).sort())) fail('tampered')
+  for (const [key, info] of Object.entries(manifest.slots)) if (sorted(info.lock) !== sorted(record.slots[key].lock)) fail('tampered')
+  return manifest
+}
+
 // `seen` is the last { gen, epoch } this device accepted.
 export async function openSpace(record, { slot: id, owner = null, root = null, phrase = null, share = null, server = null, seen = null, space }) {
   if (record?.v !== VERSION || record.space !== space) fail('format')
@@ -128,11 +143,7 @@ export async function openSpace(record, { slot: id, owner = null, root = null, p
     } finally { wipe(key) }
   } else fail('format')
 
-  const manifest = await open(dek, record.manifest, manifestContext(record))
-  if (manifest.gen !== record.gen || manifest.epoch !== record.epoch || sorted(manifest.kdf) !== sorted(record.kdf ?? null)) fail('tampered')
-  if ((trusted && manifest.signer.pub !== trusted) || !verify(manifest.signer.pub, await digest(record), record.sig)) fail('tampered')
-  if (sorted(Object.keys(manifest.slots).sort()) !== sorted(Object.keys(record.slots).sort())) fail('tampered')
-  for (const [key, info] of Object.entries(manifest.slots)) if (sorted(info.lock) !== sorted(record.slots[key].lock)) fail('tampered')
+  const manifest = await readManifest(record, dek, trusted)
   return { session: new Session(record, manifest, dek), stretched, root: manifest.signer.pub }
 }
 
@@ -150,6 +161,19 @@ export class Session {
   devices() { return Object.entries(this.#live().slots).map(([id, s]) => ({ id, kind: s.kind, name: s.name, added: s.added })) }
 
   #live() { return this.#dek ? this.#manifest : fail('closed') }
+
+  // Takes a newer version written by another device. A new data key cannot be
+  // followed from here: the space has to be opened again.
+  async refresh(record) {
+    this.#live()
+    const next = clone(record)
+    if (next.v !== VERSION || next.space !== this.#record.space) fail('format')
+    if (next.gen < this.#record.gen || next.epoch < this.#record.epoch) fail('rollback')
+    if (next.epoch !== this.#record.epoch) fail('rekeyed')
+    const manifest = await readManifest(next, this.#dek, this.#manifest.signer.pub)
+    this.#record = next
+    this.#manifest = manifest
+  }
 
   async read(id, sealed) {
     const item = this.#live().items[id]
@@ -199,11 +223,14 @@ export class Session {
 
   rotate(stretched = null) { return this.#change(() => {}, { stretched, newKey: true }) }
 
-  addWay(way, stretched = null) {
-    return this.#change(async m => {
-      const id = newId()
+  // `replaces` retires another way in the same write.
+  async addWay(way, stretched = null, replaces = null) {
+    const id = newId()
+    const edit = await this.#change(async m => {
+      if (replaces) delete m.slots[replaces]
       m.slots[id] = await describeSlot(this.#record.space, id, way, m.signer.pub)
     }, { stretched, newKey: true })
+    return { ...edit, id }
   }
 
   removeWay(id, stretched = null) {

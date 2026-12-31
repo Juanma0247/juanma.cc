@@ -1,42 +1,9 @@
+@import './tokens.css';
+
 @font-face { font-family: 'Plus Jakarta Sans'; src: url('/font/plusJakartaSans.woff2') format('woff2'); font-weight: 200 800; }
 @font-face { font-family: JetBrainsMono; src: url('/font/jetBrainsMono.ttf'); }
 
-:root {
-  --color-primary: #008888;
-  --color-text: #111111;
-  --color-bg: #ffffff;
-  --color-muted: #666666;
-  --color-danger: #d0343b;
-  --font-ui: 'Plus Jakarta Sans';
-  --font-mono: JetBrainsMono, ui-monospace, Consolas, monospace;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-text: #f2f2f2;
-    --color-bg: #0d0d0d;
-    --color-muted: #8a8a8a;
-    --color-danger: #e5484d;
-  }
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-ui), system-ui, sans-serif;
-  -webkit-text-size-adjust: 100%;
-  overscroll-behavior: none;
-}
-
 .app { height: 100%; }
-
-[hidden] { display: none !important; }
 
 .home {
   height: 100%;

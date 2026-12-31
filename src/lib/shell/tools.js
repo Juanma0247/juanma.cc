@@ -67,6 +67,14 @@ export const TOOLS = [
     desc: { en: 'Home workout with guided timer', es: 'Entrenamiento en casa con temporizador guiado' },
     icon: '<path d="M1.5 8.25h2v3.5h-2zM4.5 5.5h2.5v9H4.5zM13 5.5h2.5v9H13zM16.5 8.25h2v3.5h-2zM7 9.25h6v1.5H7z"/>',
   },
+  {
+    id: 'keys',
+    platforms: ['android', 'desktop'],
+    web: 'https://keys.juanma.cc',
+    name: { en: 'Keys', es: 'Keys' },
+    desc: { en: 'Passwords and keys, encrypted with your fingerprint', es: 'Contraseñas y claves, cifradas con tu huella' },
+    icon: '<path d="M12.75 2.25a5 5 0 0 0-4.8 6.4l-5.3 5.3a.75.75 0 0 0-.22.53v2.52c0 .41.34.75.75.75h2.6a.75.75 0 0 0 .75-.75v-1.25h1.25a.75.75 0 0 0 .75-.75v-1.25h.9c.2 0 .39-.08.53-.22l.99-.98a5 5 0 1 0 1.8-10.3Zm1.5 2.75a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" fill-rule="evenodd"/>',
+  },
 ]
 
 export const SOON_ICON = '<path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>'

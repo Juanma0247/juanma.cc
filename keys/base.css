@@ -1,0 +1,27 @@
+@import '../src/lib/shell/tokens.css';
+
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../src/assets/fonts/plusJakartaSans.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: JetBrainsMono; src: url('../public/font/jetBrainsMono.ttf'); }
+
+.tool {
+  --inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  height: 100%;
+}
+.ky.nt { padding: var(--inset-top) var(--safe-area-inset-right, 0px) 0 var(--safe-area-inset-left, 0px); }
+.ky .ky-list, .ky .nt-gate { padding-bottom: calc(1rem + var(--inset-bottom)); }
+.ky .nt-toast { bottom: calc(2rem + var(--inset-bottom)); }
+
+/* Windows app: the window buttons float over the top-right corner. */
+:root.is-desktop {
+  --wco-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  --wco-h: env(titlebar-area-height, 3.25rem);
+}
+.is-desktop :is([data-topbar], .nt-bar) { padding-right: calc(0.4rem + var(--wco-right)); }
+.is-desktop :is([data-topbar], .nt-side__row, .nt-bar) { min-height: var(--wco-h); -webkit-app-region: drag; app-region: drag; }
+.is-desktop .nt-side__head { padding-top: 0; }
+.is-desktop :is([data-topbar], .nt-side__row, .nt-bar) :is(button, a) { -webkit-app-region: no-drag; app-region: no-drag; }
+.is-desktop dialog[open] { max-height: calc(100dvh - 2 * (var(--wco-h) + 0.5rem)); }
+@media (max-width: 47.99rem) {
+  .is-desktop .nt-side__row { padding-right: var(--wco-right); }
+}
