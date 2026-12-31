@@ -28,8 +28,7 @@ html[lang="es"] .hb [data-lang="en"] { display: none; }
 .hb-cards:not(:has(.hb-card--movies:not([hidden]))) .hb-card--hiking .hb-card__media { aspect-ratio: 21 / 8; }
 
 /* Hero */
-.hb-hero { display: grid; margin-bottom: 1.75rem; }
-.hb-hero__img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: var(--radius-card); margin-bottom: 1.5rem; background: var(--color-card); }
+.hb-hero { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; border-radius: var(--radius-card); margin-bottom: 1.75rem; background: var(--color-card); }
 
 .hb-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin: 0 0 2.25rem; }
 .hb-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.15rem; padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); }
@@ -98,7 +97,7 @@ html[lang="es"] .hb [data-lang="en"] { display: none; }
 @media (max-width: 39.99rem) {
   .hb-page { padding: 0 1rem 2.5rem; }
   .hb-cards, .hb-stories, .hb-palaces { grid-template-columns: minmax(0, 1fr); }
-  .hb-hero__img { aspect-ratio: 4 / 3; }
+  .hb-hero { aspect-ratio: 4 / 3; }
   .hb-cards:not(:has(.hb-card--movies:not([hidden]))) .hb-card--hiking .hb-card__media { aspect-ratio: 16 / 9; }
   .hb-farms { gap: 0.7rem; }
   .hb-farm__pic img { inset: 0.6rem; width: calc(100% - 1.2rem); height: calc(100% - 1.2rem); }

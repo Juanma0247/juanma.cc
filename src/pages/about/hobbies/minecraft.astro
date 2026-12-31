@@ -12,13 +12,8 @@ const [hero, ...rest] = MINECRAFT.palaces
 
 <MainLayout title="Minecraft" titleKey="hobbies.minecraft" titleHref={HOBBIES_BASE} i18nRuntime={false} description={MINECRAFT.lead.es}>
   <article class="hb hb-page">
-    <header class="hb-hero">
-      <img class="hb-hero__img" src={cld(src(hero.img), `${T},w_1200`)} srcset={cldSrcset(src(hero.img), [480, 800, 1200, 1920], T)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" />
-      <div class="hb-hero__text">
-        <h1 class="sr-only" data-i18n="hobbies.minecraft">Minecraft</h1>
-        <Bi class="hb-lead" as="p" t={MINECRAFT.lead} />
-      </div>
-    </header>
+    <h1 class="sr-only" data-i18n="hobbies.minecraft">Minecraft</h1>
+    <img class="hb-hero" src={cld(src(hero.img), `${T},w_1200`)} srcset={cldSrcset(src(hero.img), [480, 800, 1200, 1920], T)} sizes="(max-width: 72rem) 100vw, 68rem" width={hero.w} height={hero.h} alt="" fetchpriority="high" />
 
     <section class="hb-section" aria-labelledby="hb-farms">
       <div class="hb-section__head">
