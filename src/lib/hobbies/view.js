@@ -15,7 +15,7 @@ export function mediaHtml(id, now) {
     const p = byDate(now.photos).find(x => x.w > x.h)
     return p ? img(photoSrc(p, 'm'), `srcset="${esc(photoSrcset(p))}" sizes="(max-width: 40rem) 92vw, 30rem"`) : ''
   }
-  if (id === 'movies') return (now.films ?? []).slice(0, 4).map(f => img(poster(f, 342))).join('')
+  if (id === 'movies') return (now.films ?? []).map(f => img(poster(f, 342))).join('')
   if (id === 'music') return (now.song?.art ?? []).slice(0, 4).map(c => img(coverAt(c, 300))).join('')
   return ''
 }

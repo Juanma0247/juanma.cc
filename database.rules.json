@@ -94,7 +94,8 @@
       "items": {
         ".read": true,
         ".indexOn": [
-          "seen"
+          "seen",
+          "top"
         ],
         "$id": {
           ".validate": "$id.matches(/^[mt][0-9]{1,9}$/) && newData.hasChildren(['k', 'es', 'en', 'added'])",
