@@ -1,10 +1,8 @@
 import type { APIRoute } from 'astro'
-import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app'
 import { getDatabase, type Database } from 'firebase-admin/database'
-import { getMessaging } from 'firebase-admin/messaging'
-import { FIREBASE_CONFIG } from '../../lib/notes/config.js'
 import { PATHS } from '../../lib/chat/config.js'
 import { es } from '../../lib/chat/i18n.js'
+import { adminApp, notifyPhones } from '../../lib/server/admin'
 
 export const prerender = false
 
@@ -12,14 +10,8 @@ export const prerender = false
 // browser only says where to look: what is sent comes from the database, and
 // each message is announced once, so calling this by hand achieves nothing.
 const MAX_AGE = 10 * 60 * 1000
-const GONE = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token']
 const TIMEOUT = 20 * 1000
 const done = () => new Response(null, { status: 204 })
-
-function admin() {
-  const app = getApps()[0] ?? initializeApp({ credential: applicationDefault(), databaseURL: FIREBASE_CONFIG.databaseURL, projectId: FIREBASE_CONFIG.projectId })
-  return { db: getDatabase(app), messaging: getMessaging(app) }
-}
 
 async function find(db: Database, kind: string, id: string) {
   if (kind === 'chat') {
@@ -36,47 +28,37 @@ async function find(db: Database, kind: string, id: string) {
 // The server sleeps between requests and an open connection would be dead on
 // the next one, so it only lives while something is being sent.
 let active = 0
-async function withAdmin(send: (services: ReturnType<typeof admin>) => Promise<void>) {
-  const services = admin()
+async function withDatabase(send: (db: Database) => Promise<void>) {
+  const db = getDatabase(adminApp())
   let timer: NodeJS.Timeout | undefined
-  if (active++ === 0) services.db.goOnline()
+  if (active++ === 0) db.goOnline()
   try {
     await Promise.race([
-      send(services),
+      send(db),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), TIMEOUT) }),
     ])
   } finally {
     clearTimeout(timer)
-    if (--active === 0) services.db.goOffline()
+    if (--active === 0) db.goOffline()
   }
 }
 
-async function announce({ db, messaging }: ReturnType<typeof admin>, kind: string, id: string) {
+async function announce(db: Database, kind: string, id: string) {
   const item = await find(db, kind, id)
   if (!item || Date.now() - item.at > MAX_AGE) return
   const claim = await db.ref(`${PATHS.notified}/${kind}-${id}`).transaction(prev => (prev >= item.at ? undefined : item.at))
   if (!claim.committed) return
 
-  const devices = Object.entries<{ token: string }>((await db.ref(PATHS.devices).get()).val() ?? {})
-  if (!devices.length) return
-  const res = await messaging.sendEachForMulticast({
-    tokens: devices.map(([, d]) => d.token),
-    notification: { title: item.title, body: item.body },
-    data: { kind, id },
-    android: { priority: 'high', notification: { channelId: 'chat', tag: `${kind}-${id}` } },
-  })
-  await Promise.all(res.responses.map((r, i) => {
-    if (r.success) return null
-    console.error('notify:', r.error?.code)
-    return GONE.includes(r.error?.code ?? '') ? db.ref(`${PATHS.devices}/${devices[i][0]}`).remove() : null
-  }))
+  const devices = (await db.ref(PATHS.devices).get()).val()
+  const gone = await notifyPhones(devices, { title: item.title, body: item.body, channel: 'chat', tag: `${kind}-${id}`, data: { kind, id } })
+  await Promise.all(gone.map(key => db.ref(`${PATHS.devices}/${key}`).remove()))
 }
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const { kind, id } = JSON.parse((await request.text()).slice(0, 300))
     if (!['chat', 'comment'].includes(kind) || !/^[A-Za-z0-9_-]{1,128}$/.test(id)) return new Response(null, { status: 400 })
-    await withAdmin(services => announce(services, kind, id))
+    await withDatabase(db => announce(db, kind, id))
   } catch (err) {
     console.error('notify:', err)
   }

@@ -47,12 +47,13 @@ export async function startPhone(id, offer) {
       computer = reveal
       expected = await number(id, reveal, me)
     },
-    // One try: a wrong number ends the request.
+    // One try: a wrong number ends the request. `share` may be a function, so
+    // the fingerprint is only asked for once the number is right.
     async grant(typed, share) {
       const ok = expected !== null && String(typed).replace(/\D/g, '') === expected
       expected = null
       if (!ok || !computer) throw new KeysError('number')
-      return sealTo(computer.lock, share, ['pair/grant', id])
+      return sealTo(computer.lock, typeof share === 'function' ? await share() : share, ['pair/grant', id])
     },
   }
 }

@@ -18,6 +18,12 @@ env:
     availability:
       - RUNTIME
 
+  # Sends the one-time codes of the Vault of Keys, only read by /api/keys.
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability:
+      - RUNTIME
+
   # Cloudinary — only the (public) cloud name is needed to DELIVER images.
   # Set it to your cloud name to serve /img/* from Cloudinary's CDN instead of
   # the app host. Leave empty to keep serving images locally.

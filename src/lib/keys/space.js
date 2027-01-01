@@ -12,7 +12,9 @@ import {
 // Ways in (slots):
 //   lock  the data key sealed for a device or for the paper kit
 //   gate  the data key under phrase + share held by the phone + share held by
-//         the server; both shares are new in every epoch
+//         the server; both shares are new in every epoch. The server also keeps
+//         a `door` of the phone's share: it can tell who has that share, and
+//         hands over its own only to them, without being able to compute it.
 //
 // Anyone can seal something for a public lock, so a `lock` alone does not prove
 // that the space is genuine. The record is signed, and whoever opens it by lock
@@ -31,8 +33,13 @@ const manifestContext = r => context(r, 'manifest', r.epoch, r.gen)
 const gateKey = (r, id, stretched, phone, server) =>
   derive([stretched, unb64(phone), unb64(server)], sorted(['gate', r.space, id, r.epoch, r.kdf]))
 
+const doorOf = async share => b64(await derive([unb64(share)], 'door'))
+export const proofFor = async (door, id) => b64(await derive([unb64(door)], `proof/${id}`))
+export const proveShare = async (share, id) => proofFor(await doorOf(share.share), id)
+
 async function writeSlots(r, manifest, dek, stretched) {
   const server = Object.values(manifest.slots).some(s => s.kind === 'gate') ? b64(random(32)) : null
+  const doors = server ? {} : null
   if (server && !stretched) fail('phrase-needed')
   r.slots = {}
   for (const [id, info] of Object.entries(manifest.slots)) {
@@ -43,6 +50,7 @@ async function writeSlots(r, manifest, dek, stretched) {
       slot.wrap = await sealTo(info.lock, b64(dek), context(r, 'slot', id, r.epoch))
     } else {
       const phone = b64(random(32))
+      doors[id] = await doorOf(phone)
       slot.share = await sealTo(info.lock, { share: phone, epoch: r.epoch, gen: r.gen }, context(r, 'share', id, r.epoch))
       const key = await gateKey(r, id, stretched, phone, server)
       slot.wrap = await seal(key, b64(dek), context(r, 'slot', id, r.epoch))
@@ -50,7 +58,7 @@ async function writeSlots(r, manifest, dek, stretched) {
     }
     r.slots[id] = slot
   }
-  return server
+  return { server, doors }
 }
 
 async function finish(r, manifest, dek) {
@@ -84,10 +92,9 @@ export async function createSpace({ space, ways, phrase = null, kdf = null }) {
   }
   const dek = random(32)
   const record = { v: VERSION, space, gen: 1, epoch: 1, kdf: settings }
-  const server = await writeSlots(record, manifest, dek, stretched)
+  const shares = await writeSlots(record, manifest, dek, stretched)
   await finish(record, manifest, dek)
-  wipe(stretched)
-  return { change: { record, items: {}, server }, session: new Session(record, manifest, dek), root: signer.pub }
+  return { change: { record, items: {}, ...shares }, session: new Session(record, manifest, dek), root: signer.pub, stretched }
 }
 
 // The phone calls this after the fingerprint; `share` then travels to the
@@ -99,6 +106,10 @@ export async function openShare(record, id, owner, seen = null) {
   if (slot?.kind !== 'gate') fail('slot')
   return openWith(owner, slot.share, context(record, 'share', id, record.epoch))
 }
+
+// What only someone who opened the space can sign: the server asks for it.
+const openedDigest = id => hash('opened', id)
+export const provesOpen = async (root, id, sig) => verify(root, await openedDigest(id), sig)
 
 // Signed by the space this device trusts, checked without opening it.
 export const genuine = async (record, root) => verify(root, await digest(record), record?.sig)
@@ -157,6 +168,8 @@ export class Session {
 
   get seen() { return { gen: this.#record.gen, epoch: this.#record.epoch } }
   get closed() { return !this.#dek }
+  get root() { return this.#live().signer.pub }
+  stretch(phrase) { return stretch(phrase, this.#record.kdf) }
   list() { return Object.entries(this.#live().items).map(([id, { key, ...meta }]) => ({ id, ...clone(meta) })) }
   devices() { return Object.entries(this.#live().slots).map(([id, s]) => ({ id, kind: s.kind, name: s.name, added: s.added })) }
 
@@ -186,16 +199,16 @@ export class Session {
     const record = clone(this.#record)
     const items = {}
     record.gen++
-    await edit(manifest, items)
+    await edit(manifest, items, record)
     let dek = this.#dek.slice()
-    let server = null
+    let shares = { server: null, doors: null }
     if (newKey) {
       dek = random(32)
       record.epoch++
-      server = await writeSlots(record, manifest, dek, stretched)
+      shares = await writeSlots(record, manifest, dek, stretched)
     }
     await finish(record, manifest, dek)
-    const change = { record, items, server, after: this.#record.gen }
+    const change = { record, items, ...shares, after: this.#record.gen }
     return { change, accept: () => { this.#record = clone(record); this.#manifest = manifest; if (newKey) wipe(this.#dek); this.#dek = dek } }
   }
 
@@ -222,6 +235,23 @@ export class Session {
   }
 
   rotate(stretched = null) { return this.#change(() => {}, { stretched, newKey: true }) }
+
+  async proveOpen(id) { return sign(this.#live().signer.seed, await openedDigest(id)) }
+
+  // A new phrase for the gates. `phone` also replaces every phone there was:
+  // it is how the paper kit brings a new one in.
+  async setPhrase(phrase, phone = null) {
+    const kdf = newKdf()
+    const stretched = stretch(phrase, kdf)
+    const id = phone ? newId() : null
+    const edit = await this.#change(async (m, _items, record) => {
+      record.kdf = kdf
+      if (!phone) return
+      for (const [old, s] of Object.entries(m.slots)) if (s.kind === 'gate') delete m.slots[old]
+      m.slots[id] = await describeSlot(record.space, id, { ...phone, kind: 'gate' }, m.signer.pub)
+    }, { stretched, newKey: true })
+    return { ...edit, stretched, id }
+  }
 
   // `replaces` retires another way in the same write.
   async addWay(way, stretched = null, replaces = null) {

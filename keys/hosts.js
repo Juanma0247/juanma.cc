@@ -1,5 +1,5 @@
 import { KeysError, b64, random, unb64 } from '../src/lib/keys/crypto.js'
-import { hello } from '../src/lib/keys/hello.js'
+import { hello, helloSigner } from '../src/lib/keys/hello.js'
 import { currentLang } from '../src/lib/keys/i18n.js'
 
 const es = currentLang() === 'es'
@@ -59,6 +59,7 @@ const web = {
   id: 'web',
   name: browserName(),
   device: hello,
+  vaultReader: helloSigner,
   boot: async () => null,
   identity: askGoogle,
   returning: googleAnswer,
@@ -87,9 +88,9 @@ function android(cap) {
   const call = (method, options = {}) => cap.nativePromise('Keys', method, options).catch(err => {
     throw new KeysError(['denied', 'device-changed'].includes(err?.code) ? err.code : (console.warn(err), 'device'))
   })
-  const owner = ({ alias, pub }) => ({
+  const owner = ({ alias, pub }, title = 'Keys') => ({
     lock: { alg: 'p256', pub },
-    agree: async epk => unb64((await call('agree', { alias, epk: b64(epk), title: 'Keys', cancel: es ? 'Cancelar' : 'Cancel' })).secret),
+    agree: async epk => unb64((await call('agree', { alias, epk: b64(epk), title, cancel: es ? 'Cancelar' : 'Cancel' })).secret),
   })
   const newKey = async kind => call('create', { alias: `keys-${kind}-${b64(random(6))}` })
   // Two keys inside the chip: one opens, and disappears when the phrase is due;
@@ -119,10 +120,21 @@ function android(cap) {
       for (const key of [state.open, state.paper]) if (key) await call('remove', { alias: key.alias })
     },
   }
+  // The share of the Vault that belongs to the phone: its own key in the chip,
+  // and the system says what the fingerprint is for.
+  const PURPOSE = es ? { open: 'Abrir la Bóveda', approve: 'Aprobar en el otro equipo' } : { open: 'Open the Vault', approve: 'Approve on the other computer' }
+  const vaultPhone = {
+    async create() { const key = await newKey('vault'); return { state: key, owner: owner(key) } },
+    open: async (state, purpose) => owner(state, PURPOSE[purpose]),
+    remove: state => call('remove', { alias: state.alias }),
+  }
   return {
     id: 'android',
     name: es ? 'Teléfono' : 'Phone',
     device,
+    vaultPhone,
+    arrival: async () => (await call('status')).arrival,
+    print: () => call('print', { title: 'Keys' }),
     boot: async () => (await call('status')).boot,
     async identity() {
       const { credential } = await cap.nativePromise('FirebaseAuthentication', 'signInWithGoogle', {})

@@ -10,7 +10,7 @@
     "cloudinary:upload": "node scripts/upload-cloudinary.mjs",
     "test:player": "node scripts/player-sim.mjs",
     "test:chat": "firebase emulators:exec --only database --project demo-chat \"node scripts/chat-rules-test.mjs\"",
-    "test:keys": "node --test scripts/keys-attack-test.mjs scripts/keys-vault-test.mjs scripts/keys-keychain-test.mjs",
+    "test:keys": "node --test scripts/keys-attack-test.mjs scripts/keys-vault-test.mjs scripts/keys-vault-server-test.mjs scripts/keys-keychain-test.mjs",
     "test:keys-rules": "firebase emulators:exec --only database --project demo-keys \"node scripts/keys-rules-test.mjs\"",
     "keys:deploy": "node scripts/build-keys.mjs && firebase deploy --only hosting --config keys/firebase.json --project juamdg",
     "test:notes": "firebase emulators:exec --only database --project demo-notes \"node scripts/notes-sync-test.mjs\""

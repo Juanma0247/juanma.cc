@@ -3,6 +3,7 @@ import { initializeAuth, indexedDBLocalPersistence, onAuthStateChanged, signInWi
 import { forceWebSockets, getDatabase, onValue, ref, update } from 'firebase/database'
 import { ALLOWED_EMAILS, FIREBASE_CONFIG } from '../src/lib/notes/config.js'
 import { KeysError } from '../src/lib/keys/crypto.js'
+import { createVaultApi } from './vault-api.js'
 
 // Only the personal account: the university administers the other one. The
 // rules of the database say the same (database.rules.json).
@@ -25,6 +26,12 @@ export const session = {
   signOut: () => signOut(auth),
   onConnection: cb => onValue(ref(db, '.info/connected'), snap => { online = snap.val() === true; cb(online) }),
 }
+
+const signed = () => auth.currentUser?.emailVerified === true && auth.currentUser.email?.toLowerCase() === OWNER
+// The session of the account travels when there is one; a computer without it
+// enters with a code.
+export const vaultApi = createVaultApi(async () => (signed() ? auth.currentUser.getIdToken().catch(() => null) : null))
+session.signed = signed
 
 export const remote = {
   online: () => online,

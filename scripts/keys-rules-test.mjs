@@ -44,5 +44,6 @@ await check('the owner reads', true, call('GET', 'keys/quick', OWNER))
 await check('the university account does not read', false, call('GET', 'keys/quick', token(UNIVERSITY)))
 await check('no session does not read', false, call('GET', 'keys/quick', null))
 await check('nobody reads outside the Llavero', false, call('GET', 'keys', OWNER))
+await check('nobody reads the Vault, only its server', false, call('GET', 'keys/vault', OWNER))
 await check('nobody writes outside the Llavero', false, call('PUT', 'keys/vault', OWNER, { a: 1 }))
 if (failed) { console.error(`${failed} failed`); process.exit(1) }
