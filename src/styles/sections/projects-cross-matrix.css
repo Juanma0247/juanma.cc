@@ -27,7 +27,6 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .p13Panel--top { top: 4.5rem; left: 1rem; }
@@ -91,7 +90,6 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 .p13ViewGap { display: none; }

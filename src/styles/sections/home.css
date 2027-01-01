@@ -124,7 +124,6 @@
   border-radius: 2rem;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   color: #fff;
   font-size: 0.85rem;
 }
@@ -791,7 +790,6 @@ html[lang="es"] .ab-skills [data-lang="en"] { display: none; }
   border-radius: 50%;
   background: rgba(20, 20, 20, 0.45);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
   transition: opacity 0.3s ease, background 0.15s ease;

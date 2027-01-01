@@ -193,7 +193,6 @@
   padding: 0 0.5rem var(--mu-bottom);
   background: color-mix(in srgb, var(--nt-panel) 92%, transparent);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--nt-line);
 }
 .mu-mini__bar { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: transparent; }

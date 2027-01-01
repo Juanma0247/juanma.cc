@@ -1,6 +1,6 @@
 # Proyecto — MYPAGE (juanma.cc)
 
-Sitio personal / portafolio de Juan Manuel Díaz. Astro (`output: 'hybrid'`) con adaptador Node standalone.
+Sitio personal / portafolio de Juan Manuel Díaz. Astro 7 (desde el 1 ene 2027; páginas estáticas, y bajo demanda solo las rutas con `prerender = false`) con el adaptador de Node. Necesita Node 22.23.4 o posterior; producción usa Node 24 (`apphosting.yaml`, con soporte hasta abril de 2028).
 
 ## Despliegue
 
@@ -8,6 +8,15 @@ Sitio personal / portafolio de Juan Manuel Díaz. Astro (`output: 'hybrid'`) con
 - **Servidor propio**: el adaptador de Astro va en modo `middleware` y `npm start` ejecuta `server.mjs`, que sirve `dist/client` con los `.br`/`.gz` que genera `scripts/precompress.mjs` (parte de `npm run build`), `ETag` y caché del navegador; lo demás (redirects de `astro.config.mjs`, 404) pasa al manejador de Astro con compresión al vuelo.
 - **Caché** (`cacheControl` en `server.mjs`): `/_astro/*` e `/i18n/*` inmutables un año (llevan hash o `?v=`); HTML 1 min fresco y luego se sirve desde caché mientras se revalida (7 días); `/js/` y `/scripts/` 10 min + 7 días; `/font/` 30 días; el resto de `public/` 7 días + 30. Un archivo de `public/` que cambie a menudo debería pasar a `src/` para tener hash. Si un cambio toca a la vez el HTML de una página y su archivo de `/js/`, subir el `?v=` de su `import` (como en `hill-cipher.astro`): si no, quien la visitó hace poco recibe la página nueva con el código viejo.
 - Probar en local como en producción: `npm run preview` (compila y arranca `server.mjs`).
+
+## Astro 7: lo que hay que saber
+
+- **Prefijos de CSS**: escribir solo la propiedad estándar (`backdrop-filter`), sin `-webkit-backdrop-filter`. El minificador (Lightning CSS) añade el prefijo para Safari según `cssTarget`; si se escriben las dos y el prefijo va después, borra la estándar y el efecto desaparece en los demás navegadores.
+- **Espacios entre elementos**: `compressHTML: true` conserva el espacio entre elementos en línea escritos en renglones distintos. Con el valor por defecto de Astro 7 se pegarían las palabras.
+- **HTML estricto**: el compilador ya no corrige etiquetas sin cerrar ni mal anidadas.
+- **Peticiones de otros sitios**: Astro rechaza con 403 los POST de tipo formulario o `text/plain` que vienen de otro origen (`security.allowedDomains` le dice cuál es el propio). Keys llama desde `keys.juanma.cc` con `application/json`, que sí pasa; Astro 8 comprobará todos los tipos, así que antes de subir a esa versión hay que permitir ese origen.
+- **`import.meta.env` se fija al compilar**: un secreto que solo existe al ejecutar se lee con `process.env`.
+- **Al subir de versión**: comparar el sitio antes y después (contenido, estilo de cada elemento y errores de consola), ejecutar las pruebas de Keys (`scripts/build-keys.mjs` usa el Vite que trae Astro) y probar con `server.mjs` las redirecciones, `/.py` y `/api/*`.
 
 ## Páginas y destinos (landing / restringir a una página)
 
@@ -313,7 +322,7 @@ Meta: que `/`, `/projects`, `/scripts` y `/contact` se vean completas en el prim
 ## SEO (búsqueda por nombre)
 
 - Objetivo: aparecer al buscar "Juan Manuel Díaz Gómez" y variantes. La portada lleva el nombre completo en su `<h1>` (oculto a la vista) y publica JSON-LD `Person` + `WebSite` (con `alternateName` y `sameAs` a GitHub, LinkedIn, ORCID y Facebook) desde `src/layouts/MainLayout.astro`. Si cambian los perfiles, actualizar `sameAs` ahí y en `contact.astro`.
-- Sitemap con `@astrojs/sitemap` (fijado en 3.2.1, compatible con Astro 4; versiones nuevas fallan en el build). Excluye `/space` y `/design-test`. `public/robots.txt` apunta a `sitemap-index.xml`.
+- Sitemap con `@astrojs/sitemap` (3.7 o posterior, para Astro 7). Excluye `/space` y `/design-test`. `public/robots.txt` apunta a `sitemap-index.xml`.
 
 ## Política de commit y push
 

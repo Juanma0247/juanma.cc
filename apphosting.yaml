@@ -1,5 +1,5 @@
 runConfig:
-  runtime: nodejs20
+  runtime: nodejs24
 
 # server.mjs serves the precompressed, cacheable build (see CLAUDE.md, Despliegue).
 scripts:
