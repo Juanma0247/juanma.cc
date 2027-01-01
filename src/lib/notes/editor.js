@@ -229,6 +229,7 @@ function buildDecorations(state, ctx) {
           return
         }
         case 'Image': {
+          if (ctx.images === false) return false
           const node = n.node
           const url = node.getChild('URL')
           if (!url) return false

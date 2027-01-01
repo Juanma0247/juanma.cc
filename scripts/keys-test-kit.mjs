@@ -8,6 +8,14 @@ await c.ready()
 export const code = want => err => { assert.equal(err.code, want, `${err.code ?? err.stack}`); return true }
 export const copy = v => JSON.parse(JSON.stringify(v))
 export const flip = s => { const i = s.length >> 1; return s.slice(0, i) + (s[i] === 'A' ? 'B' : 'A') + s.slice(i + 1) }
+// The signing key of a phone, as KeysPlugin.java keeps it.
+export async function chipSigner() {
+  const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
+  return {
+    pub: c.b64(new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey))),
+    sign: async bytes => c.b64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, bytes))),
+  }
+}
 export const wayId = (session, name) => session.devices().find(d => d.name === name).id
 
 export class Server {

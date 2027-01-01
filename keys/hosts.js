@@ -124,9 +124,14 @@ function android(cap) {
   // and the system says what the fingerprint is for.
   const PURPOSE = es ? { open: 'Abrir la Bóveda', approve: 'Aprobar en el otro equipo' } : { open: 'Open the Vault', approve: 'Approve on the other computer' }
   const vaultPhone = {
-    async create() { const key = await newKey('vault'); return { state: key, owner: owner(key) } },
+    async create() {
+      const key = await newKey('vault')
+      const sign = await newKey('sign')
+      return { state: { ...key, sign }, owner: owner(key), pub: sign.pub }
+    },
     open: async (state, purpose) => owner(state, PURPOSE[purpose]),
-    remove: state => call('remove', { alias: state.alias }),
+    sign: async (state, bytes) => (await call('sign', { alias: state.sign.alias, data: b64(bytes) })).sig,
+    async remove(state) { for (const key of [state, state.sign]) if (key) await call('remove', { alias: key.alias }) },
   }
   return {
     id: 'android',

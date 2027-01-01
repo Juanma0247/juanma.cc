@@ -6,7 +6,7 @@ import { createRenderer } from '../notes/render.js'
 // The writing of Notes over text that only lives in memory: no sync, no local
 // copy and no images from the internet.
 export function showNote(el, text, { resolve, open }) {
-  el.innerHTML = createRenderer({ resolveNote: resolve })(text)
+  el.innerHTML = createRenderer({ resolveNote: resolve, images: false })(text)
   el.querySelectorAll('.nt-task').forEach(box => { box.disabled = true })
   el.onclick = e => {
     const link = e.target.closest('.nt-wikilink')
@@ -23,7 +23,7 @@ export function editNote(parent, text, { placeholder, titles, onChange }) {
   const undoManager = new Y.UndoManager(ytext)
   const editor = createEditor({
     parent, ytext, undoManager, placeholderText: placeholder, secret: true,
-    ctx: { resolveNote: name => titles().includes(name), openNote() {}, listNotes: () => titles().map(title => ({ title })), insertImages() {} },
+    ctx: { images: false, resolveNote: name => titles().includes(name), openNote() {}, listNotes: () => titles().map(title => ({ title })), insertImages() {} },
   })
   ytext.observe(onChange)
   return {

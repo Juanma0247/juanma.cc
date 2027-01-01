@@ -24,8 +24,8 @@ export function vaultParts({ vault, host, state, ui }) {
     'v-none': () => ({ ic: 'vault', title: t('vault'), body: p('vNone'), actions: button('v-start', 'vRetry') }),
     'v-new': () => ({ ic: 'vault', title: t('vNewTitle'), body: `${p('vNewDesc')}<p class="ky-warn">${esc(t('vNewWarn'))}</p>`, actions: button('v-create', 'start', { primary: true }) }),
     'v-recover': () => ({
-      ic: 'paper', title: t(vault.me?.slot ? 'vPaperTitle' : 'vRecoverTitle'), body: p('vRecoverDesc') + halfFields(),
-      actions: button('v-recover', 'next', { primary: true }), foot: vault.me?.slot ? link('v-paper', 'vWithPhrase') : '',
+      ic: 'paper', title: t(vault.status === 'phrase' ? 'vPaperTitle' : 'vRecoverTitle'), body: p('vRecoverDesc') + halfFields(),
+      actions: button('v-recover', 'next', { primary: true }), foot: vault.status === 'phrase' ? link('v-paper', 'vWithPhrase') : '',
     }),
     'v-phrase': () => ({
       ic: 'vault', title: t('vOpenTitle'),
@@ -185,12 +185,13 @@ export function vaultParts({ vault, host, state, ui }) {
   const menu = () => [
     ...(vault.canRegister ? [['v-register', 'vRegister', 'finger']] : []),
     ...(vault.readOnly ? [] : [
-      ['devices', 'devices', 'devices'], ['v-phrase', 'changePhrase', 'key'], ['v-papers', 'vChangePaper', 'paper'],
+      ['devices', 'devices', 'devices'],
+      ...(vault.canChange ? [['v-phrase', 'changePhrase', 'key'], ['v-papers', 'vChangePaper', 'paper']] : []),
       ...(host.saveFile ? [['export', 'exportCopy', 'download']] : []), ['import', 'importCopy', 'upload'],
     ]),
     ...(state.user ? [['signout', 'signOut', 'logout']] : []),
   ]
-  const notice = () => (vault.paper ? t('vPaperOpen') : vault.kind === 'borrowed' ? t('vBorrowed') : '')
+  const notice = () => (vault.paper ? t('vPaperOpen') : vault.kind === 'borrowed' ? t(vault.registered ? 'vNextTime' : 'vBorrowed') : '')
 
   return { SCREENS, ACTS, screen, look, menu, notice, dispose: () => clearInterval(watch) }
 }

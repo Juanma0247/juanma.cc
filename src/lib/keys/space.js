@@ -21,7 +21,7 @@ import {
 // must already know the public signing key: pinned on the device, or kept in
 // `anchor`, which only the owner of that secret can write.
 export const VERSION = 1
-const clone = v => JSON.parse(JSON.stringify(v))
+export const clone = v => JSON.parse(JSON.stringify(v))
 const fail = code => { throw new KeysError(code) }
 const newId = () => b64(random(12))
 const sorted = o => JSON.stringify(o, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v))
@@ -113,6 +113,10 @@ export const provesOpen = async (root, id, sig) => verify(root, await openedDige
 
 // Signed by the space this device trusts, checked without opening it.
 export const genuine = async (record, root) => verify(root, await digest(record), record?.sig)
+
+// The ways in, as anyone can see them: the server compares them, because only
+// the phone may change who can open the space.
+export const waysOf = r => sorted([r.kdf ?? null, Object.entries(r.slots).map(([id, { kind, lock, anchor, kdf }]) => ({ id, kind, lock, anchor, kdf })).sort((a, b) => (a.id < b.id ? -1 : 1))])
 
 async function readManifest(record, dek, trusted) {
   const manifest = await open(dek, record.manifest, manifestContext(record))

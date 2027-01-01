@@ -158,6 +158,14 @@ export function verify(pub, digest, sig) {
   try { return sodium.crypto_sign_verify_detached(unb64(sig), digest, unb64(pub)) } catch { return false }
 }
 
+// The phone signs with another key of its chip, so the server knows it is there.
+export async function verifyP256(pub, digest, sig) {
+  try {
+    const key = await crypto.subtle.importKey('raw', unb64(pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64(sig), digest)
+  } catch { return false }
+}
+
 export async function lockFromP256(pair = null) {
   const keys = pair ?? await crypto.subtle.generateKey(P256, false, ['deriveBits'])
   const pub = new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey))

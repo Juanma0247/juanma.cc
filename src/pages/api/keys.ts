@@ -62,6 +62,7 @@ async function mail({ to, kind, code = '', name = '', lang = 'es' }: { to: strin
 const PUSHES: Record<string, (name: string) => { title: string, body: string }> = {
   ask: name => ({ title: 'Solicitud para abrir la Bóveda', body: `Desde ${name}. Toca para responder.` }),
   open: name => ({ title: 'Bóveda abierta', body: `Se abrió en ${name}.` }),
+  register: name => ({ title: 'Equipo registrado en la Bóveda', body: `${name}. Si no fuiste tú, retíralo desde tu teléfono.` }),
   paper: name => ({ title: 'Bóveda abierta con los códigos en papel', body: `Se abrió en ${name}.` }),
 }
 

@@ -1,15 +1,16 @@
-import { KeysError, b64, hash, random, readPhrase, same, sign, unb64, wipe } from './crypto.js'
+import { KeysError, b64, hash, openWith, random, readPhrase, same, sign, unb64, wipe } from './crypto.js'
 import { halvesOwner } from './kit.js'
 import { startComputer, startPhone } from './pairing.js'
 import { createSpace, genuine, openShare, openSpace, proveShare, Session } from './space.js'
-import { WAIT, askDigest } from './vault-server.js'
+import { WAIT, askDigest, grantDigest, paperContext, phoneDigest } from './vault-server.js'
 
 // The Vault on one device. Only works online and keeps nothing readable: no
 // copy, no entries, no phrase. No interface and no platform code here.
 //   api      async (op, body) => data; throws { code }   (vault-server.js)
 //   local    { get(key), set(key, value), del(key) }
 //   account  { signed(), again() }  again() signs in with Google once more
-//   phone    { create(), open(state, purpose), remove(state) }  only on the phone
+//   phone    { create(), open(state, purpose), sign(state, bytes), remove(state) }
+//            only on the phone; the signature says it is there, without the finger
 //   reader   { create(), open(state) }  fingerprint of a computer, or null
 //
 // `me` on the phone: { slot, root, seen, dev }. On a registered computer:
@@ -51,7 +52,7 @@ export class Vault {
       const { exists, known } = await this.api('state', { device: this.me?.device })
       if (this.#session || this.#live) return
       if (!exists) this.#to(this.phone ? 'new' : 'none')
-      else if (this.phone) this.#to(this.me?.slot ? 'phrase' : 'recover')
+      else if (this.phone) this.#to(this.me?.slot && this.me.dev?.sign ? 'phrase' : 'recover')
       else if (known) this.#to('phrase')
       else { if (this.me) await this.#forget(); this.#to('mail') }
     } catch (err) {
@@ -92,7 +93,7 @@ export class Vault {
     try {
       const made = await createSpace({ space: SPACE, phrase, ways: [{ kind: 'gate', name: this.name, owner: dev.owner }, { kind: 'lock', name: 'kit', owner: halves.owner }] })
       const { record, server, doors } = made.change
-      const { token } = await this.#recent(() => this.api('create', { id, name: this.name, record, server, doors, root: made.root }))
+      const { token } = await this.#recent(() => this.api('create', { id, name: this.name, record, server, doors, root: made.root, phone: dev.pub }))
       this.#live = { id, token }
       const slot = Object.entries(record.slots).find(([, s]) => s.kind === 'gate')[0]
       await this.#remember({ slot, root: made.root, seen: made.session.seen, dev: dev.state })
@@ -114,13 +115,13 @@ export class Vault {
     const id = b64(random(16))
     const pc = owner ? null : await startComputer(id)
     const kind = code === null ? 'own' : 'borrowed'
-    const { record = null, token } = kind === 'borrowed'
+    const { record = null, token, question = null } = kind === 'borrowed'
       ? await this.api('enter', { id, mail: this.mail, code, name: this.name, offer: pc?.offer })
       : await this.#askOwn(id, pc?.offer)
     this.#live = { id, token }
     const turn = ++this.#turn
     try {
-      if (owner) return await this.#openPaper(record, owner, kind)
+      if (owner) return await this.#openPaper(record, owner, kind, question)
       this.#to('wait')
       const share = await this.#pair(pc, turn)
       const { record: current, server } = await this.#call('release', { proof: await proveShare(share, id) })
@@ -196,18 +197,23 @@ export class Vault {
     const { record, share, server, kind } = this.#pieces
     const { session, stretched, root } = await openSpace(record, { space: SPACE, slot: share.slot, phrase: words, share, server, root: this.me?.root ?? null, seen: this.me?.seen ?? null })
     const check = await checkOf(stretched)
-    try { await this.#save(await session.rotate(stretched)) } catch (err) { wipe(stretched); session.close(); this.#pieces = null; throw err }
+    try {
+      // A borrowed computer writes nothing, not even the renewal: the next
+      // opening in one of his devices makes it.
+      if (kind === 'borrowed') await this.#call('opened', { sig: await session.proveOpen(this.#live.id) })
+      else await this.#save(await session.rotate(stretched))
+    } catch (err) { wipe(stretched); session.close(); this.#pieces = null; throw err }
     this.#adopt(session, { kind, stretched, check })
     await this.#seen(root)
   }
 
   async #openPhone(words, owner) {
     const id = b64(random(16))
-    const { record, token } = await this.#recent(() => this.api('phone', { id, name: this.name }))
+    const { record, token, question } = await this.#recent(async () => this.api('phone', { id, name: this.name, ...(owner ? { paper: true } : await this.#signed(id, 'open')) }))
     this.#live = { id, token }
     const turn = ++this.#turn
     try {
-      if (owner) return await this.#openPaper(record, owner, 'phone')
+      if (owner) return await this.#openPaper(record, owner, 'phone', question)
       const share = await this.#share(record, 'open')
       const { server, record: current } = await this.#call('release', { proof: await proveShare(share, id) })
       this.#pieces = { record: current, share, server, kind: 'phone' }
@@ -215,18 +221,25 @@ export class Vault {
     } catch (err) { await this.#stumble(err, turn) }
   }
 
+  async #signed(id, what) {
+    const at = this.now()
+    return { at, sig: await this.phone.sign(this.me.dev, await phoneDigest(id, at, what)) }
+  }
+
+  // Said with the version the phone saw, so the server cannot give the computer
+  // another one from before the last changes.
   async #share(record, purpose) {
     const { slot, root, seen, dev } = this.me
     if (!await genuine(record, root)) fail('tampered')
     if (!record.slots[slot]) fail('replaced')
-    return { ...await openShare(record, slot, await this.phone.open(dev, purpose), seen), slot }
+    return { ...await openShare(record, slot, await this.phone.open(dev, purpose), seen), slot, gen: record.gen }
   }
 
-  async #openPaper(record, owner, kind) {
+  async #openPaper(record, owner, kind, question) {
     const slot = kitSlot(record)
     if (owner.lock.pub !== record.slots[slot].lock.pub) fail('halves')
     const { session } = await openSpace(record, { space: SPACE, slot, owner, root: this.me?.root ?? null, seen: this.me?.seen ?? null })
-    await this.#call('opened', { sig: await session.proveOpen(this.#live.id) })
+    await this.#call('opened', { answer: await openWith(owner, question, paperContext(this.#live.id)) })
     // On the phone the way goes on to a new phrase (`takeOver`).
     if (kind === 'phone') { this.#pieces = { session }; return }
     this.#adopt(session, { kind, paper: true })
@@ -238,7 +251,7 @@ export class Vault {
     const dev = await this.phone.create()
     try {
       const edit = await session.setPhrase(phrase, { name: this.name, owner: dev.owner })
-      await this.#save(edit)
+      await this.#save(edit, { phone: dev.pub })
       if (this.me?.dev) await this.phone.remove(this.me.dev)
       const root = session.root
       this.me = null
@@ -266,7 +279,7 @@ export class Vault {
     return async typed => {
       try {
         const grant = await phone.grant(typed, () => this.#share(record, 'approve'))
-        await this.api('grant', { id, grant })
+        await this.api('grant', { id, grant, ...await this.#signed(id, await grantDigest(grant)) })
         await this.#remember({ seen: { gen: record.gen, epoch: record.epoch } })
       } catch (err) { this.refuse(id).catch(() => {}); throw err }
     }
@@ -274,9 +287,9 @@ export class Vault {
   stopApproving() { this.#turn++ }
 
   // ---------- contents ----------
-  async #save({ change, accept }) {
+  async #save({ change, accept }, extra = {}) {
     const { record, items, server, doors } = change
-    await this.#call('save', { record, items, ...(server ? { server, doors } : {}) })
+    await this.#call('save', { record, items, ...(server ? { server, doors } : {}), ...extra })
     accept()
   }
   async #commit(edit) {
@@ -310,14 +323,16 @@ export class Vault {
   remove(id) { return this.#commit(s => s.remove(id)) }
 
   // ---------- devices ----------
-  get canRegister() { return !!this.#session && this.kind === 'borrowed' && !this.paper && !!this.reader && this.account.signed() }
+  // Who can open it is only changed from the phone.
+  get canChange() { return !!this.phone && !this.readOnly }
+  get registered() { return !!this.me?.device }
+  get canRegister() { return !!this.#session && !this.registered && this.kind === 'borrowed' && !this.paper && !!this.reader && this.account.signed() }
   async register() {
     if (!this.canRegister) fail('account')
     const { state, pub } = await this.reader.create()
     const { device } = await this.#call('register', { pub, name: this.name, sig: await this.#session.proveOpen(this.#live.id) })
     this.me = null
     await this.#remember({ device, dev: state, root: this.#session.root, seen: this.#session.seen })
-    this.kind = 'own'
     this.onChange()
   }
   async devices() {
@@ -329,6 +344,7 @@ export class Vault {
 
   // ---------- phrase, paper and backup ----------
   async changePhrase(phrase) {
+    if (!this.canChange) fail('phone-only')
     const edit = await this.#commit(s => s.setPhrase(phrase))
     this.#check = await checkOf(edit.stretched)
     wipe(edit.stretched)
@@ -336,6 +352,7 @@ export class Vault {
   // The gate is sealed again, so the phrase is needed, and a mistyped one
   // would leave him outside: it is compared first.
   async changePaper(phrase, halves) {
+    if (!this.canChange) fail('phone-only')
     const stretched = await this.#stretched(phrase)
     try {
       const old = this.#session.devices().find(d => d.kind === 'lock')?.id ?? null

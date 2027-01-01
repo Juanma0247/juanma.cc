@@ -126,13 +126,15 @@ export function imageHtml(src, alt) {
   return `<span class="nt-img is-loading" style="${ratio}"><img src="${src}" alt="${alt || ''}" loading="lazy" decoding="async" onload="this.parentNode.classList.remove('is-loading')" onerror="this.parentNode.classList.add('is-broken')"></span>`
 }
 
-export function createRenderer({ resolveNote }) {
+// `images: false` leaves them written: nothing is asked to other addresses (Keys).
+export function createRenderer({ resolveNote, images = true }) {
   const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
   md.use(mathPlugin)
   md.use(wikiPlugin, resolveNote)
   md.use(taskPlugin)
   md.renderer.rules.image = (tokens, i) => {
     const tok = tokens[i]
+    if (!images) return md.utils.escapeHtml(`![${tok.content}](${tok.attrGet('src') || ''})`)
     return imageHtml(md.utils.escapeHtml(tok.attrGet('src') || ''), md.utils.escapeHtml(tok.content))
   }
   const defaultLink = md.renderer.rules.link_open || ((t, i, o, e, s) => s.renderToken(t, i, o))
