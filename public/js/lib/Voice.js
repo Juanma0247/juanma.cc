@@ -1,5 +1,5 @@
-import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js'
-import { getStorage, ref, listAll, getDownloadURL, uploadBytes } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-storage.js'
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
+import { getStorage, ref, listAll, getDownloadURL, uploadBytes } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js'
 
 const firebaseConfig = {
     apiKey: "AIzaSyALR43Li_8to5gVNbV4KewnTD-vzb2TO7M",
