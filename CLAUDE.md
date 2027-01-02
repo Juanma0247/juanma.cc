@@ -18,6 +18,11 @@ Sitio personal / portafolio de Juan Manuel Díaz. Astro 7 (desde el 1 ene 2027; 
 - **`import.meta.env` se fija al compilar**: un secreto que solo existe al ejecutar se lee con `process.env`.
 - **Al subir de versión**: comparar el sitio antes y después (contenido, estilo de cada elemento y errores de consola), ejecutar las pruebas de Keys (`scripts/build-keys.mjs` usa el Vite que trae Astro) y probar con `server.mjs` las redirecciones, `/.py` y `/api/*`.
 
+## Firebase: una sola versión en todo el entorno
+
+- Desde el 1 ene 2027: `firebase` 13 en `web/`, `app/` y `desktop/` (el código compartido corre en los tres, así que se sube a la vez) y `firebase-admin` 14 en el servidor. Máquina de Turing (`TMCloud.js`) y Voz (`Voice.js`) lo cargan por enlace directo desde gstatic: su versión va en la URL y se sube a mano.
+- Al subir de versión: `npm run test:keys`, `test:keys-rules`, `test:chat` y `test:notes`; `npm run check:keys` en `desktop/`; `npm run keys:deploy` (Keys lleva su propia copia), y las dos apps.
+
 ## Páginas y destinos (landing / restringir a una página)
 
 - `/about` (Sobre mí) está en `SECTIONS` desde el 22 dic 2026.
