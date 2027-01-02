@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://juanma.cc", "https://localhost", "app://juanma", "http://localhost:4321"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Length"],
+    "maxAgeSeconds": 3600
+  }
+]

@@ -1086,7 +1086,9 @@ export function mountNotes(root, opts) {
   }
 
   async function imagePng(src) {
-    const res = await fetch(plainUrl(src), { mode: 'cors' })
+    const url = plainUrl(src)
+    // The copy cached by the <img> tag has no CORS header, so the first read can fail: ask the server again.
+    const res = await fetch(url).catch(() => fetch(url, { cache: 'reload' }))
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const blob = await res.blob()
     if (blob.type === 'image/png') return blob

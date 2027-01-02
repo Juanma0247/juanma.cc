@@ -146,6 +146,7 @@ Cómo funciona:
   - `notes.css`: estilos con prefijo `nt-`, heredan los tokens de color del sitio.
 - El auto-render global de KaTeX de `MainLayout` ignora la clase `no-katex` (la raíz de Notas la lleva) para no reescribir el DOM del editor.
 - **Reglas**: `database.rules.json` (RTDB, nodo `notes` solo para los dos correos con email verificado) y `storage.rules` (`notes/**`, solo imágenes de menos de 15 MB, mismos correos). Se despliegan con `firebase deploy --only database,storage` (no van por App Hosting).
+- **CORS de Storage**: «Copiar imagen» lee los píxeles con `fetch`, y el navegador solo lo permite si el bucket autoriza el origen. Los orígenes (web, Android, Windows y desarrollo) están en `storage.cors.json` y se aplican con `gcloud storage buckets update gs://juamdg.firebasestorage.app --cors-file=storage.cors.json --project=juamdg` (no va con el push ni con `firebase deploy`). Sin eso las imágenes se ven, pero solo se copia su enlace.
 - **Prueba de sincronización**: `npm run test:notes` (emulador de RTDB; requiere el JDK 21 de `C:\Users\Juan Manuel\.jdks\jdk-21.0.13+9` en `JAVA_HOME` y `PATH`). Simula varios dispositivos: concurrencia, offline, app cerrada sin red, compactación y latencia.
 
 ## Música (`/space/music`, `src/lib/music/`)
